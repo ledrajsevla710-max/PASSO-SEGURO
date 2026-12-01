@@ -2,10 +2,13 @@
 // PASSO SEGURO
 // Arquivo: js/orientacoes.js
 // Módulo de orientações educativas e preventivas
-// para o autocuidado dos pés.
+// Acessibilidade visual: fontes ampliadas, controle de
+// tamanho de texto e leitura em voz alta (pt-BR).
 // =====================================================
 
 const OrientacoesModule = {
+  escalaFonte: 1.15, // Padrão ampliado para facilitar a leitura
+
   diretrizes: [
     {
       id: 1,
@@ -14,11 +17,11 @@ const OrientacoesModule = {
       icone: "fas fa-search",
       resumo: "Observe diariamente a planta, o calcanhar, o dorso e os espaços entre os dedos.",
       descricao:
-        "Examine os dois pés todos os dias, de preferência com boa iluminação. Procure vermelhidão, bolhas, fissuras, calos, inchaço ou diferença de temperatura. Se tiver dificuldade para alcançar ou enxergar a planta dos pés, use um espelho com cabo ou peça ajuda a um familiar ou profissional de saúde.",
+        "Examine os dois pés todos os dias, de preferência em local bem iluminado. Procure áreas avermelhadas, bolhas, rachaduras, calos, inchaço ou diferença de temperatura. Se tiver dificuldade para enxergar ou alcançar a planta dos pés, utilize um espelho com cabo ou peça ajuda a um familiar ou cuidador.",
       pontosChave: [
         "Verifique planta, calcanhar, dorso e entre os dedos todos os dias",
         "Use espelho ou peça ajuda se houver dificuldade visual ou de mobilidade",
-        "Compare um pé com o outro para notar assimetrias precoces"
+        "Compare um pé com o outro para perceber mudanças logo no início"
       ]
     },
     {
@@ -28,10 +31,10 @@ const OrientacoesModule = {
       icone: "fas fa-soap",
       resumo: "Lave com cuidado e seque bem, com atenção especial entre os dedos.",
       descricao:
-        "Lave os pés diariamente com água morna e sabão neutro. Teste sempre a temperatura da água antes de colocar os pés (por exemplo, com o dorso da mão ou antebraço) e evite deixar os pés de molho por muito tempo. Seque com toalha macia, pressionando suavemente sem esfregar, e seque muito bem entre os dedos.",
+        "Lave os pés diariamente com água morna e sabão neutro. Teste sempre a temperatura da água antes de colocar os pés (por exemplo, com o dorso da mão ou antebraço) e evite deixar os pés de molho por muito tempo. Seque com toalha macia, com toques suaves, sem deixar umidade entre os dedos.",
       pontosChave: [
-        "Prefira água morna e sabão neutro; evite deixar de molho",
-        "Seque com toques suaves, sem deixar umidade entre os dedos",
+        "Use água morna e sabão neutro; evite deixar os pés de molho",
+        "Seque com toques suaves e não deixe umidade entre os dedos",
         "Mantenha a toalha sempre limpa e seca"
       ]
     },
@@ -40,13 +43,13 @@ const OrientacoesModule = {
       categoria: "Pele",
       titulo: "Hidratação correta da pele",
       icone: "fas fa-hand-holding-water",
-      resumo: "Hidrate a pele seca para prevenir rachaduras, sem aplicar entre os dedos.",
+      resumo: "Hidrate a pele seca para evitar rachaduras, sem aplicar entre os dedos.",
       descricao:
-        "Aplique creme ou loção hidratante nas áreas secas (como calcanhares e plantas) para manter a elasticidade da pele e reduzir o atrito. Nunca passe creme ou óleo entre os dedos, pois a umidade acumulada nessa região facilita o surgimento de micoses e infecções.",
+        "Passe creme ou loção hidratante nas áreas secas, como calcanhares e plantas, para manter a pele macia e evitar fissuras. Nunca aplique hidratante entre os dedos, pois a umidade nessa área favorece micoses e infecções.",
       pontosChave: [
-        "Hidrate áreas ressecadas após a higiene e secagem",
-        "Nunca aplique hidratante entre os dedos",
-        "Evite remover calos ou cutículas por conta própria com lâminas ou cortadores"
+        "Hidrate áreas secas após lavar e secar bem os pés",
+        "Nunca aplique creme ou hidratante entre os dedos",
+        "Não retire calos ou cutículas por conta própria com lâminas"
       ]
     },
     {
@@ -54,13 +57,13 @@ const OrientacoesModule = {
       categoria: "Calçados e meias",
       titulo: "Cuidados essenciais com calçados",
       icone: "fas fa-shoe-prints",
-      resumo: "Use calçados confortáveis e revise o interior antes de calçar.",
+      resumo: "Use calçados confortáveis e passe a mão por dentro antes de calçar.",
       descricao:
-        "Escolha calçados fechados, macios, estáveis e com espaço suficiente para os dedos, evitando bicos finos, costuras internas ásperas ou solados rígidos demais. Sempre passe a mão por dentro do calçado antes de calçar para garantir que não há pedras, dobras ou objetos que possam machucar, e evite andar descalço.",
+        "Prefira calçados fechados, macios, firmes e com espaço confortável para os dedos, evitando bicos finos, costuras internas que machuquem ou solados duros demais. Sempre passe a mão por dentro do calçado antes de calçar para verificar se há pedrinhas, dobras ou objetos, e evite andar descalço.",
       pontosChave: [
-        "Revise o interior do calçado com a mão antes de vestir",
-        "Evite andar descalço em casa ou em áreas externas",
-        "Prefira meias limpas, sem costuras grossas que apertem os dedos"
+        "Passe a mão por dentro do calçado antes de vestir",
+        "Evite andar descalço dentro de casa ou na rua",
+        "Use meias limpas e confortáveis, sem costuras que apertem"
       ]
     },
     {
@@ -68,13 +71,13 @@ const OrientacoesModule = {
       categoria: "Sinais de alerta",
       titulo: "Atenção a alterações percebidas",
       icone: "fas fa-exclamation-triangle",
-      resumo: "Reconheça sinais precoces de alerta e antecipe o cuidado.",
+      resumo: "Fique atento a sinais de alerta e registre o que notar.",
       descricao:
-        "Fique atento a sinais como vermelhidão nova ou persistente, inchaço, aumento de calor local, dor, dormência/formigamento, bolhas, feridas, sangramento ou secreção. Registrar essas observações no diário ajuda a acompanhar a evolução e agiliza a conversa com a equipe de saúde.",
+        "Observe sinais como vermelhidão, inchaço, aumento de calor em um dos pés, dor, formigamento ou dormência, bolhas, feridas ou secreção. Anotar essas alterações no aplicativo ajuda a acompanhar a evolução e facilita na hora da consulta.",
       pontosChave: [
         "Observe vermelhidão, calor, inchaço, dor, bolhas ou feridas",
-        "Reduza o esforço sobre a região alterada até ser avaliado",
-        "Registre a alteração no aplicativo para levar ao atendimento"
+        "Evite apoiar peso excessivo na região alterada até ser avaliado",
+        "Registre no aplicativo para levar à equipe de saúde"
       ]
     },
     {
@@ -82,13 +85,13 @@ const OrientacoesModule = {
       categoria: "Acompanhamento",
       titulo: "Avaliação profissional regular",
       icone: "fas fa-user-md",
-      resumo: "Mantenha consultas periódicas com a equipe de saúde.",
+      resumo: "Mantenha consultas regulares com a equipe de saúde.",
       descricao:
-        "O autocuidado diário é essencial, mas não substitui o acompanhamento clínico periódico. Leve seu histórico de inspeções às consultas para apoiar a avaliação profissional, tirar dúvidas e ajustar condutas de prevenção ou tratamento com segurança.",
+        "O cuidado diário em casa é muito importante, mas não substitui o acompanhamento com profissional de saúde. Leve seu histórico de inspeções nas consultas para apoiar a avaliação e tirar dúvidas com segurança.",
       pontosChave: [
-        "Mantenha o acompanhamento regular na unidade ou serviço de saúde",
-        "Leve o histórico salvo ou impresso nas consultas",
-        "Conteúdo educativo de apoio — não substitui avaliação médica"
+        "Faça acompanhamento periódico na unidade ou serviço de saúde",
+        "Leve seu histórico salvo ou impresso nas consultas",
+        "Material educativo de apoio — não substitui avaliação médica"
       ]
     }
   ],
@@ -100,6 +103,106 @@ const OrientacoesModule = {
     return div.innerHTML;
   },
 
+  carregarEscalaFonte() {
+    const salvo = parseFloat(localStorage.getItem("passo_seguro_escala_fonte"));
+    if (!Number.isNaN(salvo) && salvo >= 1.0 && salvo <= 1.5) {
+      this.escalaFonte = salvo;
+    }
+    this.aplicarEscalaFonte();
+  },
+
+  aplicarEscalaFonte() {
+    localStorage.setItem("passo_seguro_escala_fonte", String(this.escalaFonte.toFixed(2)));
+    document.documentElement.style.fontSize = `${Math.round(this.escalaFonte * 16)}px`;
+
+    const indicador = document.getElementById("indicador-tamanho-fonte");
+    if (indicador) {
+      indicador.textContent = `${Math.round(this.escalaFonte * 100)}%`;
+    }
+  },
+
+  alterarTamanhoFonte(delta) {
+    const novaEscala = Math.min(1.5, Math.max(1.0, Number((this.escalaFonte + delta).toFixed(2))));
+    this.escalaFonte = novaEscala;
+    this.aplicarEscalaFonte();
+  },
+
+  pararFala() {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  },
+
+  lerOrientacao(id) {
+    if (!("speechSynthesis" in window)) {
+      alert("Seu navegador não suporta leitura em voz alta.");
+      return;
+    }
+
+    const item = this.diretrizes.find((d) => d.id === id);
+    if (!item) return;
+
+    window.speechSynthesis.cancel();
+
+    const pontosTexto = Array.isArray(item.pontosChave) && item.pontosChave.length > 0
+      ? ` Pontos principais: ${item.pontosChave.join(". ")}.`
+      : "";
+
+    const fala = new SpeechSynthesisUtterance(
+      `${item.titulo}. ${item.resumo} ${item.descricao}${pontosTexto}`
+    );
+    fala.lang = "pt-BR";
+    fala.rate = 0.95; // Um pouco mais pausado para facilitar compreensão
+
+    window.speechSynthesis.speak(fala);
+  },
+
+  garantirBarraAcessibilidade(container) {
+    if (document.getElementById("barra-acessibilidade-orientacoes")) return;
+
+    const barra = document.createElement("div");
+    barra.id = "barra-acessibilidade-orientacoes";
+    barra.setAttribute("role", "region");
+    barra.setAttribute("aria-label", "Controles de acessibilidade e tamanho da letra");
+    barra.style.cssText =
+      "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:16px;background:#eff6ff;border:2px solid #1d4ed8;border-radius:12px;";
+
+    barra.innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <strong style="color:#1e3a8a;font-size:1rem;">Tamanho da letra:</strong>
+        <button type="button" id="btn-fonte-menos" aria-label="Diminuir tamanho da letra"
+          style="padding:8px 14px;border-radius:8px;border:1px solid #1d4ed8;background:#ffffff;color:#1d4ed8;font-weight:700;cursor:pointer;font-size:1rem;">
+          A-
+        </button>
+        <button type="button" id="btn-fonte-padrao" aria-label="Restaurar tamanho da letra"
+          style="padding:8px 14px;border-radius:8px;border:1px solid #1d4ed8;background:#ffffff;color:#1d4ed8;font-weight:700;cursor:pointer;font-size:1rem;">
+          A
+        </button>
+        <button type="button" id="btn-fonte-mais" aria-label="Aumentar tamanho da letra"
+          style="padding:8px 14px;border-radius:8px;border:1px solid #1d4ed8;background:#1d4ed8;color:#ffffff;font-weight:700;cursor:pointer;font-size:1rem;">
+          A+
+        </button>
+        <span id="indicador-tamanho-fonte" style="font-weight:700;color:#0f172a;margin-left:4px;">
+          ${Math.round(this.escalaFonte * 100)}%
+        </span>
+      </div>
+      <button type="button" id="btn-parar-voz" aria-label="Parar leitura em voz alta"
+        style="padding:8px 14px;border-radius:8px;border:1px solid #0f172a;background:#ffffff;color:#0f172a;font-weight:600;cursor:pointer;font-size:0.95rem;">
+        <i class="fas fa-volume-mute" aria-hidden="true"></i> Parar voz
+      </button>
+    `;
+
+    container.parentNode.insertBefore(barra, container);
+
+    document.getElementById("btn-fonte-menos")?.addEventListener("click", () => this.alterarTamanhoFonte(-0.1));
+    document.getElementById("btn-fonte-padrao")?.addEventListener("click", () => {
+      this.escalaFonte = 1.15;
+      this.aplicarEscalaFonte();
+    });
+    document.getElementById("btn-fonte-mais")?.addEventListener("click", () => this.alterarTamanhoFonte(0.1));
+    document.getElementById("btn-parar-voz")?.addEventListener("click", () => this.pararFala());
+  },
+
   renderizarCards(lista = this.diretrizes) {
     const container = document.getElementById("container-orientacoes");
     if (!container) return;
@@ -108,8 +211,8 @@ const OrientacoesModule = {
 
     if (!Array.isArray(lista) || lista.length === 0) {
       container.innerHTML = `
-        <div class="orientation-item" style="border:1px solid #dbeafe;border-radius:10px;padding:16px;background:#ffffff;">
-          <p style="margin:0;color:#475569;">Nenhuma orientação encontrada para o filtro informado.</p>
+        <div class="orientation-item" style="border:2px solid #1d4ed8;border-radius:12px;padding:18px;background:#ffffff;">
+          <p style="margin:0;color:#0f172a;font-size:1.05rem;">Nenhuma orientação encontrada para o filtro informado.</p>
         </div>
       `;
       return;
@@ -119,29 +222,36 @@ const OrientacoesModule = {
       const card = document.createElement("div");
       card.className = "orientation-item";
       card.style.cssText =
-        "border:1px solid #dbeafe;border-radius:12px;padding:18px;margin-bottom:14px;background:#ffffff;";
+        "border:2px solid #bfdbfe;border-radius:14px;padding:20px;margin-bottom:16px;background:#ffffff;";
 
       const pontosHtml = Array.isArray(item.pontosChave) && item.pontosChave.length > 0
-        ? `<ul style="margin:10px 0 0;padding-left:18px;color:#1e3a8a;font-size:13px;">
-            ${item.pontosChave.map((p) => `<li style="margin-bottom:4px;">${this.escaparHTML(p)}</li>`).join("")}
+        ? `<ul style="margin:12px 0 14px;padding-left:22px;color:#0f172a;font-size:1.05rem;line-height:1.6;">
+            ${item.pontosChave.map((p) => `<li style="margin-bottom:6px;">${this.escaparHTML(p)}</li>`).join("")}
            </ul>`
         : "";
 
       card.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <h3 style="margin:0;color:#1e3a8a;font-size:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <h3 style="margin:0;color:#1e3a8a;font-size:1.3rem;line-height:1.35;">
             <i class="${this.escaparHTML(item.icone)}" aria-hidden="true"></i>
             ${this.escaparHTML(item.titulo)}
           </h3>
-          <span style="background:#eff6ff;color:#1d4ed8;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;">
+          <span style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;padding:4px 12px;border-radius:999px;font-size:0.9rem;font-weight:700;">
             ${this.escaparHTML(item.categoria || "Prevenção")}
           </span>
         </div>
-        <p style="margin:6px 0;color:#0f172a;font-size:14px;"><strong>${this.escaparHTML(item.resumo)}</strong></p>
-        <p class="orientacao-detalhe" style="margin:6px 0 0;color:#334155;font-size:13.5px;line-height:1.5;">
+        <p style="margin:8px 0;color:#0f172a;font-size:1.12rem;line-height:1.5;">
+          <strong>${this.escaparHTML(item.resumo)}</strong>
+        </p>
+        <p class="orientacao-detalhe" style="margin:8px 0 0;color:#1e293b;font-size:1.05rem;line-height:1.6;">
           ${this.escaparHTML(item.descricao)}
         </p>
         ${pontosHtml}
+        <button type="button" onclick="OrientacoesModule.lerOrientacao(${item.id})"
+          aria-label="Ouvir em voz alta: ${this.escaparHTML(item.titulo)}"
+          style="padding:10px 16px;border-radius:10px;border:2px solid #1d4ed8;background:#eff6ff;color:#1d4ed8;font-weight:700;font-size:1rem;cursor:pointer;">
+          <i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir esta orientação
+        </button>
       `;
 
       container.appendChild(card);
@@ -178,13 +288,18 @@ const OrientacoesModule = {
   },
 
   inicializar() {
+    this.carregarEscalaFonte();
+
     const container = document.getElementById("container-orientacoes");
     if (!container) return;
 
+    this.garantirBarraAcessibilidade(container);
     this.renderizarCards(this.diretrizes);
     this.configurarBusca();
   }
 };
+
+window.OrientacoesModule = OrientacoesModule;
 
 document.addEventListener("DOMContentLoaded", () => {
   OrientacoesModule.inicializar();
