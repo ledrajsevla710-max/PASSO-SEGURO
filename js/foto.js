@@ -1,8 +1,7 @@
-
 /* =====================================================
    PASSO SEGURO
    ARQUIVO: js/foto.js
-   MÓDULO DE FOTOGRAFIAS DAS INSPEÇÕES
+   MÓDULO DE FOTOGRAFIAS DAS INSPEÇÕES (POR REGIÃO)
    ===================================================== */
 
 (function () {
@@ -12,11 +11,11 @@
   // 1. CONFIGURAÇÕES
   // ---------------------------------------------------
 
-  const BUCKET = "fotos-inspecao";
-  const TABELA_FOTOS = "fotos_inspecao";
-  const TABELA_INSPECOES = "inspecoes";
+  const BUCKET_PADRAO = "fotos-inspecao";
+  const TABELA_FOTOS_PADRAO = "fotos_inspecao";
+  const TABELA_INSPECOES_PADRAO = "inspecoes";
 
-  const TAMANHO_MAXIMO = 5 * 1024 * 1024;
+  const TAMANHO_MAXIMO = 5 * 1024 * 1024; // 5 MB
 
   const TIPOS_PERMITIDOS = [
     "image/jpeg",
@@ -24,22 +23,24 @@
     "image/webp"
   ];
 
-  const LOCAIS_PERMITIDOS = [
-    "planta_direita",
-    "planta_esquerda",
-    "calcanhar_direito",
-    "calcanhar_esquerdo",
-    "dedos_direito",
-    "dedos_esquerdo",
-    "dorso_direito",
-    "dorso_esquerdo",
-    "entre_dedos_direito",
-    "entre_dedos_esquerdo",
-    "outro"
-  ];
+  const ROTULOS_LOCAIS = {
+    planta_direita: "Planta do pé direito",
+    planta_esquerda: "Planta do pé esquerdo",
+    calcanhar_direito: "Calcanhar direito",
+    calcanhar_esquerdo: "Calcanhar esquerdo",
+    dedos_direito: "Dedos do pé direito",
+    dedos_esquerdo: "Dedos do pé esquerdo",
+    dorso_direito: "Dorso do pé direito",
+    dorso_esquerdo: "Dorso do pé esquerdo",
+    entre_dedos_direito: "Entre os dedos (pé direito)",
+    entre_dedos_esquerdo: "Entre os dedos (pé esquerdo)",
+    outro: "Outra região do pé"
+  };
+
+  const LOCAIS_PERMITIDOS = Object.keys(ROTULOS_LOCAIS);
 
   // ---------------------------------------------------
-  // 2. CLIENTE SUPABASE
+  // 2. CLIENTE E TABELAS
   // ---------------------------------------------------
 
   function obterCliente() {
@@ -56,6 +57,18 @@
     return cliente;
   }
 
+  function obterTabelaFotos() {
+    return window.PASSO_SEGURO?.TABELAS?.FOTOS_INSPECAO || TABELA_FOTOS_PADRAO;
+  }
+
+  function obterTabelaInspecoes() {
+    return window.PASSO_SEGURO?.TABELAS?.INSPECOES || TABELA_INSPECOES_PADRAO;
+  }
+
+  function obterBucket() {
+    return window.PASSO_SEGURO?.BUCKETS?.FOTOS || BUCKET_PADRAO;
+  }
+
   // ---------------------------------------------------
   // 3. VERIFICAR USUÁRIO AUTENTICADO
   // ---------------------------------------------------
@@ -66,7 +79,7 @@
     const { data, error } =
       await supabase.auth.getUser();
 
-    if (error || !data.user) {
+    if (error || !data?.user) {
       throw new Error(
         "Usuário não autenticado. Faça login novamente."
       );
@@ -81,13 +94,14 @@
 
   async function validarInspecao(inspecaoId, usuarioId) {
     const supabase = obterCliente();
+    const tabelaInspecoes = obterTabelaInspecoes();
 
     if (!inspecaoId) {
       throw new Error("Informe a inspeção.");
     }
 
     const { data, error } = await supabase
-      .from(TABELA_INSPECOES)
+      .from(tabelaInspecoes)
       .select("id, paciente_id")
       .eq("id", inspecaoId)
       .eq("paciente_id", usuarioId)
@@ -125,15 +139,50 @@
   }
 
   // ---------------------------------------------------
-  // 6. VALIDAR LOCAL DO PÉ
+  // 6. NORMALIZAR E VALIDAR LOCAL DO PÉ
   // ---------------------------------------------------
 
+  function normalizarLocal(localPe) {
+    if (!localPe) return "";
+    const chave = String(localPe).trim().toLowerCase();
+
+    const alias = {
+      "planta do pé direito": "planta_direita",
+      "planta do pe direito": "planta_direita",
+      "planta do pé esquerdo": "planta_esquerda",
+      "planta do pe esquerdo": "planta_esquerda",
+      "calcanhar direito": "calcanhar_direito",
+      "calcanhar esquerdo": "calcanhar_esquerdo",
+      "dedos do pé direito": "dedos_direito",
+      "dedos do pe direito": "dedos_direito",
+      "dedos do pé esquerdo": "dedos_esquerdo",
+      "dedos do pe esquerdo": "dedos_esquerdo",
+      "dorso do pé direito": "dorso_direito",
+      "dorso do pe direito": "dorso_direito",
+      "dorso do pé esquerdo": "dorso_esquerdo",
+      "dorso do pe esquerdo": "dorso_esquerdo",
+      "entre os dedos (pé direito)": "entre_dedos_direito",
+      "entre os dedos (pe direito)": "entre_dedos_direito",
+      "entre os dedos (pé esquerdo)": "entre_dedos_esquerdo",
+      "entre os dedos (pe esquerdo)": "entre_dedos_esquerdo"
+    };
+
+    return alias[chave] || chave;
+  }
+
   function validarLocal(localPe) {
-    if (!LOCAIS_PERMITIDOS.includes(localPe)) {
+    const normalizado = normalizarLocal(localPe);
+    if (!LOCAIS_PERMITIDOS.includes(normalizado)) {
       throw new Error(
         "Informe uma região válida do pé."
       );
     }
+    return normalizado;
+  }
+
+  function traduzirLocal(localPe) {
+    const normalizado = normalizarLocal(localPe);
+    return ROTULOS_LOCAIS[normalizado] || localPe || "Região não informada";
   }
 
   // ---------------------------------------------------
@@ -150,43 +199,33 @@
     return extensoes[tipo];
   }
 
-  function gerarNomeArquivo(tipo) {
+  function gerarNomeArquivo(tipo, localNormalizado = "") {
     const extensao = gerarExtensao(tipo);
-
-    return (
-      crypto.randomUUID() + "." + extensao
-    );
+    const sufixoLocal = localNormalizado ? `_${localNormalizado}` : "";
+    return `${crypto.randomUUID()}${sufixoLocal}.${extensao}`;
   }
 
   // ---------------------------------------------------
-  // 8. ENVIAR FOTOGRAFIA
+  // 8. ENVIAR FOTOGRAFIA VINCULADA À INSPEÇÃO E REGIÃO
   // ---------------------------------------------------
 
-  async function enviar(arquivo, inspecaoId, localPe) {
+  async function enviar(arquivo, inspecaoId, localPe, opcoes = {}) {
     const supabase = obterCliente();
+    const bucket = obterBucket();
+    const tabelaFotos = obterTabelaFotos();
 
     validarArquivo(arquivo);
-    validarLocal(localPe);
+    const localNormalizado = validarLocal(localPe);
 
     const usuario = await obterUsuario();
+    await validarInspecao(inspecaoId, usuario.id);
 
-    await validarInspecao(
-      inspecaoId,
-      usuario.id
-    );
-
-    const nomeArquivo = gerarNomeArquivo(
-      arquivo.type
-    );
-
-    const caminhoArquivo =
-      `${usuario.id}/${inspecaoId}/${nomeArquivo}`;
-
-    // Primeiro: enviar ao Storage.
+    const nomeArquivo = gerarNomeArquivo(arquivo.type, localNormalizado);
+    const caminhoArquivo = `${usuario.id}/${inspecaoId}/${nomeArquivo}`;
 
     const { error: erroUpload } = await supabase
       .storage
-      .from(BUCKET)
+      .from(bucket)
       .upload(caminhoArquivo, arquivo, {
         contentType: arquivo.type,
         cacheControl: "3600",
@@ -200,29 +239,28 @@
       );
     }
 
-    // Segundo: registrar os metadados.
-
     const registro = {
       inspecao_id: inspecaoId,
+      paciente_id: usuario.id,
+      alteracao_id: opcoes.alteracaoId || null,
+      legenda: opcoes.legenda ? String(opcoes.legenda).trim() : null,
       nome_arquivo: nomeArquivo,
       caminho_arquivo: caminhoArquivo,
       tipo_mime: arquivo.type,
       tamanho_bytes: arquivo.size,
-      local_pe: localPe
+      local_pe: localNormalizado
     };
 
     const { data, error } = await supabase
-      .from(TABELA_FOTOS)
+      .from(tabelaFotos)
       .insert(registro)
       .select()
       .single();
 
-    // Se o registro falhar, remover o arquivo enviado.
-
     if (error) {
       const { error: erroRemocao } = await supabase
         .storage
-        .from(BUCKET)
+        .from(bucket)
         .remove([caminhoArquivo]);
 
       if (erroRemocao) {
@@ -241,7 +279,10 @@
     return {
       sucesso: true,
       mensagem: "Fotografia registrada com sucesso.",
-      fotografia: data
+      fotografia: {
+        ...data,
+        local_pe_label: traduzirLocal(data.local_pe)
+      }
     };
   }
 
@@ -249,17 +290,16 @@
   // 9. LISTAR FOTOGRAFIAS DE UMA INSPEÇÃO
   // ---------------------------------------------------
 
-  async function listar(inspecaoId) {
+  async function listar(inspecaoId, opcoes = {}) {
     const supabase = obterCliente();
     const usuario = await obterUsuario();
+    const tabelaFotos = obterTabelaFotos();
+    const bucket = obterBucket();
 
-    await validarInspecao(
-      inspecaoId,
-      usuario.id
-    );
+    await validarInspecao(inspecaoId, usuario.id);
 
     const { data, error } = await supabase
-      .from(TABELA_FOTOS)
+      .from(tabelaFotos)
       .select("*")
       .eq("inspecao_id", inspecaoId)
       .order("created_at", {
@@ -273,20 +313,50 @@
       );
     }
 
-    return data || [];
+    const lista = data || [];
+    const incluirUrls = Boolean(opcoes.incluirUrls);
+    const tempoSegundos = opcoes.tempoSegundos || 120;
+
+    if (!incluirUrls || lista.length === 0) {
+      return lista.map((foto) => ({
+        ...foto,
+        local_pe_label: traduzirLocal(foto.local_pe)
+      }));
+    }
+
+    return Promise.all(
+      lista.map(async (foto) => {
+        let urlAssinada = null;
+        if (foto.caminho_arquivo) {
+          const { data: signed } = await supabase
+            .storage
+            .from(bucket)
+            .createSignedUrl(foto.caminho_arquivo, tempoSegundos);
+          urlAssinada = signed?.signedUrl || null;
+        }
+
+        return {
+          ...foto,
+          local_pe_label: traduzirLocal(foto.local_pe),
+          url_assinada: urlAssinada
+        };
+      })
+    );
   }
 
   // ---------------------------------------------------
   // 10. GERAR URL TEMPORÁRIA
   // ---------------------------------------------------
 
-  async function obterUrl(fotografiaId) {
+  async function obterUrl(fotografiaId, tempoSegundos = 60) {
     const supabase = obterCliente();
     const usuario = await obterUsuario();
+    const tabelaFotos = obterTabelaFotos();
+    const bucket = obterBucket();
 
     const { data: foto, error: erroConsulta } =
       await supabase
-        .from(TABELA_FOTOS)
+        .from(tabelaFotos)
         .select("*")
         .eq("id", fotografiaId)
         .single();
@@ -304,10 +374,10 @@
 
     const { data, error } = await supabase
       .storage
-      .from(BUCKET)
+      .from(bucket)
       .createSignedUrl(
         foto.caminho_arquivo,
-        60
+        tempoSegundos
       );
 
     if (error) {
@@ -327,10 +397,12 @@
   async function excluir(fotografiaId) {
     const supabase = obterCliente();
     const usuario = await obterUsuario();
+    const tabelaFotos = obterTabelaFotos();
+    const bucket = obterBucket();
 
     const { data: foto, error: erroConsulta } =
       await supabase
-        .from(TABELA_FOTOS)
+        .from(tabelaFotos)
         .select("*")
         .eq("id", fotografiaId)
         .single();
@@ -346,11 +418,9 @@
       usuario.id
     );
 
-    // Primeiro remover o arquivo do Storage.
-
     const { error: erroStorage } = await supabase
       .storage
-      .from(BUCKET)
+      .from(bucket)
       .remove([foto.caminho_arquivo]);
 
     if (erroStorage) {
@@ -360,10 +430,8 @@
       );
     }
 
-    // Depois remover o registro da tabela.
-
     const { error: erroBanco } = await supabase
-      .from(TABELA_FOTOS)
+      .from(tabelaFotos)
       .delete()
       .eq("id", fotografiaId);
 
@@ -388,7 +456,8 @@
     enviar,
     listar,
     obterUrl,
-    excluir
+    excluir,
+    traduzirLocal
   };
 
   console.log(
@@ -396,4 +465,3 @@
   );
 
 })();
-
