@@ -62,10 +62,29 @@
     }
 
     function normalizarOpcao(valor) {
+        if (typeof valor === "boolean") return valor ? "sim" : "nao";
         if (!valor) return "nao";
-        const resposta = valor.toLowerCase();
-        if (resposta === "não") return "nao";
+        const resposta = String(valor).trim().toLowerCase();
+        if (["sim", "s", "true", "1", "yes"].includes(resposta)) return "sim";
+        if (["nao", "não", "n", "false", "0", "no"].includes(resposta)) return "nao";
         return resposta;
+    }
+
+    function paraBooleano(valor, padrao = false) {
+        if (typeof valor === "boolean") return valor;
+        if (typeof valor === "number") return valor !== 0;
+        if (typeof valor === "string") {
+            const limpo = valor.trim().toLowerCase();
+            if (["true", "sim", "s", "1", "yes", "y"].includes(limpo)) return true;
+            if (["false", "nao", "não", "n", "0", "no"].includes(limpo)) return false;
+        }
+        return padrao;
+    }
+
+    function limparCartaoSus(valor) {
+        if (!valor) return null;
+        const apenasDigitos = String(valor).replace(/\D/g, "").trim();
+        return apenasDigitos.length > 0 ? apenasDigitos : null;
     }
 
     function mostrarMensagem(mensagem, tipo = "erro") {
@@ -115,10 +134,25 @@
     }
 
     // -------------------------------------------------
-    // MONTAR DADOS DO PERFIL
+    // MONTAR DADOS DO PERFIL (COMPATÍVEL COM POSTGRES BOOLEAN)
     // -------------------------------------------------
 
     function montarPerfil(user, dados = {}) {
+        const possuiDiabetesRaw =
+            dados.possui_diabetes ??
+            user.user_metadata?.possui_diabetes ??
+            true;
+
+        const historicoUlceraRaw =
+            dados.historico_ulcera ??
+            user.user_metadata?.historico_ulcera ??
+            false;
+
+        const historicoAmputacaoRaw =
+            dados.historico_amputacao ??
+            user.user_metadata?.historico_amputacao ??
+            false;
+
         return {
             id: user.id,
             nome_completo:
@@ -138,32 +172,22 @@
                 user.user_metadata?.cidade ||
                 null,
             uf:
-                dados.uf ||
-                user.user_metadata?.uf ||
+                (dados.uf || user.user_metadata?.uf || "").toUpperCase() ||
                 null,
-            cartao_sus:
-                dados.cartao_sus ||
-                user.user_metadata?.cartao_sus ||
-                null,
-            possui_diabetes: normalizarOpcao(
-                dados.possui_diabetes ||
-                user.user_metadata?.possui_diabetes ||
-                "nao"
+            cartao_sus: limparCartaoSus(
+                dados.cartao_sus ?? user.user_metadata?.cartao_sus ?? null
             ),
-            historico_ulcera: normalizarOpcao(
-                dados.historico_ulcera ||
-                user.user_metadata?.historico_ulcera ||
-                "nao"
-            ),
+            situacao_clinica:
+                dados.situacao_clinica ||
+                user.user_metadata?.situacao_clinica ||
+                "remissao",
+            possui_diabetes: paraBooleano(possuiDiabetesRaw, true),
+            historico_ulcera: paraBooleano(historicoUlceraRaw, false),
             data_cicatrizacao:
                 dados.data_cicatrizacao ||
                 user.user_metadata?.data_cicatrizacao ||
                 null,
-            historico_amputacao: normalizarOpcao(
-                dados.historico_amputacao ||
-                user.user_metadata?.historico_amputacao ||
-                "nao"
-            ),
+            historico_amputacao: paraBooleano(historicoAmputacaoRaw, false),
             local_amputacao:
                 dados.local_amputacao ||
                 user.user_metadata?.local_amputacao ||
@@ -204,11 +228,17 @@
 
         const { data: novoPerfil, error: insercaoError } = await supabase
             .from(tabelaPerfis)
-            .insert(novosDados)
+            .upsert(novosDados, { onConflict: "id" })
             .select()
             .single();
 
         if (insercaoError) {
+            console.error("Detalhes ao garantir perfil:", {
+                code: insercaoError.code,
+                message: insercaoError.message,
+                details: insercaoError.details,
+                hint: insercaoError.hint
+            });
             throw insercaoError;
         }
 
@@ -294,11 +324,11 @@
         const telefone = obterValor("telefone") || null;
         const cidade = obterValor("cidade") || null;
         const uf = obterValor("uf").toUpperCase() || null;
-        const cartaoSus = obterValor("cartao-sus") || null;
-        const possuiDiabetes = normalizarOpcao(obterRadio("possui_diabetes"));
-        const historicoUlcera = normalizarOpcao(obterRadio("historico_ulcera"));
+        const cartaoSus = limparCartaoSus(obterValor("cartao-sus"));
+        const possuiDiabetes = normalizarOpcao(obterRadio("possui_diabetes", "sim"));
+        const historicoUlcera = normalizarOpcao(obterRadio("historico_ulcera", "nao"));
         const dataCicatrizacao = obterValor("data-cicatrizacao") || null;
-        const historicoAmputacao = normalizarOpcao(obterRadio("amputacao"));
+        const historicoAmputacao = normalizarOpcao(obterRadio("amputacao", "nao"));
         const localAmputacao = obterValor("local-amputacao") || null;
         const aceite = document.getElementById("aceite")?.checked || false;
 
@@ -339,6 +369,7 @@
             cidade,
             uf,
             cartao_sus: cartaoSus,
+            situacao_clinica: "remissao",
             possui_diabetes: possuiDiabetes,
             historico_ulcera: historicoUlcera,
             data_cicatrizacao: dataCicatrizacao,
@@ -377,14 +408,19 @@
 
             const { data: perfil, error: perfilError } = await supabase
                 .from(tabelaPerfis)
-                .insert(perfilCompleto)
+                .upsert(perfilCompleto, { onConflict: "id" })
                 .select()
                 .single();
 
             if (perfilError) {
-                console.error("Erro ao salvar perfil:", perfilError);
+                console.error("Erro ao salvar perfil:", {
+                    code: perfilError.code,
+                    message: perfilError.message,
+                    details: perfilError.details,
+                    hint: perfilError.hint
+                });
                 throw new Error(
-                    "A conta foi criada, mas não foi possível salvar o perfil. Faça login novamente para tentar recuperar os dados."
+                    `A conta foi criada, mas não foi possível salvar o perfil (${perfilError.message || "erro de banco"}). Faça login novamente para recuperar os dados.`
                 );
             }
 
@@ -433,4 +469,4 @@
             sair
         }
     };
-})();G
+})();
