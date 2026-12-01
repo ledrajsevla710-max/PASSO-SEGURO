@@ -9,21 +9,17 @@ document.addEventListener("DOMContentLoaded", () => {
     inicializarPerfil();
 });
 
-// Usuário atualmente autenticado
 let usuarioPerfil = null;
 let dadosPerfil = null;
 
-// Helper para obter o cliente Supabase
 function getSupabase() {
     return window.supabaseClient || window.PASSO_SEGURO?.supabaseClient || null;
 }
 
-// Helper para obter o nome da tabela de perfis
 function getTabelaPerfis() {
     return window.PASSO_SEGURO?.TABELAS?.PERFIS || "perfis_usuarios";
 }
 
-// Converte valores diversos para booleano real (true / false)
 function paraBooleano(valor, padrao = false) {
     if (typeof valor === "boolean") return valor;
     if (typeof valor === "number") return valor !== 0;
@@ -35,7 +31,12 @@ function paraBooleano(valor, padrao = false) {
     return padrao;
 }
 
-// Aplica paleta azul e branco ao abrir/logar no perfil
+function limparCartaoSus(valor) {
+    if (!valor) return null;
+    const apenasDigitos = String(valor).replace(/\D/g, "").trim();
+    return apenasDigitos.length > 0 ? apenasDigitos : null;
+}
+
 function aplicarTemaAzulBranco() {
     const temaSalvo = localStorage.getItem("passo_seguro_tema") || "azul_branco";
     localStorage.setItem("passo_seguro_tema", temaSalvo);
@@ -51,7 +52,6 @@ function aplicarTemaAzulBranco() {
     document.documentElement.style.setProperty("--cor-texto", "#0f172a");
 }
 
-// Helper para exibir mensagens na tela
 function mostrarMensagem(texto, tipo = "sucesso") {
     const el =
         document.getElementById("mensagem-perfil") ||
@@ -94,7 +94,7 @@ function marcarRadio(nome, valor) {
 }
 
 // -----------------------------------------------------
-// 1. INICIALIZAÇÃO (com proteção contra loop)
+// 1. INICIALIZAÇÃO
 // -----------------------------------------------------
 async function inicializarPerfil() {
     aplicarTemaAzulBranco();
@@ -139,6 +139,7 @@ async function inicializarPerfil() {
 
         const formulario = document.getElementById("form-perfil");
         if (formulario) {
+            formulario.removeEventListener("submit", salvarPerfil);
             formulario.addEventListener("submit", salvarPerfil);
         }
     } catch (error) {
@@ -195,7 +196,7 @@ async function carregarPerfil() {
 }
 
 // -----------------------------------------------------
-// 3. CRIAR PERFIL BÁSICO (caso não exista)
+// 3. CRIAR PERFIL BÁSICO
 // -----------------------------------------------------
 async function criarPerfilBasico() {
     try {
@@ -213,7 +214,8 @@ async function criarPerfilBasico() {
             .insert([{
                 id: usuarioPerfil.id,
                 nome_completo: nomeFallback,
-                possui_diabetes: true
+                possui_diabetes: true,
+                situacao_clinica: "remissao"
             }]);
 
         if (error) throw error;
@@ -299,10 +301,13 @@ async function salvarPerfil(event) {
             return;
         }
 
-        const cartaoSusDigitado =
-            document.getElementById("perfil-cartao-sus")?.value?.trim() ||
-            document.getElementById("cartao-sus")?.value?.trim() ||
-            null;
+        const cartaoBruto =
+            document.getElementById("perfil-cartao-sus")?.value ??
+            document.getElementById("cartao-sus")?.value ??
+            dadosPerfil?.cartao_sus ??
+            "";
+
+        const cartaoSusLimpo = limparCartaoSus(cartaoBruto);
 
         const situacaoClinica =
             document.getElementById("perfil-status-clinico")?.value ||
@@ -331,7 +336,7 @@ async function salvarPerfil(event) {
             telefone: document.getElementById("telefone")?.value?.trim() || dadosPerfil?.telefone || null,
             cidade: document.getElementById("cidade")?.value?.trim() || dadosPerfil?.cidade || null,
             uf: document.getElementById("uf")?.value?.trim().toUpperCase() || dadosPerfil?.uf || null,
-            cartao_sus: cartaoSusDigitado,
+            cartao_sus: cartaoSusLimpo,
             situacao_clinica: situacaoClinica,
             possui_diabetes: possuiDiabetesBool,
             historico_ulcera: historicoUlceraVal,
@@ -344,7 +349,15 @@ async function salvarPerfil(event) {
             .from(tabelaPerfis)
             .upsert(payload, { onConflict: "id" });
 
-        if (error) throw error;
+        if (error) {
+            console.error("Detalhes do erro ao salvar perfil:", {
+                code: error.code,
+                message: error.message,
+                details: error.details,
+                hint: error.hint
+            });
+            throw error;
+        }
 
         localStorage.setItem("usuario_nome", nomeDigitado);
         aplicarTemaAzulBranco();
@@ -352,6 +365,7 @@ async function salvarPerfil(event) {
         await carregarPerfil();
     } catch (error) {
         console.error("Erro ao salvar perfil:", error);
-        mostrarMensagem("Não foi possível salvar os dados do perfil.", "erro");
+        const detalhe = error?.message ? ` (${error.message})` : "";
+        mostrarMensagem("Não foi possível salvar os dados do perfil." + detalhe, "erro");
     }
 }
