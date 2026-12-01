@@ -405,7 +405,7 @@ function fecharModalDetalhes() {
 }
 
 // -----------------------------------------------------
-// IMPRIMIR HISTÓRICO (COMPLETO + O QUE FAZER + SEM REPETIÇÃO)
+// IMPRIMIR HISTÓRICO (RELATÓRIO CLÍNICO LIMPO + SEM REPETIÇÃO)
 // -----------------------------------------------------
 function imprimirHistorico() {
     const lista = HistoricoModule.inspecoes || [];
@@ -425,6 +425,7 @@ function imprimirHistorico() {
         const qtd = item.qtd_alteracoes ?? (Array.isArray(item.alteracoes) ? item.alteracoes.length : 0);
         return qtd > 0;
     }).length;
+    const emitidoEm = new Date().toLocaleString("pt-BR");
 
     let html = `
         <!DOCTYPE html>
@@ -433,48 +434,235 @@ function imprimirHistorico() {
             <meta charset="UTF-8">
             <title>Relatório de Inspeções - Passo Seguro</title>
             <style>
-                body { font-family: Arial, sans-serif; padding: 28px; color: #0f172a; line-height: 1.45; }
-                h1 { color: #1d4ed8; margin: 0 0 4px; font-size: 24px; }
-                .subtitulo { color: #475569; margin: 0 0 10px; font-size: 14px; }
-                .meta { font-size: 12px; color: #64748b; margin-bottom: 18px; }
-                .resumo-box { display: flex; gap: 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px; margin-bottom: 22px; }
-                .resumo-item { flex: 1; }
-                .resumo-numero { font-size: 18px; font-weight: bold; color: #1e3a8a; }
-                .resumo-rotulo { font-size: 12px; color: #334155; }
-                .registro { border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; margin-bottom: 14px; background: #ffffff; }
-                .registro-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px; }
-                .data { font-weight: bold; color: #1e3a8a; font-size: 14px; }
-                .badge { background: #dbeafe; color: #1d4ed8; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; white-space: nowrap; }
-                .linha { margin-bottom: 6px; font-size: 13px; }
-                .lista-alt { margin: 6px 0 10px 18px; padding: 0; font-size: 13px; }
-                .lista-alt li { margin-bottom: 4px; }
-                .obs { background: #f8fafc; border-left: 3px solid #64748b; padding: 8px 12px; color: #334155; font-size: 13px; margin-top: 8px; }
-                .o-que-fazer { background: #eff6ff; border-left: 3px solid #1d4ed8; padding: 8px 12px; color: #0f172a; font-size: 13px; margin-top: 8px; }
-                .sem-alt { color: #15803d; font-size: 13px; margin: 6px 0 8px; }
-                .rodape { margin-top: 28px; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+                @page {
+                    size: A4 portrait;
+                    margin: 14mm;
+                }
+
+                * {
+                    box-sizing: border-box;
+                }
+
+                body {
+                    font-family: "Segoe UI", Arial, sans-serif;
+                    padding: 20px;
+                    margin: 0 auto;
+                    max-width: 900px;
+                    color: #0f172a;
+                    background: #ffffff;
+                    line-height: 1.48;
+                }
+
+                .relatorio-topo {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: flex-start;
+                    gap: 16px;
+                    border-bottom: 3px solid #1d4ed8;
+                    padding-bottom: 14px;
+                    margin-bottom: 18px;
+                }
+
+                .marca {
+                    font-size: 11.5px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 0.06em;
+                    color: #1d4ed8;
+                    margin-bottom: 4px;
+                }
+
+                h1 {
+                    color: #0f172a;
+                    margin: 0;
+                    font-size: 21px;
+                }
+
+                .subtitulo {
+                    color: #334155;
+                    margin: 5px 0 0;
+                    font-size: 13.5px;
+                }
+
+                .meta {
+                    text-align: right;
+                    font-size: 12px;
+                    color: #475569;
+                    line-height: 1.5;
+                    white-space: nowrap;
+                }
+
+                .relatorio-kpis {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: 12px;
+                    margin-bottom: 20px;
+                }
+
+                .kpi-box {
+                    border: 1px solid #cbd5e1;
+                    border-left: 4px solid #1d4ed8;
+                    border-radius: 8px;
+                    padding: 12px 14px;
+                    background: #f8fafc;
+                }
+
+                .kpi-valor {
+                    font-size: 21px;
+                    font-weight: 700;
+                    color: #0f172a;
+                    line-height: 1.2;
+                }
+
+                .kpi-rotulo {
+                    font-size: 12px;
+                    color: #475569;
+                    margin-top: 4px;
+                }
+
+                .registro {
+                    border: 1px solid #cbd5e1;
+                    border-radius: 10px;
+                    padding: 15px 16px;
+                    margin-bottom: 14px;
+                    background: #ffffff;
+                    break-inside: avoid;
+                    page-break-inside: avoid;
+                }
+
+                .registro-topo {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 12px;
+                    border-bottom: 1px solid #e2e8f0;
+                    padding-bottom: 8px;
+                    margin-bottom: 10px;
+                }
+
+                .data {
+                    font-weight: 700;
+                    color: #1e3a8a;
+                    font-size: 14.5px;
+                }
+
+                .badges {
+                    display: flex;
+                    gap: 6px;
+                    flex-wrap: wrap;
+                    justify-content: flex-end;
+                }
+
+                .badge {
+                    background: #eff6ff;
+                    color: #1d4ed8;
+                    border: 1px solid #bfdbfe;
+                    padding: 3px 10px;
+                    border-radius: 999px;
+                    font-size: 12px;
+                    font-weight: 600;
+                    white-space: nowrap;
+                }
+
+                .badge-alerta {
+                    background: #fef2f2;
+                    color: #b91c1c;
+                    border-color: #fecaca;
+                }
+
+                .badge-ok {
+                    background: #f0fdf4;
+                    color: #15803d;
+                    border-color: #bbf7d0;
+                }
+
+                .linha {
+                    margin-bottom: 6px;
+                    font-size: 13px;
+                }
+
+                .lista-alt {
+                    margin: 6px 0 10px 18px;
+                    padding: 0;
+                    font-size: 13px;
+                }
+
+                .lista-alt li {
+                    margin-bottom: 4px;
+                }
+
+                .obs {
+                    background: #f8fafc;
+                    border-left: 3px solid #64748b;
+                    border-radius: 6px;
+                    padding: 8px 12px;
+                    color: #334155;
+                    font-size: 13px;
+                    margin-top: 8px;
+                }
+
+                .o-que-fazer {
+                    background: #eff6ff;
+                    border-left: 3px solid #1d4ed8;
+                    border-radius: 6px;
+                    padding: 8px 12px;
+                    color: #0f172a;
+                    font-size: 13px;
+                    margin-top: 8px;
+                }
+
+                .sem-alt {
+                    color: #15803d;
+                    font-size: 13px;
+                    margin: 6px 0 8px;
+                    font-weight: 500;
+                }
+
+                .rodape {
+                    margin-top: 24px;
+                    font-size: 11.5px;
+                    color: #475569;
+                    border-top: 1px solid #cbd5e1;
+                    padding-top: 12px;
+                    line-height: 1.5;
+                }
+
                 @media print {
-                    body { padding: 12px; }
-                    .registro { break-inside: avoid; }
+                    body {
+                        padding: 0;
+                        max-width: none;
+                    }
+                    .meta {
+                        white-space: normal;
+                    }
                 }
             </style>
         </head>
         <body>
-            <h1>Passo Seguro</h1>
-            <p class="subtitulo">Relatório Detalhado de Inspeções dos Pés — <strong>${escaparHTML(nomePaciente)}</strong></p>
-            <div class="meta">Emitido em: ${escaparHTML(new Date().toLocaleString("pt-BR"))}</div>
+            <div class="relatorio-topo">
+                <div>
+                    <div class="marca">Passo Seguro • Autocuidado e Prevenção</div>
+                    <h1>Relatório Detalhado de Inspeções dos Pés</h1>
+                    <p class="subtitulo">Paciente: <strong>${escaparHTML(nomePaciente)}</strong></p>
+                </div>
+                <div class="meta">
+                    <div><strong>Emitido em:</strong></div>
+                    <div>${escaparHTML(emitidoEm)}</div>
+                </div>
+            </div>
 
-            <div class="resumo-box">
-                <div class="resumo-item">
-                    <div class="resumo-numero">${totalInspecoes}</div>
-                    <div class="resumo-rotulo">Inspeções registradas</div>
+            <div class="relatorio-kpis">
+                <div class="kpi-box">
+                    <div class="kpi-valor">${totalInspecoes}</div>
+                    <div class="kpi-rotulo">Inspeções registradas</div>
                 </div>
-                <div class="resumo-item">
-                    <div class="resumo-numero">${inspecoesComAlteracao}</div>
-                    <div class="resumo-rotulo">Inspeções com alteração</div>
+                <div class="kpi-box">
+                    <div class="kpi-valor">${inspecoesComAlteracao}</div>
+                    <div class="kpi-rotulo">Inspeções com alteração</div>
                 </div>
-                <div class="resumo-item">
-                    <div class="resumo-numero">${totalAlteracoesGeral}</div>
-                    <div class="resumo-rotulo">Total de alterações</div>
+                <div class="kpi-box">
+                    <div class="kpi-valor">${totalAlteracoesGeral}</div>
+                    <div class="kpi-rotulo">Total de alterações</div>
                 </div>
             </div>
     `;
@@ -486,6 +674,10 @@ function imprimirHistorico() {
         const qtdAlt = item.qtd_alteracoes ?? alts.length;
         const oQueFazer = item.o_que_fazer || gerarOrientacaoOQueFazer(item, alts, qtdAlt, pe);
         const obsGeralNormalizada = (item.observacoes || "").trim().toLowerCase();
+        const classeStatus = qtdAlt > 0 ? "badge badge-alerta" : "badge badge-ok";
+        const textoStatus = qtdAlt > 0
+            ? `${qtdAlt} ${qtdAlt === 1 ? "alteração" : "alterações"}`
+            : "Sem alterações";
 
         let blocoAlteracoes = "";
         if (alts.length > 0) {
@@ -508,16 +700,21 @@ function imprimirHistorico() {
             blocoAlteracoes = `<div class="sem-alt">Nenhuma alteração registrada nesta inspeção.</div>`;
         }
 
+        const blocoObservacoes = item.observacoes
+            ? `<div class="obs"><strong>Observações:</strong> ${escaparHTML(item.observacoes)}</div>`
+            : `<div class="obs"><strong>Observações:</strong> <em>Nenhuma observação informada.</em></div>`;
+
         html += `
             <div class="registro">
                 <div class="registro-topo">
                     <span class="data">Inspeção #${index + 1} — ${escaparHTML(data)}</span>
-                    <span class="badge">${escaparHTML(pe)}</span>
+                    <div class="badges">
+                        <span class="${classeStatus}">${escaparHTML(textoStatus)}</span>
+                        <span class="badge">${escaparHTML(pe)}</span>
+                    </div>
                 </div>
                 ${blocoAlteracoes}
-                <div class="obs">
-                    <strong>Observações:</strong> ${item.observacoes ? escaparHTML(item.observacoes) : "Nenhuma observação informada."}
-                </div>
+                ${blocoObservacoes}
                 <div class="o-que-fazer">
                     <strong>O que fazer:</strong> ${escaparHTML(oQueFazer)}
                 </div>
@@ -527,7 +724,7 @@ function imprimirHistorico() {
 
     html += `
             <div class="rodape">
-                Passo Seguro — Ferramenta de apoio ao autocuidado e acompanhamento.<br>
+                <strong>Passo Seguro</strong> — Ferramenta de apoio ao autocuidado e acompanhamento.<br>
                 Este relatório auxilia o acompanhamento clínico e não substitui avaliação presencial por profissional de saúde.
             </div>
         </body>
