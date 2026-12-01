@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="Passo Seguro - Plataforma de apoio ao autocuidado e acompanhamento da saúde dos pés de pessoas com diabetes.">
+        content="Passo Seguro - Plataforma de apoio ao autocuidado e acompanhamento da saúde dos pés em remissão.">
 
     <title>Passo Seguro | Painel do Paciente</title>
 
@@ -18,14 +18,14 @@
 
     <style>
         :root {
-            --primary: #087e78;
-            --primary-dark: #05645f;
-            --primary-light: #e6f5f3;
+            --primary: #1d4ed8;
+            --primary-dark: #1e40af;
+            --primary-light: #eff6ff;
             --background: #f4f7fa;
             --white: #ffffff;
-            --text: #243447;
-            --muted: #718096;
-            --border: #e4eaf0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #dbeafe;
             --danger: #c0392b;
             --radius: 14px;
         }
@@ -104,7 +104,7 @@
         .menu button {
             border: none;
             background: transparent;
-            color: #536477;
+            color: #475569;
             text-align: left;
             padding: 13px 14px;
             border-radius: 9px;
@@ -164,6 +164,7 @@
         .topbar h2 {
             font-size: 17px;
             margin: 0;
+            color: var(--text);
         }
 
         .user-info {
@@ -255,7 +256,7 @@
         }
 
         .welcome-card {
-            background: linear-gradient(120deg, #087e78, #0b9b91);
+            background: linear-gradient(120deg, #1d4ed8, #2563eb);
             color: white;
             padding: 30px;
             border-radius: var(--radius);
@@ -268,7 +269,7 @@
         }
 
         .welcome-card p {
-            color: #e4f8f6;
+            color: #eff6ff;
             font-size: 13px;
             line-height: 1.7;
             max-width: 650px;
@@ -294,7 +295,7 @@
 
         .form-control {
             width: 100%;
-            border: 1px solid #dce4eb;
+            border: 1px solid #cbd5e1;
             background: white;
             border-radius: 8px;
             padding: 12px;
@@ -304,7 +305,7 @@
 
         .form-control:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px #087e7815;
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
         }
 
         .form-control:disabled {
@@ -324,6 +325,20 @@
 
         .btn-primary:hover {
             background: var(--primary-dark);
+        }
+
+        .btn-secundario {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 11px 16px;
+            background: #ffffff;
+            color: var(--primary-dark);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-secundario:hover {
+            background: var(--primary-light);
         }
 
         .checkbox-list {
@@ -506,6 +521,28 @@
                 display: none;
             }
         }
+
+        @media print {
+            .sidebar,
+            .topbar,
+            .mobile-toggle,
+            .btn-primary,
+            .btn-secundario,
+            .btn-sair,
+            footer {
+                display: none !important;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+
+            .card {
+                border: 1px solid #cbd5e1;
+                box-shadow: none;
+            }
+        }
     </style>
 </head>
 
@@ -556,7 +593,7 @@
         </nav>
 
         <div class="sidebar-bottom">
-            <button class="btn-sair" id="btn-sair">
+            <button class="btn-sair" id="btn-sair" type="button">
                 <i class="fas fa-sign-out-alt"></i> Sair da conta
             </button>
         </div>
@@ -569,7 +606,7 @@
         <header class="topbar">
 
             <div style="display:flex;align-items:center;gap:15px;">
-                <button class="mobile-toggle" id="mobile-toggle">
+                <button class="mobile-toggle" id="mobile-toggle" type="button">
                     ☰
                 </button>
                 <h2 id="titulo-pagina">Início</h2>
@@ -610,7 +647,7 @@
                         <div class="stat-label">Seu perfil</div>
                         <div class="stat-value">👤</div>
                         <p>Consulte e atualize seus dados pessoais.</p>
-                        <button class="btn-primary" data-page="perfil">
+                        <button class="btn-primary" type="button" data-page="perfil">
                             Acessar perfil
                         </button>
                     </div>
@@ -619,7 +656,7 @@
                         <div class="stat-label">Inspeção dos pés</div>
                         <div class="stat-value">🔍</div>
                         <p>Registre suas observações durante a inspeção.</p>
-                        <button class="btn-primary" data-page="inspecao">
+                        <button class="btn-primary" type="button" data-page="inspecao">
                             Fazer inspeção
                         </button>
                     </div>
@@ -628,7 +665,7 @@
                         <div class="stat-label">Histórico</div>
                         <div class="stat-value">📊</div>
                         <p>Consulte os registros realizados anteriormente.</p>
-                        <button class="btn-primary" data-page="historico">
+                        <button class="btn-primary" type="button" data-page="historico">
                             Consultar histórico
                         </button>
                     </div>
@@ -641,7 +678,7 @@
                         Examine seus pés diariamente, observe alterações na pele e procure orientação
                         profissional quando identificar algo diferente.
                     </p>
-                    <button class="btn-primary" data-page="orientacoes">
+                    <button class="btn-primary" type="button" data-page="orientacoes">
                         Consultar orientações
                     </button>
                 </div>
@@ -777,9 +814,10 @@
                  HISTÓRICO
             ================================== -->
             <section class="page" id="page-historico">
- <button onclick="imprimirHistorico()" class="btn btn-secundario" style="margin-bottom: 15px;">
-    <i class="fas fa-print"></i> Imprimir histórico
-</button>
+                <button type="button" onclick="imprimirHistorico()" class="btn-secundario" style="margin-bottom: 15px;">
+                    <i class="fas fa-print"></i> Imprimir histórico
+                </button>
+
                 <div class="page-heading">
                     <h1>📊 Histórico de inspeções</h1>
                     <p>Consulte os registros realizados durante seu acompanhamento.</p>
@@ -796,7 +834,6 @@
                 </div>
 
             </section>
-           
 
             <!-- =================================
                  ORIENTAÇÕES
@@ -923,12 +960,11 @@
 <!-- MODAL DE DETALHES DA INSPEÇÃO -->
 <div id="modal-detalhes-inspecao" class="modal" style="display: none;">
     <div class="modal-conteudo">
-        <button id="btn-fechar-modal-detalhes" class="btn-fechar">&times;</button>
+        <button id="btn-fechar-modal-detalhes" class="btn-fechar" type="button">&times;</button>
         <div id="detalhes-inspecao-conteudo"></div>
     </div>
 </div>
 
-<!-- DEPENDÊNCIAS SUPABASE E SCRIPTS -->
 <!-- DEPENDÊNCIAS SUPABASE E SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
@@ -939,23 +975,22 @@
 <script src="js/foto.js"></script>
 <script src="js/profissional.js"></script>
 
-<!-- CONTROLE DE NAVEGAÇÃO E REQUISIÇÕES DA TELA -->
+<!-- CONTROLE DE NAVEGAÇÃO E SESSÃO DA TELA -->
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+if (typeof window.imprimirHistorico !== "function") {
+    window.imprimirHistorico = function () {
+        window.print();
+    };
+}
 
-    // 1. Atualiza o nome do paciente na interface
+document.addEventListener("DOMContentLoaded", function () {
     const nomeDisplay = document.getElementById("nome-paciente-display");
     const nomeSalvo = localStorage.getItem("usuario_nome");
 
     if (nomeDisplay) {
-        if (nomeSalvo) {
-            nomeDisplay.textContent = nomeSalvo;
-        } else {
-            nomeDisplay.textContent = "Paciente";
-        }
+        nomeDisplay.textContent = nomeSalvo || "Paciente";
     }
 
-    // 2. Navegação de abas do Dashboard
     const botoes = document.querySelectorAll("[data-page]");
     const paginas = document.querySelectorAll(".page");
     const titulo = document.getElementById("titulo-pagina");
@@ -971,74 +1006,58 @@ document.addEventListener("DOMContentLoaded", function () {
         profissional: "Acompanhamento profissional"
     };
 
-    botoes.forEach(botao => {
+    botoes.forEach((botao) => {
         botao.addEventListener("click", function () {
             const destino = this.dataset.page;
+            if (!destino) return;
 
-            // Esconde todas as páginas
-            paginas.forEach(pagina => {
+            paginas.forEach((pagina) => {
                 pagina.classList.remove("active");
             });
 
-            // Mostra a página selecionada
             const paginaSelecionada = document.getElementById("page-" + destino);
-            if (!paginaSelecionada) return;
+            if (paginaSelecionada) {
+                paginaSelecionada.classList.add("active");
+            }
 
-            paginaSelecionada.classList.add("active");
-
-            // Atualiza botão ativo no menu
-            document.querySelectorAll(".menu button").forEach(item => {
-                item.classList.remove("active");
+            botoes.forEach((b) => {
+                if (b.dataset.page === destino) {
+                    b.classList.add("active");
+                } else {
+                    b.classList.remove("active");
+                }
             });
-            document.querySelector(`.menu button[data-page="${destino}"]`)?.classList.add("active");
 
-            // Atualiza o título
             if (titulo && nomes[destino]) {
                 titulo.textContent = nomes[destino];
             }
 
-            // Fecha menu mobile
             if (sidebar) {
                 sidebar.classList.remove("open");
-            }
-
-            // Execuções específicas por aba
-            if (destino === "historico" && typeof carregarHistorico === "function") {
-                carregarHistorico();
             }
         });
     });
 
-    // 3. Botão de menu mobile
     const mobileToggle = document.getElementById("mobile-toggle");
-    if (mobileToggle) {
-        mobileToggle.addEventListener("click", () => {
-            sidebar?.classList.toggle("open");
+    if (mobileToggle && sidebar) {
+        mobileToggle.addEventListener("click", function () {
+            sidebar.classList.toggle("open");
         });
     }
 
-    // 4. Botão Sair / Logout
     const btnSair = document.getElementById("btn-sair");
     if (btnSair) {
-        btnSair.addEventListener("click", async () => {
+        btnSair.addEventListener("click", async function () {
             const supabase = window.supabaseClient || window.PASSO_SEGURO?.supabaseClient;
-
-            try {
-                if (supabase) {
-                    await supabase.auth.signOut();
-                }
-            } catch (error) {
-                console.error("Erro ao fazer logout:", error);
+            if (supabase?.auth) {
+                await supabase.auth.signOut();
             }
-
-            // Limpa dados locais
             localStorage.removeItem("usuario_nome");
-
-            // Redireciona para o login
-            window.location.href = "login.html";
+            window.location.replace("login.html");
         });
     }
 });
 </script>
+
 </body>
 </html>
