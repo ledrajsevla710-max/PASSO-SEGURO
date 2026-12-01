@@ -16,6 +16,10 @@ function getSupabase() {
     return window.supabaseClient || window.PASSO_SEGURO?.supabaseClient || null;
 }
 
+function getTabela(chave, padrao) {
+    return window.PASSO_SEGURO?.TABELAS?.[chave] || padrao;
+}
+
 // -----------------------------------------------------
 // FUNÇÃO PRINCIPAL DE REGISTRO DE INSPEÇÃO
 // -----------------------------------------------------
@@ -33,10 +37,10 @@ async function registrarInspecao(event) {
         const { data: sessaoData, error: sessaoError } = await supabase.auth.getSession();
         if (sessaoError) throw sessaoError;
 
-        const session = sessaoData.session;
+        const session = sessaoData?.session;
         if (!session) {
-            alert("Sessão expirada. Faça login novamente.");
-            window.location.href = "login.html";
+            mostrarMensagemInspecao("Sessão expirada. Faça login novamente.", "erro");
+            window.location.replace("login.html");
             return;
         }
 
@@ -46,12 +50,12 @@ async function registrarInspecao(event) {
         await garantirPerfilExiste(supabase, pacienteId, session.user);
 
         // 3. Capturar valores do formulário
-        const peObservado = document.getElementById("pe-observado")?.value;
-        const regiaoBase = document.getElementById("regiao-pe")?.value;
+        const peObservado = document.getElementById("pe-observado")?.value || "direito";
+        const regiaoBase = document.getElementById("regiao-pe")?.value || "planta";
         const observacoes = document.getElementById("observacoes-inspecao")?.value.trim() || null;
 
         const checkboxesMarcados = document.querySelectorAll('input[name="alteracao"]:checked');
-        const alteracoesSelecionadas = Array.from(checkboxesMarcados).map(cb => cb.value);
+        const alteracoesSelecionadas = Array.from(checkboxesMarcados).map((cb) => cb.value);
 
         const identificouAlteracao = alteracoesSelecionadas.length > 0;
 
@@ -60,9 +64,12 @@ async function registrarInspecao(event) {
 
         mostrarMensagemInspecao("Registrando inspeção...", "sucesso");
 
+        const tabelaInspecoes = getTabela("INSPECOES", "inspecoes");
+        const tabelaAlteracoes = getTabela("ALTERACOES", "alteracoes");
+
         // 4. Inserir o registro principal na tabela `inspecoes`
         const { data: inspecaoData, error: inspecaoError } = await supabase
-            .from("inspecoes")
+            .from(tabelaInspecoes)
             .insert([{
                 paciente_id: pacienteId,
                 pe_direito_inspecionado: peDireitoInspecionado,
@@ -86,11 +93,11 @@ async function registrarInspecao(event) {
 
             const listaAlteracoesParaInserir = [];
 
-            alteracoesSelecionadas.forEach(altLabel => {
+            alteracoesSelecionadas.forEach((altLabel) => {
                 const tipoAlteracao = normalizarTipoAlteracao(altLabel);
 
-                sufixoPes.forEach(sufixo => {
-                    const localPe = regiaoBase + sufixo;
+                sufixoPes.forEach((sufixo) => {
+                    const localPe = normalizarLocalPe(regiaoBase, sufixo);
 
                     listaAlteracoesParaInserir.push({
                         inspecao_id: inspecaoId,
@@ -103,7 +110,7 @@ async function registrarInspecao(event) {
 
             if (listaAlteracoesParaInserir.length > 0) {
                 const { error: altError } = await supabase
-                    .from("alteracoes")
+                    .from(tabelaAlteracoes)
                     .insert(listaAlteracoesParaInserir);
 
                 if (altError) throw altError;
@@ -117,9 +124,8 @@ async function registrarInspecao(event) {
 
         // Atualiza o histórico se a função existir
         if (typeof carregarHistorico === "function") {
-            setTimeout(() => carregarHistorico(), 800);
+            setTimeout(() => carregarHistorico(), 500);
         }
-
     } catch (error) {
         console.error("Erro ao registrar inspeção:", error);
         mostrarMensagemInspecao(
@@ -133,78 +139,78 @@ async function registrarInspecao(event) {
 // Garante que o perfil existe na tabela perfis_usuarios
 // -----------------------------------------------------
 async function garantirPerfilExiste(supabase, userId, user) {
-    try {
-        // Verifica se já existe
-        const { data, error } = await supabase
-            .from("perfis_usuarios")
-            .select("id")
-            .eq("id", userId)
-            .maybeSingle();
+    const tabelaPerfis = getTabela("PERFIS", "perfis_usuarios");
 
-        if (error) throw error;
+    const { data, error } = await supabase
+        .from(tabelaPerfis)
+        .select("id")
+        .eq("id", userId)
+        .maybeSingle();
 
-        // Se já existe, não faz nada
-        if (data) return;
+    if (error) throw error;
 
-        // Não existe → cria um registro básico
-        console.warn("Perfil não encontrado. Criando perfil básico...");
+    if (data) return;
 
-        const nome = localStorage.getItem("usuario_nome") 
-            || user.user_metadata?.nome_completo 
-            || "Paciente";
+    const nome =
+        localStorage.getItem("usuario_nome") ||
+        user?.user_metadata?.nome_completo ||
+        "Paciente";
 
-        const { error: insertError } = await supabase
-            .from("perfis_usuarios")
-            .insert([{
-                id: userId,
-                nome_completo: nome,
-                possui_diabetes: "sim"
-            }]);
+    const { error: insertError } = await supabase
+        .from(tabelaPerfis)
+        .insert([{
+            id: userId,
+            nome_completo: nome,
+            possui_diabetes: "sim"
+        }]);
 
-        if (insertError) {
-            console.error("Erro ao criar perfil básico:", insertError);
-            throw new Error("Não foi possível criar o perfil do paciente. Tente fazer o cadastro novamente.");
-        }
-
-        console.log("Perfil básico criado com sucesso.");
-
-    } catch (error) {
-        console.error("Erro em garantirPerfilExiste:", error);
-        throw error;
+    if (insertError) {
+        console.error("Erro ao criar perfil básico:", insertError);
+        throw new Error("Não foi possível criar o perfil do paciente. Tente fazer o cadastro novamente.");
     }
+}
+
+// -----------------------------------------------------
+// Normaliza o local do pé para bater com o padrão do config.js
+// -----------------------------------------------------
+function normalizarLocalPe(regiaoBase, sufixo) {
+    const lado = sufixo === "_esquerdo" ? "esquerda" : "direita";
+    const mapaBase = {
+        "planta": `planta_${lado}`,
+        "calcanhar": `calcanhar_${lado}`,
+        "entre_dedos": `entre_dedos_${lado}`,
+        "dorso": `dorso_${lado}`,
+        "dedos": `dedos_${lado}`
+    };
+    return mapaBase[regiaoBase] || `${regiaoBase}${sufixo}`;
 }
 
 // -----------------------------------------------------
 // Normaliza o tipo de alteração
 // -----------------------------------------------------
 function normalizarTipoAlteracao(label) {
-    const mapa = {
-        "vermelhidão": "vermelhidao",
-        "vermelhidao": "vermelhidao",
-        "inchaço": "inchaco",
-        "inchaco": "inchaco",
-        "calor": "calor",
-        "bolha": "bolha",
-        "calo": "calo",
-        "ferimento": "ferimento",
-        "secreção": "secrecao",
-        "secrecao": "secrecao",
-        "dor": "dor",
-        "outro": "outro"
-    };
-
     const chave = (label || "").toLowerCase().trim();
-    return mapa[chave] || "outro";
+
+    if (chave.includes("vermelh")) return "vermelhidao";
+    if (chave.includes("inchac") || chave.includes("inchaç") || chave.includes("quente")) return "inchaco";
+    if (chave.includes("calor")) return "calor";
+    if (chave.includes("bolha")) return "bolha";
+    if (chave.includes("calo") || chave.includes("seca")) return "calo";
+    if (chave.includes("ferid") || chave.includes("feriment") || chave.includes("curativo")) return "ferimento";
+    if (chave.includes("secrec") || chave.includes("secreç")) return "secrecao";
+    if (chave.includes("dor") || chave.includes("sensibilidad")) return "dor";
+
+    return "outro";
 }
 
 // -----------------------------------------------------
 // Mensagens na tela de inspeção
 // -----------------------------------------------------
 function mostrarMensagemInspecao(mensagem, tipo) {
-    // Tenta vários IDs comuns de mensagem
-    const elemento = document.getElementById("mensagem-inspecao") 
-        || document.getElementById("mensagem")
-        || document.querySelector(".notificacao");
+    const elemento =
+        document.getElementById("mensagem-inspecao") ||
+        document.getElementById("mensagem") ||
+        document.querySelector(".notificacao");
 
     if (elemento) {
         elemento.textContent = mensagem;
@@ -215,5 +221,5 @@ function mostrarMensagemInspecao(mensagem, tipo) {
         return;
     }
 
-    alert(mensagem);
+    console.log(`[Passo Seguro - ${tipo}]:`, mensagem);
 }
