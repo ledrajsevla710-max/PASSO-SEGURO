@@ -11,7 +11,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
-// Helper para obter o cliente Supabase
 function getSupabase() {
     return window.supabaseClient || window.PASSO_SEGURO?.supabaseClient || null;
 }
@@ -20,9 +19,6 @@ function getTabela(chave, padrao) {
     return window.PASSO_SEGURO?.TABELAS?.[chave] || padrao;
 }
 
-// -----------------------------------------------------
-// FUNÇÃO PRINCIPAL DE REGISTRO DE INSPEÇÃO
-// -----------------------------------------------------
 async function registrarInspecao(event) {
     event.preventDefault();
 
@@ -33,7 +29,6 @@ async function registrarInspecao(event) {
     }
 
     try {
-        // 1. Verificar usuário autenticado
         const { data: sessaoData, error: sessaoError } = await supabase.auth.getSession();
         if (sessaoError) throw sessaoError;
 
@@ -46,10 +41,8 @@ async function registrarInspecao(event) {
 
         const pacienteId = session.user.id;
 
-        // 2. GARANTIR que o perfil existe (resolve o erro de foreign key)
         await garantirPerfilExiste(supabase, pacienteId, session.user);
 
-        // 3. Capturar valores do formulário
         const peObservado = document.getElementById("pe-observado")?.value || "direito";
         const regiaoBase = document.getElementById("regiao-pe")?.value || "planta";
         const observacoes = document.getElementById("observacoes-inspecao")?.value.trim() || null;
@@ -67,7 +60,6 @@ async function registrarInspecao(event) {
         const tabelaInspecoes = getTabela("INSPECOES", "inspecoes");
         const tabelaAlteracoes = getTabela("ALTERACOES", "alteracoes");
 
-        // 4. Inserir o registro principal na tabela `inspecoes`
         const { data: inspecaoData, error: inspecaoError } = await supabase
             .from(tabelaInspecoes)
             .insert([{
@@ -84,7 +76,6 @@ async function registrarInspecao(event) {
 
         const inspecaoId = inspecaoData.id;
 
-        // 5. Se houver alterações, inserir na tabela `alteracoes`
         if (identificouAlteracao && inspecaoId) {
             let sufixoPes = [];
             if (peObservado === "direito") sufixoPes = ["_direito"];
@@ -118,11 +109,8 @@ async function registrarInspecao(event) {
         }
 
         mostrarMensagemInspecao("Inspeção registrada com sucesso!", "sucesso");
-
-        // Limpar formulário
         document.getElementById("form-inspecao")?.reset();
 
-        // Atualiza o histórico se a função existir
         if (typeof carregarHistorico === "function") {
             setTimeout(() => carregarHistorico(), 500);
         }
@@ -135,9 +123,6 @@ async function registrarInspecao(event) {
     }
 }
 
-// -----------------------------------------------------
-// Garante que o perfil existe na tabela perfis_usuarios
-// -----------------------------------------------------
 async function garantirPerfilExiste(supabase, userId, user) {
     const tabelaPerfis = getTabela("PERFIS", "perfis_usuarios");
 
@@ -148,7 +133,6 @@ async function garantirPerfilExiste(supabase, userId, user) {
         .maybeSingle();
 
     if (error) throw error;
-
     if (data) return;
 
     const nome =
@@ -161,7 +145,7 @@ async function garantirPerfilExiste(supabase, userId, user) {
         .insert([{
             id: userId,
             nome_completo: nome,
-            possui_diabetes: "sim"
+            possui_diabetes: true
         }]);
 
     if (insertError) {
@@ -170,9 +154,6 @@ async function garantirPerfilExiste(supabase, userId, user) {
     }
 }
 
-// -----------------------------------------------------
-// Normaliza o local do pé para bater com o padrão do config.js
-// -----------------------------------------------------
 function normalizarLocalPe(regiaoBase, sufixo) {
     const lado = sufixo === "_esquerdo" ? "esquerda" : "direita";
     const mapaBase = {
@@ -185,9 +166,6 @@ function normalizarLocalPe(regiaoBase, sufixo) {
     return mapaBase[regiaoBase] || `${regiaoBase}${sufixo}`;
 }
 
-// -----------------------------------------------------
-// Normaliza o tipo de alteração
-// -----------------------------------------------------
 function normalizarTipoAlteracao(label) {
     const chave = (label || "").toLowerCase().trim();
 
@@ -203,9 +181,6 @@ function normalizarTipoAlteracao(label) {
     return "outro";
 }
 
-// -----------------------------------------------------
-// Mensagens na tela de inspeção
-// -----------------------------------------------------
 function mostrarMensagemInspecao(mensagem, tipo) {
     const elemento =
         document.getElementById("mensagem-inspecao") ||
