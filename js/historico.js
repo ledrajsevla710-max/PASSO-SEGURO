@@ -84,8 +84,7 @@ async function carregarHistorico() {
             .order("data_inspecao", { ascending: false });
 
         if (!resView.error && Array.isArray(resView.data)) {
-            const listaEnriquecida = await enriquecerRegistros(resView.data, userId);
-            HistoricoModule.inspecoes = listaEnriquecida;
+            HistoricoModule.inspecoes = await enriquecerRegistros(resView.data, userId);
 
             if (loader) loader.style.display = "none";
 
@@ -406,7 +405,7 @@ function fecharModalDetalhes() {
 }
 
 // -----------------------------------------------------
-// IMPRIMIR HISTÓRICO (COMPLETO + O QUE FAZER)
+// IMPRIMIR HISTÓRICO (COMPLETO + O QUE FAZER + SEM REPETIÇÃO)
 // -----------------------------------------------------
 function imprimirHistorico() {
     const lista = HistoricoModule.inspecoes || [];
@@ -428,22 +427,24 @@ function imprimirHistorico() {
     }).length;
 
     let html = `
-        <html>
+        <!DOCTYPE html>
+        <html lang="pt-BR">
         <head>
+            <meta charset="UTF-8">
             <title>Relatório de Inspeções - Passo Seguro</title>
             <style>
                 body { font-family: Arial, sans-serif; padding: 28px; color: #0f172a; line-height: 1.45; }
                 h1 { color: #1d4ed8; margin: 0 0 4px; font-size: 24px; }
-                .subtitulo { color: #475569; margin: 0 0 14px; font-size: 14px; }
+                .subtitulo { color: #475569; margin: 0 0 10px; font-size: 14px; }
                 .meta { font-size: 12px; color: #64748b; margin-bottom: 18px; }
                 .resumo-box { display: flex; gap: 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px; margin-bottom: 22px; }
                 .resumo-item { flex: 1; }
                 .resumo-numero { font-size: 18px; font-weight: bold; color: #1e3a8a; }
                 .resumo-rotulo { font-size: 12px; color: #334155; }
                 .registro { border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; margin-bottom: 14px; background: #ffffff; }
-                .registro-topo { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px; }
+                .registro-topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px; }
                 .data { font-weight: bold; color: #1e3a8a; font-size: 14px; }
-                .badge { background: #dbeafe; color: #1d4ed8; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+                .badge { background: #dbeafe; color: #1d4ed8; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; white-space: nowrap; }
                 .linha { margin-bottom: 6px; font-size: 13px; }
                 .lista-alt { margin: 6px 0 10px 18px; padding: 0; font-size: 13px; }
                 .lista-alt li { margin-bottom: 4px; }
@@ -484,6 +485,7 @@ function imprimirHistorico() {
         const pe = traduzirPeAvaliado(resolverPeAvaliado(item, alts));
         const qtdAlt = item.qtd_alteracoes ?? alts.length;
         const oQueFazer = item.o_que_fazer || gerarOrientacaoOQueFazer(item, alts, qtdAlt, pe);
+        const obsGeralNormalizada = (item.observacoes || "").trim().toLowerCase();
 
         let blocoAlteracoes = "";
         if (alts.length > 0) {
@@ -493,8 +495,10 @@ function imprimirHistorico() {
                     ${alts.map((alt) => {
                         const tipo = traduzirTipoAlteracao(alt.tipo_alteracao);
                         const local = traduzirLocalPe(alt.local_pe || alt.localizacao);
-                        const desc = alt.descricao ? ` — <em>${escaparHTML(alt.descricao)}</em>` : "";
-                        return `<li><strong>${escaparHTML(tipo)}</strong> na região: <strong>${escaparHTML(local)}</strong>${desc}</li>`;
+                        const descLimpa = (alt.descricao || "").trim();
+                        const mostrarDesc = descLimpa && descLimpa.toLowerCase() !== obsGeralNormalizada;
+                        const descHtml = mostrarDesc ? ` — <em>${escaparHTML(descLimpa)}</em>` : "";
+                        return `<li><strong>${escaparHTML(tipo)}</strong> na região: <strong>${escaparHTML(local)}</strong>${descHtml}</li>`;
                     }).join("")}
                 </ul>
             `;
@@ -565,7 +569,6 @@ function resolverPeAvaliado(item = {}, alteracoes = []) {
     if (dir) return "direito";
     if (esq) return "esquerdo";
 
-    // Inferência pelos locais das alterações caso as flags booleanas não venham na view
     if (Array.isArray(alteracoes) && alteracoes.length > 0) {
         const temDireito = alteracoes.some((a) => String(a.local_pe || "").includes("direit"));
         const temEsquerdo = alteracoes.some((a) => String(a.local_pe || "").includes("esquerd"));
