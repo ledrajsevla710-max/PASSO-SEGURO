@@ -5,7 +5,7 @@
 // =====================================================
 
 (function () {
-    // 1. CREDENCIAIS DO SUPABASE
+    // 1. CREDENCIAIS DO SUPABASE (apenas chave pública / publishable)
     const SUPABASE_URL = "https://mzswyxklinbgkfqiatnc.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_fBH2HbtJY3NajxGpR5985A_hAmdDGwd";
 
@@ -14,7 +14,13 @@
 
     if (typeof supabase !== "undefined" && typeof supabase.createClient === "function") {
         try {
-            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+                auth: {
+                    persistSession: true,
+                    autoRefreshToken: true,
+                    detectSessionInUrl: true
+                }
+            });
             console.log("Passo Seguro: Supabase inicializado com sucesso.");
         } catch (error) {
             console.error("Passo Seguro: Erro ao criar o cliente Supabase:", error);
@@ -25,7 +31,7 @@
         );
     }
 
-    // 3. NOMES DAS TABELAS (padronização)
+    // 3. NOMES DAS TABELAS (confira se batem exatamente com o banco no Supabase)
     const TABELAS = {
         PERFIS: "perfis_usuarios",
         INSPECOES: "inspecoes",
@@ -39,7 +45,8 @@
     const APP = {
         NOME: "Passo Seguro",
         VERSAO: "1.0.0",
-        AVISO_LIMITES: "O Passo Seguro é uma ferramenta de apoio ao autocuidado. Não substitui avaliação, diagnóstico ou acompanhamento realizado por profissionais de saúde."
+        AVISO_LIMITES:
+            "O Passo Seguro é uma ferramenta de apoio ao autocuidado e acompanhamento na remissão. Não substitui avaliação, diagnóstico ou acompanhamento realizados por profissionais de saúde."
     };
 
     // 5. LOCAIS DO PÉ
@@ -70,13 +77,39 @@
         { id: "outro", label: "Outra alteração" }
     ];
 
-    // 7. Exposição segura no escopo global
+    // 7. UTILITÁRIOS SIMPLES COMPARTILHADOS
+    const UTILS = {
+        formatarData(isoString) {
+            if (!isoString) return "-";
+            const d = new Date(isoString);
+            if (Number.isNaN(d.getTime())) return String(isoString);
+            return d.toLocaleDateString("pt-BR");
+        },
+        formatarDataHora(isoString) {
+            if (!isoString) return "-";
+            const d = new Date(isoString);
+            if (Number.isNaN(d.getTime())) return String(isoString);
+            return d.toLocaleString("pt-BR", {
+                dateStyle: "short",
+                timeStyle: "short"
+            });
+        },
+        labelLocalPe(id) {
+            return LOCAIS_PE.find((item) => item.id === id)?.label || id || "-";
+        },
+        labelTipoAlteracao(id) {
+            return TIPOS_ALTERACAO.find((item) => item.id === id)?.label || id || "-";
+        }
+    };
+
+    // 8. Exposição segura no escopo global
     window.PASSO_SEGURO = {
         supabaseClient,
         TABELAS,
         APP,
         LOCAIS_PE,
-        TIPOS_ALTERACAO
+        TIPOS_ALTERACAO,
+        UTILS
     };
 
     // Atalho global (mantido por compatibilidade)
