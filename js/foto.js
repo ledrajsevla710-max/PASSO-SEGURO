@@ -209,7 +209,7 @@
   // 8. ENVIAR FOTOGRAFIA VINCULADA À INSPEÇÃO E REGIÃO
   // ---------------------------------------------------
 
-  async function enviar(arquivo, inspecaoId, localPe, opcoes = {}) {
+  async function enviar(arquivo, inspecaoId, localPe) {
     const supabase = obterCliente();
     const bucket = obterBucket();
     const tabelaFotos = obterTabelaFotos();
@@ -241,9 +241,6 @@
 
     const registro = {
       inspecao_id: inspecaoId,
-      paciente_id: usuario.id,
-      alteracao_id: opcoes.alteracaoId || null,
-      legenda: opcoes.legenda ? String(opcoes.legenda).trim() : null,
       nome_arquivo: nomeArquivo,
       caminho_arquivo: caminhoArquivo,
       tipo_mime: arquivo.type,
