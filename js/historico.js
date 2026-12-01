@@ -1,7 +1,7 @@
 // =====================================================
 // PASSO SEGURO
 // Arquivo: js/historico.js
-// Histórico de inspeções + detalhes + orientações + impressão
+// Histórico de inspeções + detalhes + fotos + impressão
 // =====================================================
 
 const HistoricoModule = {
@@ -15,6 +15,10 @@ function getSupabase() {
 
 function getTabela(chave, padrao) {
     return window.PASSO_SEGURO?.TABELAS?.[chave] || padrao;
+}
+
+function getBucketFotos() {
+    return window.PASSO_SEGURO?.BUCKETS?.FOTOS || "fotos-inspecao";
 }
 
 // -----------------------------------------------------
@@ -106,7 +110,55 @@ async function carregarHistorico() {
     }
 }
 
-// Completa pé avaliado e alterações caso a view não traga esses campos detalhados
+// -----------------------------------------------------
+// BUSCAR FOTOS POR LISTA DE INSPEÇÕES (COM URL ASSINADA)
+// -----------------------------------------------------
+async function buscarFotosPorInspecoes(ids) {
+    const supabase = getSupabase();
+    if (!supabase || !Array.isArray(ids) || ids.length === 0) return {};
+
+    const tabelaFotos = getTabela("FOTOS_INSPECAO", "fotos_inspecao");
+    const bucket = getBucketFotos();
+
+    const { data: fotosRows, error } = await supabase
+        .from(tabelaFotos)
+        .select("*")
+        .in("inspecao_id", ids)
+        .order("created_at", { ascending: false });
+
+    if (error || !Array.isArray(fotosRows) || fotosRows.length === 0) {
+        return {};
+    }
+
+    const fotosComUrl = await Promise.all(
+        fotosRows.map(async (foto) => {
+            let urlAssinada = null;
+            if (foto.caminho_arquivo) {
+                const { data: signed } = await supabase.storage
+                    .from(bucket)
+                    .createSignedUrl(foto.caminho_arquivo, 600);
+                urlAssinada = signed?.signedUrl || null;
+            }
+            return {
+                ...foto,
+                local_pe_label: traduzirLocalPe(foto.local_pe),
+                url_assinada: urlAssinada
+            };
+        })
+    );
+
+    const mapa = {};
+    fotosComUrl.forEach((foto) => {
+        if (!mapa[foto.inspecao_id]) {
+            mapa[foto.inspecao_id] = [];
+        }
+        mapa[foto.inspecao_id].push(foto);
+    });
+
+    return mapa;
+}
+
+// Completa pé avaliado, alterações e fotografias
 async function enriquecerRegistros(lista, userId) {
     const supabase = getSupabase();
     const tabelaInspecoes = getTabela("INSPECOES", "inspecoes");
@@ -115,6 +167,7 @@ async function enriquecerRegistros(lista, userId) {
     const ids = lista.map((item) => item.inspecao_id || item.id).filter(Boolean);
     let mapaInspecoes = {};
     let mapaAlteracoes = {};
+    let mapaFotos = {};
 
     if (supabase && ids.length > 0) {
         const precisaInspecao = lista.some(
@@ -124,36 +177,41 @@ async function enriquecerRegistros(lista, userId) {
                 item.pe_esquerdo_inspecionado === undefined
         );
 
-        if (precisaInspecao) {
-            const { data: inspRows } = await supabase
-                .from(tabelaInspecoes)
-                .select("id, pe_direito_inspecionado, pe_esquerdo_inspecionado, identificou_alteracao, observacoes, created_at")
-                .eq("paciente_id", userId)
-                .in("id", ids);
-
-            if (Array.isArray(inspRows)) {
-                inspRows.forEach((r) => {
-                    mapaInspecoes[r.id] = r;
-                });
-            }
-        }
-
         const precisaAlteracoes = lista.some((item) => !Array.isArray(item.alteracoes));
-        if (precisaAlteracoes) {
-            const { data: altRows } = await supabase
-                .from(tabelaAlteracoes)
-                .select("*")
-                .in("inspecao_id", ids);
 
-            if (Array.isArray(altRows)) {
-                altRows.forEach((alt) => {
-                    if (!mapaAlteracoes[alt.inspecao_id]) {
-                        mapaAlteracoes[alt.inspecao_id] = [];
-                    }
-                    mapaAlteracoes[alt.inspecao_id].push(alt);
-                });
-            }
+        const [resInsp, resAlt, fotosRes] = await Promise.all([
+            precisaInspecao
+                ? supabase
+                    .from(tabelaInspecoes)
+                    .select("id, pe_direito_inspecionado, pe_esquerdo_inspecionado, identificou_alteracao, observacoes, created_at")
+                    .eq("paciente_id", userId)
+                    .in("id", ids)
+                : Promise.resolve({ data: [] }),
+            precisaAlteracoes
+                ? supabase
+                    .from(tabelaAlteracoes)
+                    .select("*")
+                    .in("inspecao_id", ids)
+                : Promise.resolve({ data: [] }),
+            buscarFotosPorInspecoes(ids)
+        ]);
+
+        if (Array.isArray(resInsp.data)) {
+            resInsp.data.forEach((r) => {
+                mapaInspecoes[r.id] = r;
+            });
         }
+
+        if (Array.isArray(resAlt.data)) {
+            resAlt.data.forEach((alt) => {
+                if (!mapaAlteracoes[alt.inspecao_id]) {
+                    mapaAlteracoes[alt.inspecao_id] = [];
+                }
+                mapaAlteracoes[alt.inspecao_id].push(alt);
+            });
+        }
+
+        mapaFotos = fotosRes || {};
     }
 
     return lista.map((item) => {
@@ -161,6 +219,7 @@ async function enriquecerRegistros(lista, userId) {
         const baseInsp = mapaInspecoes[idReg] || {};
         const combinado = { ...baseInsp, ...item };
         const alts = Array.isArray(item.alteracoes) ? item.alteracoes : (mapaAlteracoes[idReg] || []);
+        const fotos = Array.isArray(item.fotos) && item.fotos.length > 0 ? item.fotos : (mapaFotos[idReg] || []);
         const qtdAlt = item.qtd_alteracoes ?? alts.length;
         const peResolvido = resolverPeAvaliado(combinado, alts);
 
@@ -171,14 +230,16 @@ async function enriquecerRegistros(lista, userId) {
             data_inspecao: combinado.data_inspecao || combinado.created_at,
             pe_avaliado: peResolvido,
             qtd_alteracoes: qtdAlt,
+            qtd_fotos: fotos.length,
             alteracoes: alts,
+            fotos,
             o_que_fazer: gerarOrientacaoOQueFazer(combinado, alts, qtdAlt, peResolvido)
         };
     });
 }
 
 // -----------------------------------------------------
-// FALLBACK (consulta direta na tabela inspecoes + alteracoes)
+// FALLBACK (consulta direta na tabela inspecoes + alteracoes + fotos)
 // -----------------------------------------------------
 async function carregarHistoricoFallback(userId) {
     const supabase = getSupabase();
@@ -200,24 +261,29 @@ async function carregarHistoricoFallback(userId) {
     const ids = listaInspecoes.map((item) => item.id).filter(Boolean);
 
     let alteracoesPorInspecao = {};
-    if (ids.length > 0) {
-        const { data: altRaw, error: altError } = await supabase
-            .from(tabelaAlteracoes)
-            .select("*")
-            .in("inspecao_id", ids);
+    let fotosPorInspecao = {};
 
-        if (!altError && Array.isArray(altRaw)) {
-            altRaw.forEach((alt) => {
+    if (ids.length > 0) {
+        const [resAlt, fotosRes] = await Promise.all([
+            supabase.from(tabelaAlteracoes).select("*").in("inspecao_id", ids),
+            buscarFotosPorInspecoes(ids)
+        ]);
+
+        if (!resAlt.error && Array.isArray(resAlt.data)) {
+            resAlt.data.forEach((alt) => {
                 if (!alteracoesPorInspecao[alt.inspecao_id]) {
                     alteracoesPorInspecao[alt.inspecao_id] = [];
                 }
                 alteracoesPorInspecao[alt.inspecao_id].push(alt);
             });
         }
+
+        fotosPorInspecao = fotosRes || {};
     }
 
     HistoricoModule.inspecoes = listaInspecoes.map((item) => {
         const alts = alteracoesPorInspecao[item.id] || [];
+        const fotos = fotosPorInspecao[item.id] || [];
         const qtdAlt = alts.length;
         const peResolvido = resolverPeAvaliado(item, alts);
 
@@ -231,9 +297,9 @@ async function carregarHistoricoFallback(userId) {
             identificou_alteracao: item.identificou_alteracao,
             observacoes: item.observacoes,
             qtd_alteracoes: qtdAlt,
-            qtd_fotos: 0,
+            qtd_fotos: fotos.length,
             alteracoes: alts,
-            fotos: [],
+            fotos,
             o_que_fazer: gerarOrientacaoOQueFazer(item, alts, qtdAlt, peResolvido)
         };
     });
@@ -266,8 +332,9 @@ function renderizarListaHistorico(lista) {
         card.style.cssText = "border:1px solid #dbeafe;border-radius:10px;padding:16px;margin-bottom:12px;background:#ffffff;";
 
         const alts = Array.isArray(item.alteracoes) ? item.alteracoes : [];
+        const fotos = Array.isArray(item.fotos) ? item.fotos : [];
         const totalAlteracoes = item.qtd_alteracoes ?? alts.length;
-        const totalFotos = item.qtd_fotos ?? (item.fotos ? item.fotos.length : 0);
+        const totalFotos = item.qtd_fotos ?? fotos.length;
         const peTexto = traduzirPeAvaliado(resolverPeAvaliado(item, alts));
         const oQueFazer = item.o_que_fazer || gerarOrientacaoOQueFazer(item, alts, totalAlteracoes, peTexto);
 
@@ -275,6 +342,20 @@ function renderizarListaHistorico(lista) {
             ? `<p class="historico-resumo" style="margin:6px 0 0;color:#1e3a8a;">
                 <strong>Sinais/Alterações:</strong> ${escaparHTML(alts.map((a) => `${traduzirTipoAlteracao(a.tipo_alteracao)} (${traduzirLocalPe(a.local_pe)})`).join(", "))}
                </p>`
+            : "";
+
+        const miniaturasHtml = fotos.length > 0
+            ? `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+                ${fotos.filter((f) => f.url_assinada).map((f) => `
+                    <div style="border:1px solid #cbd5e1;border-radius:8px;padding:4px;background:#f8fafc;width:96px;">
+                        <img src="${escaparHTML(f.url_assinada)}" alt="${escaparHTML(f.local_pe_label || traduzirLocalPe(f.local_pe))}"
+                             style="width:100%;height:70px;object-fit:cover;border-radius:5px;display:block;">
+                        <span style="display:block;font-size:11px;color:#334155;margin-top:4px;line-height:1.2;">
+                            ${escaparHTML(f.local_pe_label || traduzirLocalPe(f.local_pe))}
+                        </span>
+                    </div>
+                `).join("")}
+               </div>`
             : "";
 
         card.innerHTML = `
@@ -294,6 +375,7 @@ function renderizarListaHistorico(lista) {
                     <strong><i class="fas fa-camera"></i> Fotografias:</strong> ${totalFotos}
                 </p>
                 ${resumoAlteracoesHtml}
+                ${miniaturasHtml}
                 ${item.observacoes ? `<p class="historico-obs" style="margin:8px 0 0;color:#475569;"><em>"${escaparHTML(item.observacoes)}"</em></p>` : ""}
                 <p style="margin:8px 0 0;padding:8px 10px;background:#f8fafc;border-left:3px solid #1d4ed8;border-radius:4px;color:#0f172a;">
                     <strong>O que fazer:</strong> ${escaparHTML(oQueFazer)}
@@ -325,17 +407,19 @@ async function abrirDetalhesInspecao(inspecaoId) {
         const tabelaInspecoes = getTabela("INSPECOES", "inspecoes");
         const tabelaAlteracoes = getTabela("ALTERACOES", "alteracoes");
 
-        const [resInspecao, resAlteracoes] = await Promise.all([
+        const [resInspecao, resAlteracoes, fotosMapa] = await Promise.all([
             supabase.from(tabelaInspecoes).select("*").eq("id", inspecaoId).single(),
-            supabase.from(tabelaAlteracoes).select("*").eq("inspecao_id", inspecaoId)
+            supabase.from(tabelaAlteracoes).select("*").eq("inspecao_id", inspecaoId),
+            buscarFotosPorInspecoes([inspecaoId])
         ]);
 
         if (resInspecao.error) throw resInspecao.error;
 
         const inspecao = resInspecao.data;
         const alteracoes = resAlteracoes.data || [];
+        const fotos = fotosMapa[inspecaoId] || [];
 
-        renderizarModalDetalhes(inspecao, alteracoes);
+        renderizarModalDetalhes(inspecao, alteracoes, fotos);
     } catch (error) {
         console.error("Erro ao abrir detalhes:", error);
         if (conteudoModal) {
@@ -347,7 +431,7 @@ async function abrirDetalhesInspecao(inspecaoId) {
 // -----------------------------------------------------
 // RENDERIZAR MODAL DE DETALHES
 // -----------------------------------------------------
-function renderizarModalDetalhes(inspecao, alteracoes) {
+function renderizarModalDetalhes(inspecao, alteracoes, fotos = []) {
     const conteudoModal = document.getElementById("detalhes-inspecao-conteudo");
     if (!conteudoModal) return;
 
@@ -371,6 +455,25 @@ function renderizarModalDetalhes(inspecao, alteracoes) {
         htmlAlteracoes += `</ul>`;
     }
 
+    const htmlFotos = fotos.length > 0
+        ? `<div style="margin-bottom:14px;">
+            <h4 style="margin:0 0 8px;"><i class="fas fa-camera"></i> Fotografias Registradas (${fotos.length})</h4>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;">
+                ${fotos.filter((f) => f.url_assinada).map((f) => `
+                    <figure style="margin:0;border:1px solid #cbd5e1;border-radius:8px;padding:6px;background:#f8fafc;">
+                        <a href="${escaparHTML(f.url_assinada)}" target="_blank" rel="noopener noreferrer">
+                            <img src="${escaparHTML(f.url_assinada)}" alt="${escaparHTML(f.local_pe_label || traduzirLocalPe(f.local_pe))}"
+                                 style="width:100%;height:120px;object-fit:cover;border-radius:6px;display:block;">
+                        </a>
+                        <figcaption style="margin-top:6px;font-size:12px;font-weight:600;color:#1e3a8a;">
+                            ${escaparHTML(f.local_pe_label || traduzirLocalPe(f.local_pe))}
+                        </figcaption>
+                    </figure>
+                `).join("")}
+            </div>
+           </div>`
+        : "";
+
     conteudoModal.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
             <h3 style="margin:0;color:#1e3a8a;">Inspeção de ${dataFormatada}</h3>
@@ -383,6 +486,8 @@ function renderizarModalDetalhes(inspecao, alteracoes) {
             <h4 style="margin:0 0 6px;"><i class="fas fa-notes-medical"></i> Alterações Encontradas</h4>
             ${htmlAlteracoes}
         </div>
+
+        ${htmlFotos}
 
         <div style="margin-bottom:14px;">
             <h4 style="margin:0 0 6px;"><i class="fas fa-comment-alt"></i> Observações</h4>
@@ -405,9 +510,9 @@ function fecharModalDetalhes() {
 }
 
 // -----------------------------------------------------
-// IMPRIMIR HISTÓRICO (RELATÓRIO CLÍNICO LIMPO + SEM REPETIÇÃO)
+// IMPRIMIR HISTÓRICO (COM FOTOS POR REGIÃO NO RELATÓRIO)
 // -----------------------------------------------------
-function imprimirHistorico() {
+async function imprimirHistorico() {
     const lista = HistoricoModule.inspecoes || [];
     const nomePaciente = localStorage.getItem("usuario_nome") || "Paciente";
 
@@ -415,6 +520,10 @@ function imprimirHistorico() {
         alert("Não há registros de inspeção para imprimir.");
         return;
     }
+
+    // Renova URLs assinadas das fotos antes de abrir a janela de impressão
+    const ids = lista.map((item) => item.inspecao_id || item.id).filter(Boolean);
+    const fotosAtualizadas = await buscarFotosPorInspecoes(ids);
 
     const totalInspecoes = lista.length;
     const totalAlteracoesGeral = lista.reduce((acc, item) => {
@@ -591,6 +700,36 @@ function imprimirHistorico() {
                     margin-bottom: 4px;
                 }
 
+                .grade-fotos {
+                    display: grid;
+                    grid-template-columns: repeat(3, 1fr);
+                    gap: 10px;
+                    margin: 10px 0;
+                }
+
+                .foto-item {
+                    border: 1px solid #cbd5e1;
+                    border-radius: 8px;
+                    padding: 6px;
+                    background: #f8fafc;
+                    break-inside: avoid;
+                }
+
+                .foto-item img {
+                    width: 100%;
+                    height: 130px;
+                    object-fit: cover;
+                    border-radius: 5px;
+                    display: block;
+                }
+
+                .foto-legenda {
+                    margin-top: 5px;
+                    font-size: 11.5px;
+                    font-weight: 600;
+                    color: #1e3a8a;
+                }
+
                 .obs {
                     background: #f8fafc;
                     border-left: 3px solid #64748b;
@@ -668,8 +807,10 @@ function imprimirHistorico() {
     `;
 
     lista.forEach((item, index) => {
+        const idReg = item.inspecao_id || item.id;
         const data = formatarDataHora(item.data_inspecao);
         const alts = Array.isArray(item.alteracoes) ? item.alteracoes : [];
+        const fotos = (fotosAtualizadas[idReg] || item.fotos || []).filter((f) => f.url_assinada);
         const pe = traduzirPeAvaliado(resolverPeAvaliado(item, alts));
         const qtdAlt = item.qtd_alteracoes ?? alts.length;
         const oQueFazer = item.o_que_fazer || gerarOrientacaoOQueFazer(item, alts, qtdAlt, pe);
@@ -700,6 +841,20 @@ function imprimirHistorico() {
             blocoAlteracoes = `<div class="sem-alt">Nenhuma alteração registrada nesta inspeção.</div>`;
         }
 
+        const blocoFotos = fotos.length > 0
+            ? `
+                <div class="linha"><strong>Fotografias da inspeção (${fotos.length}):</strong></div>
+                <div class="grade-fotos">
+                    ${fotos.map((f) => `
+                        <div class="foto-item">
+                            <img src="${escaparHTML(f.url_assinada)}" alt="${escaparHTML(f.local_pe_label || traduzirLocalPe(f.local_pe))}">
+                            <div class="foto-legenda">${escaparHTML(f.local_pe_label || traduzirLocalPe(f.local_pe))}</div>
+                        </div>
+                    `).join("")}
+                </div>
+            `
+            : "";
+
         const blocoObservacoes = item.observacoes
             ? `<div class="obs"><strong>Observações:</strong> ${escaparHTML(item.observacoes)}</div>`
             : `<div class="obs"><strong>Observações:</strong> <em>Nenhuma observação informada.</em></div>`;
@@ -714,6 +869,7 @@ function imprimirHistorico() {
                     </div>
                 </div>
                 ${blocoAlteracoes}
+                ${blocoFotos}
                 ${blocoObservacoes}
                 <div class="o-que-fazer">
                     <strong>O que fazer:</strong> ${escaparHTML(oQueFazer)}
@@ -727,6 +883,41 @@ function imprimirHistorico() {
                 <strong>Passo Seguro</strong> — Ferramenta de apoio ao autocuidado e acompanhamento.<br>
                 Este relatório auxilia o acompanhamento clínico e não substitui avaliação presencial por profissional de saúde.
             </div>
+            <script>
+                (function () {
+                    const imagens = Array.from(document.images || []);
+                    if (imagens.length === 0) {
+                        setTimeout(() => window.print(), 250);
+                        return;
+                    }
+                    let carregadas = 0;
+                    let jaImprimiu = false;
+                    function tentarImprimir() {
+                        if (jaImprimiu) return;
+                        jaImprimiu = true;
+                        setTimeout(() => window.print(), 250);
+                    }
+                    imagens.forEach((img) => {
+                        if (img.complete) {
+                            carregadas++;
+                        } else {
+                            img.addEventListener("load", () => {
+                                carregadas++;
+                                if (carregadas >= imagens.length) tentarImprimir();
+                            });
+                            img.addEventListener("error", () => {
+                                carregadas++;
+                                if (carregadas >= imagens.length) tentarImprimir();
+                            });
+                        }
+                    });
+                    if (carregadas >= imagens.length) {
+                        tentarImprimir();
+                    } else {
+                        setTimeout(tentarImprimir, 3500);
+                    }
+                })();
+            </script>
         </body>
         </html>
     `;
@@ -740,10 +931,6 @@ function imprimirHistorico() {
     janela.document.write(html);
     janela.document.close();
     janela.focus();
-
-    setTimeout(() => {
-        janela.print();
-    }, 300);
 }
 
 // -----------------------------------------------------
