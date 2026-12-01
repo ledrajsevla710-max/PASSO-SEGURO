@@ -155,4 +155,28 @@ async function criarPerfilBasico() {
 
 // -----------------------------------------------------
 // 4. PREENCHER FORMULÁRIO
-// 
+// // Exemplo de complemento dentro da sua preencherFormulario(data):
+const nomeFinal =
+    data?.nome_completo ||
+    usuarioPerfil?.user_metadata?.nome_completo ||
+    localStorage.getItem("usuario_nome") ||
+    "";
+
+const emailFinal =
+    usuarioPerfil?.email ||
+    data?.email ||
+    "";
+
+if (nomeFinal) {
+    localStorage.setItem("usuario_nome", nomeFinal);
+}
+
+const campoEmail = document.getElementById("email");
+if (campoEmail && emailFinal) {
+    campoEmail.value = emailFinal;
+}
+
+const emailDisplay = document.getElementById("email-paciente-display");
+if (emailDisplay && emailFinal) {
+    emailDisplay.textContent = emailFinal;
+}
