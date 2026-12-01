@@ -1,7 +1,7 @@
 // =====================================================
 // PASSO SEGURO
 // Arquivo: js/historico.js
-// Histórico de inspeções + detalhes + impressão
+// Histórico de inspeções + detalhes + impressão completa
 // =====================================================
 
 const HistoricoModule = {
@@ -33,7 +33,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Dispara carregarHistorico() sempre que clicar na aba Histórico
     const botoesHistorico = document.querySelectorAll('[data-page="historico"]');
     botoesHistorico.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -41,7 +40,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Se a página já abrir direto em #page-historico
     const pageHistorico = document.getElementById("page-historico");
     if (pageHistorico && pageHistorico.classList.contains("active")) {
         carregarHistorico();
@@ -86,7 +84,8 @@ async function carregarHistorico() {
             .order("data_inspecao", { ascending: false });
 
         if (!resView.error && Array.isArray(resView.data)) {
-            HistoricoModule.inspecoes = resView.data;
+            const listaNormalizada = await enriquecerAlteracoesSeNecessario(resView.data);
+            HistoricoModule.inspecoes = listaNormalizada;
 
             if (loader) loader.style.display = "none";
 
@@ -106,6 +105,51 @@ async function carregarHistorico() {
         if (loader) loader.style.display = "none";
         mostrarNotificacaoHistorico(error.message || "Erro ao carregar seu histórico.", "erro");
     }
+}
+
+// Busca alterações detalhadas caso a view não retorne o array `alteracoes`
+async function enriquecerAlteracoesSeNecessario(lista) {
+    const supabase = getSupabase();
+    const tabelaAlteracoes = getTabela("ALTERACOES", "alteracoes");
+
+    const precisaBuscar = lista.some((item) => !Array.isArray(item.alteracoes));
+    if (!precisaBuscar || !supabase || lista.length === 0) {
+        return lista.map((item) => ({
+            ...item,
+            pe_avaliado: resolverPeAvaliado(item),
+            alteracoes: Array.isArray(item.alteracoes) ? item.alteracoes : []
+        }));
+    }
+
+    const ids = lista.map((item) => item.inspecao_id || item.id).filter(Boolean);
+    let mapaAlteracoes = {};
+
+    if (ids.length > 0) {
+        const { data: altRows } = await supabase
+            .from(tabelaAlteracoes)
+            .select("*")
+            .in("inspecao_id", ids);
+
+        if (Array.isArray(altRows)) {
+            altRows.forEach((alt) => {
+                if (!mapaAlteracoes[alt.inspecao_id]) {
+                    mapaAlteracoes[alt.inspecao_id] = [];
+                }
+                mapaAlteracoes[alt.inspecao_id].push(alt);
+            });
+        }
+    }
+
+    return lista.map((item) => {
+        const idReg = item.inspecao_id || item.id;
+        const alts = Array.isArray(item.alteracoes) ? item.alteracoes : (mapaAlteracoes[idReg] || []);
+        return {
+            ...item,
+            pe_avaliado: resolverPeAvaliado(item),
+            qtd_alteracoes: item.qtd_alteracoes ?? alts.length,
+            alteracoes: alts
+        };
+    });
 }
 
 // -----------------------------------------------------
@@ -148,17 +192,15 @@ async function carregarHistoricoFallback(userId) {
     }
 
     HistoricoModule.inspecoes = listaInspecoes.map((item) => {
-        let pe = "ambos";
-        if (item.pe_direito_inspecionado && !item.pe_esquerdo_inspecionado) pe = "direito";
-        if (!item.pe_direito_inspecionado && item.pe_esquerdo_inspecionado) pe = "esquerdo";
-
         const alts = alteracoesPorInspecao[item.id] || [];
-
         return {
             inspecao_id: item.id,
             id: item.id,
             data_inspecao: item.created_at || item.data_inspecao,
-            pe_avaliado: pe,
+            pe_avaliado: resolverPeAvaliado(item),
+            pe_direito_inspecionado: item.pe_direito_inspecionado,
+            pe_esquerdo_inspecionado: item.pe_esquerdo_inspecionado,
+            identificou_alteracao: item.identificou_alteracao,
             observacoes: item.observacoes,
             qtd_alteracoes: alts.length,
             qtd_fotos: 0,
@@ -194,9 +236,16 @@ function renderizarListaHistorico(lista) {
         card.setAttribute("data-id", idRegistro);
         card.style.cssText = "border:1px solid #dbeafe;border-radius:10px;padding:16px;margin-bottom:12px;background:#ffffff;";
 
-        const totalAlteracoes = item.qtd_alteracoes ?? (item.alteracoes ? item.alteracoes.length : 0);
+        const alts = Array.isArray(item.alteracoes) ? item.alteracoes : [];
+        const totalAlteracoes = item.qtd_alteracoes ?? alts.length;
         const totalFotos = item.qtd_fotos ?? (item.fotos ? item.fotos.length : 0);
-        const peTexto = traduzirPeAvaliado(item.pe_avaliado);
+        const peTexto = traduzirPeAvaliado(resolverPeAvaliado(item));
+
+        const resumoAlteracoesHtml = alts.length > 0
+            ? `<p class="historico-resumo" style="margin:6px 0 0;color:#1e3a8a;">
+                <strong>Sinais/Alterações:</strong> ${escaparHTML(alts.map((a) => `${traduzirTipoAlteracao(a.tipo_alteracao)} (${traduzirLocalPe(a.local_pe)})`).join(", "))}
+               </p>`
+            : "";
 
         card.innerHTML = `
             <div class="historico-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
@@ -214,6 +263,7 @@ function renderizarListaHistorico(lista) {
                 <p class="historico-resumo" style="margin:4px 0;">
                     <strong><i class="fas fa-camera"></i> Fotografias:</strong> ${totalFotos}
                 </p>
+                ${resumoAlteracoesHtml}
                 ${item.observacoes ? `<p class="historico-obs" style="margin:8px 0 0;color:#475569;"><em>"${escaparHTML(item.observacoes)}"</em></p>` : ""}
             </div>
             <div class="historico-footer" style="margin-top:12px;">
@@ -264,16 +314,12 @@ async function abrirDetalhesInspecao(inspecaoId) {
 // -----------------------------------------------------
 // RENDERIZAR MODAL DE DETALHES
 // -----------------------------------------------------
-function renderizarModalDetalhes(inspecao, alteracoes, fotos) {
+function renderizarModalDetalhes(inspecao, alteracoes) {
     const conteudoModal = document.getElementById("detalhes-inspecao-conteudo");
     if (!conteudoModal) return;
 
     const dataFormatada = formatarDataHora(inspecao.created_at || inspecao.data_inspecao);
-
-    let peTexto = "Não informado";
-    if (inspecao.pe_direito_inspecionado && inspecao.pe_esquerdo_inspecionado) peTexto = "Ambos os pés";
-    else if (inspecao.pe_direito_inspecionado) peTexto = "Pé direito";
-    else if (inspecao.pe_esquerdo_inspecionado) peTexto = "Pé esquerdo";
+    const peTexto = traduzirPeAvaliado(resolverPeAvaliado(inspecao));
 
     let htmlAlteracoes = "";
     if (alteracoes.length === 0) {
@@ -283,8 +329,8 @@ function renderizarModalDetalhes(inspecao, alteracoes, fotos) {
         alteracoes.forEach((alt) => {
             htmlAlteracoes += `
                 <li style="margin-bottom:6px;">
-                    <strong>${escaparHTML(alt.tipo_alteracao || "Alteração")}</strong> —
-                    Local: ${escaparHTML(alt.local_pe || alt.localizacao || "Não especificado")}
+                    <strong>${escaparHTML(traduzirTipoAlteracao(alt.tipo_alteracao))}</strong> —
+                    Local: ${escaparHTML(traduzirLocalPe(alt.local_pe || alt.localizacao))}
                 </li>
             `;
         });
@@ -320,7 +366,7 @@ function fecharModalDetalhes() {
 }
 
 // -----------------------------------------------------
-// IMPRIMIR HISTÓRICO
+// IMPRIMIR HISTÓRICO (COMPLETO E DETALHADO)
 // -----------------------------------------------------
 function imprimirHistorico() {
     const lista = HistoricoModule.inspecoes || [];
@@ -331,56 +377,115 @@ function imprimirHistorico() {
         return;
     }
 
+    const totalInspecoes = lista.length;
+    const totalAlteracoesGeral = lista.reduce((acc, item) => {
+        const qtd = item.qtd_alteracoes ?? (Array.isArray(item.alteracoes) ? item.alteracoes.length : 0);
+        return acc + qtd;
+    }, 0);
+    const inspecoesComAlteracao = lista.filter((item) => {
+        const qtd = item.qtd_alteracoes ?? (Array.isArray(item.alteracoes) ? item.alteracoes.length : 0);
+        return qtd > 0;
+    }).length;
+
     let html = `
         <html>
         <head>
-            <title>Histórico de Inspeções - Passo Seguro</title>
+            <title>Relatório de Inspeções - Passo Seguro</title>
             <style>
-                body { font-family: Arial, sans-serif; padding: 30px; color: #0f172a; }
-                h1 { color: #1d4ed8; margin-bottom: 5px; }
-                .subtitulo { color: #475569; margin-bottom: 20px; }
-                .registro { border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; margin-bottom: 14px; }
-                .data { font-weight: bold; color: #1e3a8a; margin-bottom: 6px; }
-                .obs { font-style: italic; color: #334155; margin-top: 8px; }
-                .rodape { margin-top: 32px; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+                body { font-family: Arial, sans-serif; padding: 28px; color: #0f172a; line-height: 1.45; }
+                h1 { color: #1d4ed8; margin: 0 0 4px; font-size: 24px; }
+                .subtitulo { color: #475569; margin: 0 0 14px; font-size: 14px; }
+                .meta { font-size: 12px; color: #64748b; margin-bottom: 18px; }
+                .resumo-box { display: flex; gap: 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px; margin-bottom: 22px; }
+                .resumo-item { flex: 1; }
+                .resumo-numero { font-size: 18px; font-weight: bold; color: #1e3a8a; }
+                .resumo-rotulo { font-size: 12px; color: #334155; }
+                .registro { border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; margin-bottom: 14px; background: #ffffff; }
+                .registro-topo { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 10px; }
+                .data { font-weight: bold; color: #1e3a8a; font-size: 14px; }
+                .badge { background: #dbeafe; color: #1d4ed8; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; }
+                .linha { margin-bottom: 6px; font-size: 13px; }
+                .lista-alt { margin: 6px 0 10px 18px; padding: 0; font-size: 13px; }
+                .lista-alt li { margin-bottom: 4px; }
+                .obs { background: #f8fafc; border-left: 3px solid #1d4ed8; padding: 8px 12px; color: #334155; font-size: 13px; margin-top: 8px; }
+                .sem-alt { color: #15803d; font-size: 13px; margin: 6px 0 8px; }
+                .rodape { margin-top: 28px; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 10px; }
                 @media print {
-                    body { padding: 15px; }
+                    body { padding: 12px; }
                     .registro { break-inside: avoid; }
                 }
             </style>
         </head>
         <body>
             <h1>Passo Seguro</h1>
-            <p class="subtitulo">Histórico de Inspeções — ${escaparHTML(nomePaciente)}</p>
-            <p>Data de emissão: ${new Date().toLocaleString("pt-BR")}</p>
-            <hr>
+            <p class="subtitulo">Relatório Detalhado de Inspeções dos Pés — <strong>${escaparHTML(nomePaciente)}</strong></p>
+            <div class="meta">Emitido em: ${escaparHTML(new Date().toLocaleString("pt-BR"))}</div>
+
+            <div class="resumo-box">
+                <div class="resumo-item">
+                    <div class="resumo-numero">${totalInspecoes}</div>
+                    <div class="resumo-rotulo">Inspeções registradas</div>
+                </div>
+                <div class="resumo-item">
+                    <div class="resumo-numero">${inspecoesComAlteracao}</div>
+                    <div class="resumo-rotulo">Inspeções com alteração</div>
+                </div>
+                <div class="resumo-item">
+                    <div class="resumo-numero">${totalAlteracoesGeral}</div>
+                    <div class="resumo-rotulo">Total de alterações</div>
+                </div>
+            </div>
     `;
 
     lista.forEach((item, index) => {
         const data = formatarDataHora(item.data_inspecao);
-        const pe = traduzirPeAvaliado(item.pe_avaliado);
-        const qtdAlt = item.qtd_alteracoes ?? (item.alteracoes ? item.alteracoes.length : 0);
+        const pe = traduzirPeAvaliado(resolverPeAvaliado(item));
+        const alts = Array.isArray(item.alteracoes) ? item.alteracoes : [];
+        const qtdAlt = item.qtd_alteracoes ?? alts.length;
+
+        let blocoAlteracoes = "";
+        if (alts.length > 0) {
+            blocoAlteracoes = `
+                <div class="linha"><strong>Alterações identificadas (${qtdAlt}):</strong></div>
+                <ul class="lista-alt">
+                    ${alts.map((alt) => {
+                        const tipo = traduzirTipoAlteracao(alt.tipo_alteracao);
+                        const local = traduzirLocalPe(alt.local_pe || alt.localizacao);
+                        const desc = alt.descricao ? ` — <em>${escaparHTML(alt.descricao)}</em>` : "";
+                        return `<li><strong>${escaparHTML(tipo)}</strong> na região: <strong>${escaparHTML(local)}</strong>${desc}</li>`;
+                    }).join("")}
+                </ul>
+            `;
+        } else if (qtdAlt > 0) {
+            blocoAlteracoes = `<div class="linha"><strong>Alterações identificadas:</strong> ${qtdAlt}</div>`;
+        } else {
+            blocoAlteracoes = `<div class="sem-alt">Nenhuma alteração registrada nesta inspeção.</div>`;
+        }
 
         html += `
             <div class="registro">
-                <div class="data">${index + 1}. ${data}</div>
-                <div>Pé avaliado: <strong>${escaparHTML(pe)}</strong></div>
-                <div>Alterações encontradas: <strong>${qtdAlt}</strong></div>
-                ${item.observacoes ? `<div class="obs">"${escaparHTML(item.observacoes)}"</div>` : ""}
+                <div class="registro-topo">
+                    <span class="data">Inspeção #${index + 1} — ${escaparHTML(data)}</span>
+                    <span class="badge">${escaparHTML(pe)}</span>
+                </div>
+                ${blocoAlteracoes}
+                <div class="obs">
+                    <strong>Observações:</strong> ${item.observacoes ? escaparHTML(item.observacoes) : "Nenhuma observação informada."}
+                </div>
             </div>
         `;
     });
 
     html += `
             <div class="rodape">
-                Passo Seguro — Ferramenta de apoio ao autocuidado.<br>
-                Este documento não substitui avaliação profissional de saúde.
+                Passo Seguro — Ferramenta de apoio ao autocuidado e acompanhamento.<br>
+                Este relatório auxilia o acompanhamento clínico e não substitui avaliação presencial por profissional de saúde.
             </div>
         </body>
         </html>
     `;
 
-    const janela = window.open("", "_blank", "width=800,height=600");
+    const janela = window.open("", "_blank", "width=850,height=650");
     if (!janela) {
         window.print();
         return;
@@ -396,8 +501,68 @@ function imprimirHistorico() {
 }
 
 // -----------------------------------------------------
-// FUNÇÕES AUXILIARES
+// FUNÇÕES AUXILIARES E TRADUÇÕES
 // -----------------------------------------------------
+function resolverPeAvaliado(item = {}) {
+    if (item.pe_avaliado) return item.pe_avaliado;
+    if (item.pe_observado) return item.pe_observado;
+
+    const dir = Boolean(item.pe_direito_inspecionado);
+    const esq = Boolean(item.pe_esquerdo_inspecionado);
+
+    if (dir && esq) return "ambos";
+    if (dir) return "direito";
+    if (esq) return "esquerdo";
+    return "nao_informado";
+}
+
+function traduzirPeAvaliado(valor) {
+    const mapa = {
+        direito: "Pé direito",
+        esquerdo: "Pé esquerdo",
+        ambos: "Ambos os pés",
+        nao_informado: "Não informado"
+    };
+    return mapa[valor] || valor || "Não informado";
+}
+
+function traduzirTipoAlteracao(tipo) {
+    const mapa = {
+        vermelhidao: "Vermelhidão",
+        "vermelhidão": "Vermelhidão",
+        inchaco: "Inchaço / Pé quente",
+        "inchaço": "Inchaço / Pé quente",
+        calor: "Calor local",
+        bolha: "Bolha",
+        calo: "Calosidade / Pele seca",
+        ferimento: "Ferimento / Curativo ativo",
+        secrecao: "Secreção",
+        "secreção": "Secreção",
+        dor: "Dor / Alteração de sensibilidade",
+        outro: "Outra alteração"
+    };
+    const chave = (tipo || "").toLowerCase().trim();
+    return mapa[chave] || tipo || "Alteração";
+}
+
+function traduzirLocalPe(local) {
+    const mapa = {
+        planta_direita: "Planta do pé direito",
+        planta_esquerda: "Planta do pé esquerdo",
+        calcanhar_direito: "Calcanhar direito",
+        calcanhar_esquerdo: "Calcanhar esquerdo",
+        dedos_direito: "Dedos do pé direito",
+        dedos_esquerdo: "Dedos do pé esquerdo",
+        dorso_direito: "Dorso do pé direito",
+        dorso_esquerdo: "Dorso do pé esquerdo",
+        entre_dedos_direito: "Entre os dedos (pé direito)",
+        entre_dedos_esquerdo: "Entre os dedos (pé esquerdo)",
+        outro: "Não especificado"
+    };
+    const chave = (local || "").toLowerCase().trim();
+    return mapa[chave] || local || "Não especificado";
+}
+
 function formatarDataHora(dataISO) {
     if (!dataISO) return "Data não informada";
     try {
@@ -412,15 +577,6 @@ function formatarDataHora(dataISO) {
     } catch {
         return dataISO;
     }
-}
-
-function traduzirPeAvaliado(valor) {
-    const mapa = {
-        direito: "Pé direito",
-        esquerdo: "Pé esquerdo",
-        ambos: "Ambos os pés"
-    };
-    return mapa[valor] || valor || "Não informado";
 }
 
 function escaparHTML(texto) {
