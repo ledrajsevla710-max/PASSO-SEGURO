@@ -23,6 +23,18 @@ function getTabelaPerfis() {
     return window.PASSO_SEGURO?.TABELAS?.PERFIS || "perfis_usuarios";
 }
 
+// Converte valores diversos para booleano real (true / false)
+function paraBooleano(valor, padrao = false) {
+    if (typeof valor === "boolean") return valor;
+    if (typeof valor === "number") return valor !== 0;
+    if (typeof valor === "string") {
+        const limpo = valor.trim().toLowerCase();
+        if (["true", "sim", "s", "1", "yes", "y"].includes(limpo)) return true;
+        if (["false", "nao", "não", "n", "0", "no"].includes(limpo)) return false;
+    }
+    return padrao;
+}
+
 // Aplica paleta azul e branco ao abrir/logar no perfil
 function aplicarTemaAzulBranco() {
     const temaSalvo = localStorage.getItem("passo_seguro_tema") || "azul_branco";
@@ -34,14 +46,17 @@ function aplicarTemaAzulBranco() {
 
     document.documentElement.style.setProperty("--cor-primaria", "#1d4ed8");
     document.documentElement.style.setProperty("--cor-primaria-escura", "#1e40af");
-    document.documentElement.style.setProperty("--cor-fundo", "#ffffff");
-    document.documentElement.style.setProperty("--cor-superficie", "#f8fafc");
+    document.documentElement.style.setProperty("--cor-fundo", "#f4f7fa");
+    document.documentElement.style.setProperty("--cor-superficie", "#ffffff");
     document.documentElement.style.setProperty("--cor-texto", "#0f172a");
 }
 
 // Helper para exibir mensagens na tela
 function mostrarMensagem(texto, tipo = "sucesso") {
-    const el = document.getElementById("mensagem");
+    const el =
+        document.getElementById("mensagem-perfil") ||
+        document.getElementById("mensagem");
+
     if (!el) {
         if (tipo === "erro") {
             console.error("Passo Seguro:", texto);
@@ -65,11 +80,16 @@ function preencherCampo(id, valor) {
 }
 
 function marcarRadio(nome, valor) {
-    if (!valor) return;
-    const normalizado = String(valor).toLowerCase() === "não" ? "nao" : String(valor).toLowerCase();
-    const radio = document.querySelector(`input[name="${nome}"][value="${normalizado}"]`);
-    if (radio) {
-        radio.checked = true;
+    if (valor === undefined || valor === null || valor === "") return;
+    const boolVal = paraBooleano(valor, false);
+    const candidatos = boolVal ? ["sim", "true", "1"] : ["nao", "não", "false", "0"];
+
+    for (const val of candidatos) {
+        const radio = document.querySelector(`input[name="${nome}"][value="${val}"]`);
+        if (radio) {
+            radio.checked = true;
+            return;
+        }
     }
 }
 
@@ -86,7 +106,6 @@ async function inicializarPerfil() {
             return;
         }
 
-        // Tenta pegar a sessão com um pequeno atraso de segurança
         let sessao = null;
         let tentativas = 0;
 
@@ -103,25 +122,21 @@ async function inicializarPerfil() {
                 break;
             }
 
-            // Espera 300ms e tenta de novo (ajuda a evitar o loop)
             await new Promise((resolve) => setTimeout(resolve, 300));
             tentativas++;
         }
 
         if (!sessao) {
             console.warn("Nenhuma sessão encontrada após tentativas. Redirecionando para login...");
-            window.location.href = "login.html";
+            window.location.replace("login.html");
             return;
         }
 
-        // Sessão encontrada
         usuarioPerfil = sessao.user;
         console.log("Usuário autenticado:", usuarioPerfil.email);
 
-        // Carrega o perfil
         await carregarPerfil();
 
-        // Liga o formulário de edição (se existir)
         const formulario = document.getElementById("form-perfil");
         if (formulario) {
             formulario.addEventListener("submit", salvarPerfil);
@@ -198,15 +213,15 @@ async function criarPerfilBasico() {
             .insert([{
                 id: usuarioPerfil.id,
                 nome_completo: nomeFallback,
-                possui_diabetes: "sim"
+                possui_diabetes: true
             }]);
 
         if (error) throw error;
 
-        // Recarrega após criar
         await carregarPerfil();
     } catch (error) {
         console.error("Erro ao criar perfil básico:", error);
+        mostrarMensagem("Não foi possível criar o perfil básico do paciente.", "erro");
     }
 }
 
@@ -239,6 +254,11 @@ function preencherFormulario(data = {}) {
         emailDisplay.textContent = emailFinal;
     }
 
+    preencherCampo("perfil-nome", nomeFinal);
+    preencherCampo("perfil-email", emailFinal);
+    preencherCampo("perfil-cartao-sus", data.cartao_sus);
+    preencherCampo("perfil-status-clinico", data.situacao_clinica || data.status_clinico || "remissao");
+
     preencherCampo("nome", nomeFinal);
     preencherCampo("nome-completo", nomeFinal);
     preencherCampo("email", emailFinal);
@@ -267,6 +287,7 @@ async function salvarPerfil(event) {
 
         const tabelaPerfis = getTabelaPerfis();
         const nomeDigitado =
+            document.getElementById("perfil-nome")?.value?.trim() ||
             document.getElementById("nome")?.value?.trim() ||
             document.getElementById("nome-completo")?.value?.trim() ||
             dadosPerfil?.nome_completo ||
@@ -278,19 +299,45 @@ async function salvarPerfil(event) {
             return;
         }
 
+        const cartaoSusDigitado =
+            document.getElementById("perfil-cartao-sus")?.value?.trim() ||
+            document.getElementById("cartao-sus")?.value?.trim() ||
+            null;
+
+        const situacaoClinica =
+            document.getElementById("perfil-status-clinico")?.value ||
+            dadosPerfil?.situacao_clinica ||
+            "remissao";
+
+        const radioDiabetes = document.querySelector('input[name="possui_diabetes"]:checked')?.value;
+        const possuiDiabetesBool = radioDiabetes
+            ? paraBooleano(radioDiabetes, true)
+            : paraBooleano(dadosPerfil?.possui_diabetes, true);
+
+        const radioUlcera = document.querySelector('input[name="historico_ulcera"]:checked')?.value;
+        const historicoUlceraVal = radioUlcera !== undefined
+            ? paraBooleano(radioUlcera, false)
+            : (dadosPerfil?.historico_ulcera ?? null);
+
+        const radioAmputacao = document.querySelector('input[name="amputacao"]:checked')?.value;
+        const historicoAmputacaoVal = radioAmputacao !== undefined
+            ? paraBooleano(radioAmputacao, false)
+            : (dadosPerfil?.historico_amputacao ?? null);
+
         const payload = {
             id: usuarioPerfil.id,
             nome_completo: nomeDigitado,
-            data_nascimento: document.getElementById("data-nascimento")?.value || null,
-            telefone: document.getElementById("telefone")?.value?.trim() || null,
-            cidade: document.getElementById("cidade")?.value?.trim() || null,
-            uf: document.getElementById("uf")?.value?.trim().toUpperCase() || null,
-            cartao_sus: document.getElementById("cartao-sus")?.value?.trim() || null,
-            possui_diabetes: document.querySelector('input[name="possui_diabetes"]:checked')?.value || "nao",
-            historico_ulcera: document.querySelector('input[name="historico_ulcera"]:checked')?.value || "nao",
-            data_cicatrizacao: document.getElementById("data-cicatrizacao")?.value || null,
-            historico_amputacao: document.querySelector('input[name="amputacao"]:checked')?.value || "nao",
-            local_amputacao: document.getElementById("local-amputacao")?.value?.trim() || null
+            data_nascimento: document.getElementById("data-nascimento")?.value || dadosPerfil?.data_nascimento || null,
+            telefone: document.getElementById("telefone")?.value?.trim() || dadosPerfil?.telefone || null,
+            cidade: document.getElementById("cidade")?.value?.trim() || dadosPerfil?.cidade || null,
+            uf: document.getElementById("uf")?.value?.trim().toUpperCase() || dadosPerfil?.uf || null,
+            cartao_sus: cartaoSusDigitado,
+            situacao_clinica: situacaoClinica,
+            possui_diabetes: possuiDiabetesBool,
+            historico_ulcera: historicoUlceraVal,
+            data_cicatrizacao: document.getElementById("data-cicatrizacao")?.value || dadosPerfil?.data_cicatrizacao || null,
+            historico_amputacao: historicoAmputacaoVal,
+            local_amputacao: document.getElementById("local-amputacao")?.value?.trim() || dadosPerfil?.local_amputacao || null
         };
 
         const { error } = await supabase
