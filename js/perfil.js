@@ -18,10 +18,67 @@ function getSupabase() {
     return window.supabaseClient || window.PASSO_SEGURO?.supabaseClient || null;
 }
 
+// Helper para obter o nome da tabela de perfis
+function getTabelaPerfis() {
+    return window.PASSO_SEGURO?.TABELAS?.PERFIS || "perfis_usuarios";
+}
+
+// Aplica paleta azul e branco ao abrir/logar no perfil
+function aplicarTemaAzulBranco() {
+    const temaSalvo = localStorage.getItem("passo_seguro_tema") || "azul_branco";
+    localStorage.setItem("passo_seguro_tema", temaSalvo);
+
+    document.body.dataset.tema = temaSalvo;
+    document.body.classList.remove("tema-verde", "tema-padrao");
+    document.body.classList.add("tema-azul-branco");
+
+    document.documentElement.style.setProperty("--cor-primaria", "#1d4ed8");
+    document.documentElement.style.setProperty("--cor-primaria-escura", "#1e40af");
+    document.documentElement.style.setProperty("--cor-fundo", "#ffffff");
+    document.documentElement.style.setProperty("--cor-superficie", "#f8fafc");
+    document.documentElement.style.setProperty("--cor-texto", "#0f172a");
+}
+
+// Helper para exibir mensagens na tela
+function mostrarMensagem(texto, tipo = "sucesso") {
+    const el = document.getElementById("mensagem");
+    if (!el) {
+        if (tipo === "erro") {
+            console.error("Passo Seguro:", texto);
+        } else {
+            console.log("Passo Seguro:", texto);
+        }
+        return;
+    }
+
+    el.textContent = texto;
+    el.style.display = "block";
+    el.className = tipo === "sucesso"
+        ? "notificacao notificacao-sucesso"
+        : "notificacao notificacao-erro";
+}
+
+function preencherCampo(id, valor) {
+    const campo = document.getElementById(id);
+    if (!campo) return;
+    campo.value = valor ?? "";
+}
+
+function marcarRadio(nome, valor) {
+    if (!valor) return;
+    const normalizado = String(valor).toLowerCase() === "não" ? "nao" : String(valor).toLowerCase();
+    const radio = document.querySelector(`input[name="${nome}"][value="${normalizado}"]`);
+    if (radio) {
+        radio.checked = true;
+    }
+}
+
 // -----------------------------------------------------
 // 1. INICIALIZAÇÃO (com proteção contra loop)
 // -----------------------------------------------------
 async function inicializarPerfil() {
+    aplicarTemaAzulBranco();
+
     try {
         const supabase = getSupabase();
         if (!supabase) {
@@ -47,7 +104,7 @@ async function inicializarPerfil() {
             }
 
             // Espera 300ms e tenta de novo (ajuda a evitar o loop)
-            await new Promise(resolve => setTimeout(resolve, 300));
+            await new Promise((resolve) => setTimeout(resolve, 300));
             tentativas++;
         }
 
@@ -69,7 +126,6 @@ async function inicializarPerfil() {
         if (formulario) {
             formulario.addEventListener("submit", salvarPerfil);
         }
-
     } catch (error) {
         console.error("Erro ao inicializar perfil:", error);
     }
@@ -83,23 +139,20 @@ async function carregarPerfil() {
         const supabase = getSupabase();
         if (!supabase || !usuarioPerfil) return;
 
+        const tabelaPerfis = getTabelaPerfis();
+
         const { data, error } = await supabase
-            .from("perfis_usuarios")
+            .from(tabelaPerfis)
             .select("*")
             .eq("id", usuarioPerfil.id)
-            .single();
+            .maybeSingle();
 
         if (error) {
-            // Se o perfil não existir ainda, cria um básico
-            if (error.code === "PGRST116" || error.message?.includes("No rows")) {
-                console.warn("Perfil não encontrado. Criando registro básico...");
-                await criarPerfilBasico();
-                return;
-            }
             throw error;
         }
 
         if (!data) {
+            console.warn("Perfil não encontrado. Criando registro básico...");
             await criarPerfilBasico();
             return;
         }
@@ -107,16 +160,19 @@ async function carregarPerfil() {
         dadosPerfil = data;
         preencherFormulario(data);
 
-        // Atualiza o nome na tela e no localStorage
-        if (data.nome_completo) {
-            localStorage.setItem("usuario_nome", data.nome_completo);
+        const nomeAtual =
+            data.nome_completo ||
+            usuarioPerfil.user_metadata?.nome_completo ||
+            localStorage.getItem("usuario_nome") ||
+            "";
 
+        if (nomeAtual) {
+            localStorage.setItem("usuario_nome", nomeAtual);
             const nomeDisplay = document.getElementById("nome-paciente-display");
             if (nomeDisplay) {
-                nomeDisplay.textContent = data.nome_completo;
+                nomeDisplay.textContent = nomeAtual;
             }
         }
-
     } catch (error) {
         console.error("Erro ao buscar perfil:", error);
         mostrarMensagem("Não foi possível consultar os dados cadastrados.", "erro");
@@ -131,12 +187,14 @@ async function criarPerfilBasico() {
         const supabase = getSupabase();
         if (!supabase || !usuarioPerfil) return;
 
-        const nomeFallback = localStorage.getItem("usuario_nome") 
-            || usuarioPerfil.user_metadata?.nome_completo 
-            || "Paciente";
+        const tabelaPerfis = getTabelaPerfis();
+        const nomeFallback =
+            localStorage.getItem("usuario_nome") ||
+            usuarioPerfil.user_metadata?.nome_completo ||
+            "Paciente";
 
         const { error } = await supabase
-            .from("perfis_usuarios")
+            .from(tabelaPerfis)
             .insert([{
                 id: usuarioPerfil.id,
                 nome_completo: nomeFallback,
@@ -147,7 +205,6 @@ async function criarPerfilBasico() {
 
         // Recarrega após criar
         await carregarPerfil();
-
     } catch (error) {
         console.error("Erro ao criar perfil básico:", error);
     }
@@ -155,28 +212,99 @@ async function criarPerfilBasico() {
 
 // -----------------------------------------------------
 // 4. PREENCHER FORMULÁRIO
-// // Exemplo de complemento dentro da sua preencherFormulario(data):
-const nomeFinal =
-    data?.nome_completo ||
-    usuarioPerfil?.user_metadata?.nome_completo ||
-    localStorage.getItem("usuario_nome") ||
-    "";
+// -----------------------------------------------------
+function preencherFormulario(data = {}) {
+    const nomeFinal =
+        data?.nome_completo ||
+        usuarioPerfil?.user_metadata?.nome_completo ||
+        localStorage.getItem("usuario_nome") ||
+        "";
 
-const emailFinal =
-    usuarioPerfil?.email ||
-    data?.email ||
-    "";
+    const emailFinal =
+        usuarioPerfil?.email ||
+        data?.email ||
+        "";
 
-if (nomeFinal) {
-    localStorage.setItem("usuario_nome", nomeFinal);
+    if (nomeFinal) {
+        localStorage.setItem("usuario_nome", nomeFinal);
+    }
+
+    const nomeDisplay = document.getElementById("nome-paciente-display");
+    if (nomeDisplay && nomeFinal) {
+        nomeDisplay.textContent = nomeFinal;
+    }
+
+    const emailDisplay = document.getElementById("email-paciente-display");
+    if (emailDisplay && emailFinal) {
+        emailDisplay.textContent = emailFinal;
+    }
+
+    preencherCampo("nome", nomeFinal);
+    preencherCampo("nome-completo", nomeFinal);
+    preencherCampo("email", emailFinal);
+    preencherCampo("data-nascimento", data.data_nascimento);
+    preencherCampo("telefone", data.telefone);
+    preencherCampo("cidade", data.cidade);
+    preencherCampo("uf", data.uf);
+    preencherCampo("cartao-sus", data.cartao_sus);
+    preencherCampo("data-cicatrizacao", data.data_cicatrizacao);
+    preencherCampo("local-amputacao", data.local_amputacao);
+
+    marcarRadio("possui_diabetes", data.possui_diabetes);
+    marcarRadio("historico_ulcera", data.historico_ulcera);
+    marcarRadio("amputacao", data.historico_amputacao);
 }
 
-const campoEmail = document.getElementById("email");
-if (campoEmail && emailFinal) {
-    campoEmail.value = emailFinal;
-}
+// -----------------------------------------------------
+// 5. SALVAR PERFIL NO SUPABASE
+// -----------------------------------------------------
+async function salvarPerfil(event) {
+    event.preventDefault();
 
-const emailDisplay = document.getElementById("email-paciente-display");
-if (emailDisplay && emailFinal) {
-    emailDisplay.textContent = emailFinal;
+    try {
+        const supabase = getSupabase();
+        if (!supabase || !usuarioPerfil) return;
+
+        const tabelaPerfis = getTabelaPerfis();
+        const nomeDigitado =
+            document.getElementById("nome")?.value?.trim() ||
+            document.getElementById("nome-completo")?.value?.trim() ||
+            dadosPerfil?.nome_completo ||
+            usuarioPerfil.user_metadata?.nome_completo ||
+            "";
+
+        if (!nomeDigitado) {
+            mostrarMensagem("Preencha o nome completo antes de salvar.", "erro");
+            return;
+        }
+
+        const payload = {
+            id: usuarioPerfil.id,
+            nome_completo: nomeDigitado,
+            data_nascimento: document.getElementById("data-nascimento")?.value || null,
+            telefone: document.getElementById("telefone")?.value?.trim() || null,
+            cidade: document.getElementById("cidade")?.value?.trim() || null,
+            uf: document.getElementById("uf")?.value?.trim().toUpperCase() || null,
+            cartao_sus: document.getElementById("cartao-sus")?.value?.trim() || null,
+            possui_diabetes: document.querySelector('input[name="possui_diabetes"]:checked')?.value || "nao",
+            historico_ulcera: document.querySelector('input[name="historico_ulcera"]:checked')?.value || "nao",
+            data_cicatrizacao: document.getElementById("data-cicatrizacao")?.value || null,
+            historico_amputacao: document.querySelector('input[name="amputacao"]:checked')?.value || "nao",
+            local_amputacao: document.getElementById("local-amputacao")?.value?.trim() || null
+        };
+
+        const { error } = await supabase
+            .from(tabelaPerfis)
+            .upsert(payload, { onConflict: "id" });
+
+        if (error) throw error;
+
+        localStorage.setItem("usuario_nome", nomeDigitado);
+        aplicarTemaAzulBranco();
+        mostrarMensagem("Dados do perfil salvos com sucesso!", "sucesso");
+        await carregarPerfil();
+    } catch (error) {
+        console.error("Erro ao salvar perfil:", error);
+        mostrarMensagem("Não foi possível salvar os dados do perfil.", "erro");
+    }
 }
