@@ -112,7 +112,7 @@
         const selectPe = document.getElementById("pe-observado") || document.getElementById("pe_observado");
         if (selectPe?.value) return selectPe.value.trim().toLowerCase();
 
-        return "direito";
+        return "";
     }
 
     function obterRegioesSelecionadas() {
@@ -309,6 +309,7 @@
             await garantirPerfilExiste(supabase, pacienteId, session.user);
 
             const peObservado = obterPeObservado();
+            if (!["direito","esquerdo","ambos"].includes(peObservado)) throw new Error("Selecione o pé observado.");
             const regioesSelecionadas = obterRegioesSelecionadas();
             const locaisExpandidos = expandirPeERegioes(peObservado, regioesSelecionadas);
 
@@ -325,6 +326,7 @@
                 .filter(Boolean);
 
             const identificouAlteracao = alteracoesSelecionadas.length > 0;
+            if (identificouAlteracao && locaisExpandidos.length !== 1) throw new Error("Para localizar uma alteração corretamente, registre um pé e uma região por vez.");
             const cobertura = document.getElementById("ps-cobertura")?.value;
             if (!["observada","parcial","nao_observada"].includes(cobertura)) throw new Error("Informe se conseguiu observar a região.");
             if (cobertura === "nao_observada" && identificouAlteracao) throw new Error("Selecione observação parcial se percebeu alguma alteração.");
@@ -391,8 +393,8 @@
                         .insert(listaAlteracoesParaInserir);
 
                     if (altError) {
-                        console.error("Erro detalhado ao inserir alterações:", altError, listaAlteracoesParaInserir);
-                        throw altError;
+                        mostrarMensagemInspecao("A inspeção foi salva, mas os detalhes das alterações não foram registrados. Consulte o histórico antes de tentar novamente.", "erro");
+                        return;
                     }
                 }
             }
@@ -434,7 +436,7 @@
                 setTimeout(() => window.carregarHistorico(), 400);
             }
         } catch (error) {
-            console.error("Erro ao registrar inspeção:", error);
+            console.error("Falha no registro de inspeção.");
             mostrarMensagemInspecao(
                 "Erro ao registrar: " + (error.message || "tente novamente"),
                 "erro"
