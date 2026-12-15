@@ -528,9 +528,13 @@ async function imprimirHistorico() {
         return;
     }
 
+    const janela = window.open("", "_blank", "width=850,height=650");
+    if (!janela) { alert("Permita a abertura da janela de impressão e tente novamente."); return; }
+    janela.document.body.textContent="Preparando relatório e fotografias...";
+    const orientacoesUnicas = new Map();
     // Renova URLs assinadas das fotos antes de abrir a janela de impressão
     const ids = lista.map((item) => item.inspecao_id || item.id).filter(Boolean);
-    const fotosAtualizadas = await buscarFotosPorInspecoes(ids);
+    let fotosAtualizadas; try { fotosAtualizadas = await buscarFotosPorInspecoes(ids); } catch { janela.document.body.textContent="Não foi possível consultar as fotografias. Feche esta janela e tente novamente."; return; }
 
     const totalInspecoes = lista.length;
     const totalAlteracoesGeral = lista.reduce((acc, item) => {
@@ -817,10 +821,12 @@ async function imprimirHistorico() {
         const idReg = item.inspecao_id || item.id;
         const data = formatarDataHora(item.data_inspecao);
         const alts = Array.isArray(item.alteracoes) ? item.alteracoes : [];
-        const fotos = (fotosAtualizadas[idReg] || item.fotos || []).filter((f) => f.url_assinada);
+        const fotos = fotosAtualizadas[idReg] || item.fotos || [];
         const pe = traduzirPeAvaliado(resolverPeAvaliado(item, alts));
         const qtdAlt = item.qtd_alteracoes ?? alts.length;
         const oQueFazer = item.o_que_fazer || gerarOrientacaoOQueFazer(item, alts, qtdAlt, pe);
+        if(!orientacoesUnicas.has(oQueFazer)) orientacoesUnicas.set(oQueFazer,[]);
+        orientacoesUnicas.get(oQueFazer).push(index+1);
         const obsGeralNormalizada = (item.observacoes || "").trim().toLowerCase();
         const classeStatus = qtdAlt > 0 ? "badge badge-alerta" : "badge";
         const textoStatus = qtdAlt > 0
@@ -854,7 +860,7 @@ async function imprimirHistorico() {
                 <div class="grade-fotos">
                     ${fotos.map((f) => `
                         <div class="foto-item">
-                            <img src="${escaparHTML(f.url_assinada)}" alt="${escaparHTML(f.local_pe_label || traduzirLocalPe(f.local_pe))}">
+                            ${f.url_assinada ? `<img referrerpolicy="no-referrer" src="${escaparHTML(f.url_assinada)}" alt="${escaparHTML(f.local_pe_label || traduzirLocalPe(f.local_pe))}">` : `<p>Fotografia registrada, mas indisponível para impressão.</p>`}
                             <div class="foto-legenda">${escaparHTML(f.local_pe_label || traduzirLocalPe(f.local_pe))}</div>
                         </div>
                     `).join("")}
@@ -879,63 +885,26 @@ async function imprimirHistorico() {
                 ${blocoAlteracoes}
                 ${blocoFotos}
                 ${blocoObservacoes}
-                <div class="o-que-fazer">
-                    <strong>O que fazer:</strong> ${escaparHTML(oQueFazer)}
-                </div>
+
             </div>
         `;
     });
 
     html += `
+            <section class="registro"><h2>Orientações de cuidado</h2>${Array.from(orientacoesUnicas,([orientacao,numeros])=>`<p><strong>Inspeções ${numeros.join(", ")}:</strong> ${escaparHTML(orientacao)}</p>`).join("")}</section>
             <div class="rodape">
                 <strong>Passo Seguro</strong> — Ferramenta de apoio ao autocuidado e acompanhamento.<br>
                 Este relatório auxilia o acompanhamento clínico e não substitui avaliação presencial por profissional de saúde.
             </div>
+            <div id="ps-print-status" style="padding:12px" class="no-print" role="status">Carregando fotografias...</div><button class="no-print" id="ps-print-button" disabled>Imprimir relatório</button><style>@media print{.no-print{display:none!important}.foto-item{break-inside:avoid}}</style>
             <script>
-                (function () {
-                    const imagens = Array.from(document.images || []);
-                    if (imagens.length === 0) {
-                        setTimeout(() => window.print(), 250);
-                        return;
-                    }
-                    let carregadas = 0;
-                    let jaImprimiu = false;
-                    function tentarImprimir() {
-                        if (jaImprimiu) return;
-                        jaImprimiu = true;
-                        setTimeout(() => window.print(), 250);
-                    }
-                    imagens.forEach((img) => {
-                        if (img.complete) {
-                            carregadas++;
-                        } else {
-                            img.addEventListener("load", () => {
-                                carregadas++;
-                                if (carregadas >= imagens.length) tentarImprimir();
-                            });
-                            img.addEventListener("error", () => {
-                                carregadas++;
-                                if (carregadas >= imagens.length) tentarImprimir();
-                            });
-                        }
-                    });
-                    if (carregadas >= imagens.length) {
-                        tentarImprimir();
-                    } else {
-                        setTimeout(tentarImprimir, 3500);
-                    }
-                })();
+            (async function(){const imgs=Array.from(document.images);const status=document.getElementById("ps-print-status"),button=document.getElementById("ps-print-button");await Promise.all(imgs.map(img=>new Promise(resolve=>{if(img.complete)return resolve();img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true});})));let failures=0;for(const img of imgs){if(!img.naturalWidth){failures++;const p=document.createElement("p");p.textContent="Fotografia indisponível para impressão.";img.replaceWith(p);}else if(img.decode){try{await img.decode();}catch{}}}status.textContent=failures?failures+" fotografia(s) não carregaram. Confira o relatório antes de imprimir.":"Relatório pronto para impressão.";button.disabled=false;button.onclick=()=>window.print();})();
             </script>
         </body>
         </html>
     `;
 
-    const janela = window.open("", "_blank", "width=850,height=650");
-    if (!janela) {
-        window.print();
-        return;
-    }
-
+    janela.document.open();
     janela.document.write(html);
     janela.document.close();
     janela.focus();
