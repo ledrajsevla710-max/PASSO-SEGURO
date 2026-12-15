@@ -154,7 +154,7 @@ const OrientacoesModule = {
     fala.lang = "pt-BR";
     fala.rate = 0.95; // Um pouco mais pausado para facilitar compreensão
 
-    window.speechSynthesis.speak(fala);
+    if(typeof psVozSandrinha==="function" && psVozSandrinha(fala)) window.speechSynthesis.speak(fala); else alert("Voz feminina em português indisponível. Consulte o texto.");
   },
 
   garantirBarraAcessibilidade(container) {
@@ -165,21 +165,21 @@ const OrientacoesModule = {
     barra.setAttribute("role", "region");
     barra.setAttribute("aria-label", "Controles de acessibilidade e tamanho da letra");
     barra.style.cssText =
-      "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:16px;background:#eff6ff;border:2px solid #1d4ed8;border-radius:12px;";
+      "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:16px;background:#e9f5f1;border:2px solid #14675f;border-radius:12px;";
 
     barra.innerHTML = `
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong style="color:#1e3a8a;font-size:1rem;">Tamanho da letra:</strong>
+        <strong style="color:#104d47;font-size:1rem;">Tamanho da letra:</strong>
         <button type="button" id="btn-fonte-menos" aria-label="Diminuir tamanho da letra"
-          style="padding:8px 14px;border-radius:8px;border:1px solid #1d4ed8;background:#ffffff;color:#1d4ed8;font-weight:700;cursor:pointer;font-size:1rem;">
+          style="padding:8px 14px;border-radius:8px;border:1px solid #14675f;background:#ffffff;color:#14675f;font-weight:700;cursor:pointer;font-size:1rem;">
           A-
         </button>
         <button type="button" id="btn-fonte-padrao" aria-label="Restaurar tamanho da letra"
-          style="padding:8px 14px;border-radius:8px;border:1px solid #1d4ed8;background:#ffffff;color:#1d4ed8;font-weight:700;cursor:pointer;font-size:1rem;">
+          style="padding:8px 14px;border-radius:8px;border:1px solid #14675f;background:#ffffff;color:#14675f;font-weight:700;cursor:pointer;font-size:1rem;">
           A
         </button>
         <button type="button" id="btn-fonte-mais" aria-label="Aumentar tamanho da letra"
-          style="padding:8px 14px;border-radius:8px;border:1px solid #1d4ed8;background:#1d4ed8;color:#ffffff;font-weight:700;cursor:pointer;font-size:1rem;">
+          style="padding:8px 14px;border-radius:8px;border:1px solid #14675f;background:#14675f;color:#ffffff;font-weight:700;cursor:pointer;font-size:1rem;">
           A+
         </button>
         <span id="indicador-tamanho-fonte" style="font-weight:700;color:#0f172a;margin-left:4px;">
@@ -211,7 +211,7 @@ const OrientacoesModule = {
 
     if (!Array.isArray(lista) || lista.length === 0) {
       container.innerHTML = `
-        <div class="orientation-item" style="border:2px solid #1d4ed8;border-radius:12px;padding:18px;background:#ffffff;">
+        <div class="orientation-item" style="border:2px solid #14675f;border-radius:12px;padding:18px;background:#ffffff;">
           <p style="margin:0;color:#0f172a;font-size:1.05rem;">Nenhuma orientação encontrada para o filtro informado.</p>
         </div>
       `;
@@ -222,7 +222,7 @@ const OrientacoesModule = {
       const card = document.createElement("div");
       card.className = "orientation-item";
       card.style.cssText =
-        "border:2px solid #bfdbfe;border-radius:14px;padding:20px;margin-bottom:16px;background:#ffffff;";
+        "border:2px solid #cde2da;border-radius:14px;padding:20px;margin-bottom:16px;background:#ffffff;";
 
       const pontosHtml = Array.isArray(item.pontosChave) && item.pontosChave.length > 0
         ? `<ul style="margin:12px 0 14px;padding-left:22px;color:#0f172a;font-size:1.05rem;line-height:1.6;">
@@ -232,11 +232,11 @@ const OrientacoesModule = {
 
       card.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <h3 style="margin:0;color:#1e3a8a;font-size:1.3rem;line-height:1.35;">
+          <h3 style="margin:0;color:#104d47;font-size:1.3rem;line-height:1.35;">
             <i class="${this.escaparHTML(item.icone)}" aria-hidden="true"></i>
             ${this.escaparHTML(item.titulo)}
           </h3>
-          <span style="background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd;padding:4px 12px;border-radius:999px;font-size:0.9rem;font-weight:700;">
+          <span style="background:#e9f5f1;color:#14675f;border:1px solid #9bbab1;padding:4px 12px;border-radius:999px;font-size:0.9rem;font-weight:700;">
             ${this.escaparHTML(item.categoria || "Prevenção")}
           </span>
         </div>
@@ -249,7 +249,7 @@ const OrientacoesModule = {
         ${pontosHtml}
         <button type="button" onclick="OrientacoesModule.lerOrientacao(${item.id})"
           aria-label="Ouvir em voz alta: ${this.escaparHTML(item.titulo)}"
-          style="padding:10px 16px;border-radius:10px;border:2px solid #1d4ed8;background:#eff6ff;color:#1d4ed8;font-weight:700;font-size:1rem;cursor:pointer;">
+          style="padding:10px 16px;border-radius:10px;border:2px solid #14675f;background:#e9f5f1;color:#14675f;font-weight:700;font-size:1rem;cursor:pointer;">
           <i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir esta orientação
         </button>
       `;
@@ -293,7 +293,7 @@ const OrientacoesModule = {
     const container = document.getElementById("container-orientacoes");
     if (!container) return;
 
-    this.garantirBarraAcessibilidade(container);
+    // Acessibilidade centralizada nos controles do painel.
     this.renderizarCards(this.diretrizes);
     this.configurarBusca();
   }
