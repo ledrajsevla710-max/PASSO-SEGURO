@@ -51,3 +51,5 @@ footer{font-size:13px}.ps-section-title{margin:28px 0 16px;font-size:22px}
 .ps-sandrinha-dialogo{border:2px solid #14675f;border-radius:18px;padding:1rem;margin:.75rem 0;line-height:1.6}.ps-mascote-animado.ps-falando .ps-sorriso{transform-origin:90px 100px;animation:ps-fala .35s ease-in-out infinite alternate}@keyframes ps-fala{from{transform:scaleY(.5)}to{transform:scaleY(1.8)}}@media(prefers-reduced-motion:reduce){.ps-mascote-animado.ps-falando .ps-sorriso{animation:none!important}}
 
 .ps-trilha{display:grid;gap:.65rem;margin:1rem 0;padding:1rem;border:1px solid #14675f;border-radius:18px}.ps-trilha button{min-height:48px;text-align:left;white-space:normal}.ps-trilha h3{margin:0 0 .5rem}.ps-trilha button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+
+.ps-foot-desenho{text-align:center}.ps-foot-desenho svg{max-width:100%;height:auto}.ps-inspecao-mapa .ps-region{min-height:44px;white-space:normal}.ps-inspecao-mapa .ps-region[aria-pressed=true]{outline:3px solid currentColor;outline-offset:2px;font-weight:700}
