@@ -31,13 +31,10 @@
         const formCadastro = document.getElementById("form-cadastro");
 
         if (formLogin) {
-            verificarSessaoExistente();
-            window.addEventListener("pageshow", e => { if(e.persisted) verificarSessaoExistente(); });
             formLogin.addEventListener("submit", lidarComLogin);
         }
 
         if (formCadastro) {
-            verificarSessaoExistente();
             formCadastro.addEventListener("submit", lidarComCadastro);
         }
     }
