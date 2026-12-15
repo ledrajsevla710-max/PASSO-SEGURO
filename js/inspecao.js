@@ -90,6 +90,11 @@
         const formInspecao = document.getElementById("form-inspecao");
         if (formInspecao) {
             formInspecao.addEventListener("submit", registrarInspecao);
+            const input=document.getElementById("foto-inspecao"), preview=document.getElementById("ps-foto-previa"), status=document.getElementById("ps-foto-status");let url;
+            function clear(){if(url)URL.revokeObjectURL(url);url=null;preview?.removeAttribute("src");if(preview)preview.hidden=true;if(status)status.textContent="";}
+            input?.addEventListener("change",()=>{clear();const f=input.files[0];if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5*1024*1024||!f.size){input.value="";status.textContent="Escolha uma imagem JPEG, PNG ou WebP de até 5 MB.";return;}url=URL.createObjectURL(f);preview.src=url;preview.hidden=false;status.textContent="Fotografia selecionada. Será enviada ao registrar a inspeção.";});
+            document.getElementById("ps-foto-remover")?.addEventListener("click",()=>{input.value="";clear();});
+            formInspecao.addEventListener("reset",clear);
         }
     });
 
@@ -325,6 +330,9 @@
                 .map((cb) => cb.value)
                 .filter(Boolean);
 
+            const fotosSelecionadas = obterArquivosFoto();
+            if(fotosSelecionadas.length && (locaisExpandidos.length!==1 || locaisExpandidos[0]==="outro")) throw new Error("Para anexar fotografia, selecione um único pé e região.");
+            if(fotosSelecionadas.length && !window.PassoSeguroFotos?.enviar) throw new Error("Envio de fotografias indisponível. Tente novamente ou remova a foto.");
             const identificouAlteracao = alteracoesSelecionadas.length > 0;
             if (identificouAlteracao && locaisExpandidos.length !== 1) throw new Error("Para localizar uma alteração corretamente, registre um pé e uma região por vez.");
             const cobertura = document.getElementById("ps-cobertura")?.value;
