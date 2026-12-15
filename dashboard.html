@@ -900,19 +900,19 @@
 
                     <form id="form-envio-foto">
                         <div class="form-group">
-                            <label for="select-inspecao-foto">Vincular a uma Inspeção (Opcional)</label>
-                            <select id="select-inspecao-foto" class="form-control">
-                                <option value="">Sem vínculo direto</option>
+                            <label for="select-inspecao-foto">Selecione a inspeção</label>
+                            <select id="select-inspecao-foto" class="form-control" required>
+                                <option value="">Selecione uma inspeção</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="input-foto-arquivo">Selecione a Imagem</label>
+                            <label for="local-foto-galeria">Região do pé</label><select id="local-foto-galeria" class="form-control" required><option value="">Selecione a região</option></select></div><div class="form-group"><label for="input-foto-arquivo">Selecione a Imagem</label>
                             <input type="file" id="input-foto-arquivo" class="form-control" accept="image/jpeg,image/png,image/webp" required>
                         </div>
                         <button type="submit" class="btn-primary">Enviar Fotografia</button>
                     </form>
 
-                    <div id="mensagem-foto" class="message"></div>
+                    <div id="mensagem-foto" class="message" role="status" aria-live="polite"></div>
 
                     <hr style="margin: 25px 0; border: 0; border-top: 1px solid var(--border);">
 
@@ -975,6 +975,7 @@
 <script src="js/historico.js"></script>
 <script src="js/orientacoes.js"></script>
 <script src="js/foto.js"></script>
+<script src="js/foto-interface.js"></script>
 <script src="js/profissional.js"></script>
 
 <!-- CONTROLE DE NAVEGAÇÃO E SESSÃO DA TELA -->
