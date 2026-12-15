@@ -5,18 +5,18 @@ alter table public.vinculos_profissionais add constraint ps_iniciador_participan
 -- Vínculos antigos permanecem intactos; pendências antigas exigem revisão.
 create unique index ps_vinculo_aberto_unico on public.vinculos_profissionais(paciente_id,profissional_id) where status in ('pendente','ativo');
 revoke insert,update,delete on public.vinculos_profissionais from public,anon,authenticated;
-create function ps_privado.solicitar_vinculo(p_profissional uuid,p_convite uuid) returns uuid
+create function ps_privado.solicitar_vinculo(p_profissional uuid,p_paciente uuid) returns uuid
 language plpgsql security definer set search_path='' as $$
 declare paciente uuid; profissional uuid; novo uuid;
 begin
  if auth.uid() is null then raise exception 'Acesso não autorizado'; end if;
- if p_convite is null then
+ if p_paciente is null then
   paciente:=auth.uid(); profissional:=p_profissional;
   if not exists(select 1 from public.perfis_usuarios where id=paciente and tipo='paciente') or not exists(select 1 from public.catalogo_profissionais where id=profissional and publicado) then raise exception 'Solicitação indisponível'; end if;
  else
   profissional:=auth.uid();
-  update ps_privado.convites_pacientes set utilizado_em=now() where codigo=p_convite and profissional_id=profissional and expira_em>now() and utilizado_em is null and revogado_em is null returning paciente_id into paciente;
-  if not found then raise exception 'Convite indisponível'; end if;
+  paciente:=p_paciente;
+  if not exists(select 1 from ps_privado.catalogo_pacientes c join public.perfis_usuarios p on p.id=c.id where c.id=paciente and p.tipo='paciente') then raise exception 'Paciente indisponível'; end if;
  end if;
  if not exists(select 1 from public.profissionais where id=profissional and status='ativo') then raise exception 'Profissional indisponível'; end if;
  insert into public.vinculos_profissionais(paciente_id,profissional_id,iniciador_id,status) values(paciente,profissional,auth.uid(),'pendente') returning id into novo;
@@ -38,7 +38,7 @@ begin
 end $$;
 revoke all on function ps_privado.solicitar_vinculo(uuid,uuid),ps_privado.responder_vinculo(uuid,text) from public,anon;
 grant execute on function ps_privado.solicitar_vinculo(uuid,uuid),ps_privado.responder_vinculo(uuid,text) to authenticated;
-create function public.solicitar_vinculo(p_profissional uuid,p_convite uuid) returns uuid language sql security invoker set search_path='' as $$ select ps_privado.solicitar_vinculo(p_profissional,p_convite) $$;
+create function public.solicitar_vinculo(p_profissional uuid,p_paciente uuid) returns uuid language sql security invoker set search_path='' as $$ select ps_privado.solicitar_vinculo(p_profissional,p_paciente) $$;
 create function public.responder_vinculo(p_id uuid,p_acao text) returns void language sql security invoker set search_path='' as $$ select ps_privado.responder_vinculo(p_id,p_acao) $$;
 revoke all on function public.solicitar_vinculo(uuid,uuid),public.responder_vinculo(uuid,text) from public,anon;
 grant execute on function public.solicitar_vinculo(uuid,uuid),public.responder_vinculo(uuid,text) to authenticated;
