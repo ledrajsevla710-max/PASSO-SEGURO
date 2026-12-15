@@ -117,7 +117,17 @@
     // VERIFICAR SESSÃO
     // -------------------------------------------------
 
-    async function verificarSessaoExistente() {
+    async function encaminharProfissional(db,user) {
+ const {data,error}=await db.from("profissionais").select("id,status").eq("id",user.id).maybeSingle();
+ if(error)throw error;
+ if(data){window.location.replace("profissional.html");return true;}
+ if(user.user_metadata?.cadastro_solicitado==="profissional"){
+ const p=user.user_metadata.perfil_profissional||{};
+ const {error:pe}=await db.from("profissionais").insert({id:user.id,nome_completo:p.nome_completo,conselho:p.conselho,registro_profissional:p.registro_profissional,especialidade:p.especialidade,cidade:p.cidade,uf:p.uf,status:"pendente"});
+ if(pe)throw pe;window.location.replace("profissional.html");return true;
+ }return false;
+ }
+ async function verificarSessaoExistente() {
         const supabase = getSupabase();
         if (!supabase) return;
 
@@ -126,6 +136,7 @@
             if (error) throw error;
 
             if (data.session) {
+                if(await encaminharProfissional(supabase,data.session.user))return;
                 window.location.replace("dashboard.html");
             }
         } catch (error) {
@@ -281,6 +292,7 @@
                 throw new Error("Usuário não encontrado.");
             }
 
+            if(await encaminharProfissional(supabase,data.user))return;
             const perfil = await garantirPerfil(supabase, data.user);
             salvarNomeLocal(perfil.nome_completo);
 
