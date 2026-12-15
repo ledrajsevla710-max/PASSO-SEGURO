@@ -1312,3 +1312,35 @@
     }
 
 }
+
+/* Revisão de interface */
+.pagina-profissional{--prof-texto-secundario:#506662;--prof-borda:#d5e2df;--prof-raio:16px;line-height:1.55}
+.pagina-profissional .conteudo-profissional{min-width:0}
+.pagina-profissional .card-profissional{overflow-wrap:anywhere}
+.pagina-profissional .card-profissional input:not([type=checkbox]),.pagina-profissional .card-profissional select,.pagina-profissional .card-profissional textarea{font:inherit;max-width:100%;min-height:44px;padding:12px;border:1px solid #829b95;border-radius:9px;background:#fff;color:#243b3a}
+.pagina-profissional .card-profissional textarea{display:block;width:100%;resize:vertical;margin:12px 0}
+.pagina-profissional .card-profissional button:not(.atalho-card){min-height:44px;padding:10px 16px;border-radius:9px;border:1px solid #087f70;background:#087f70;color:white;font-weight:600;white-space:normal}
+.pagina-profissional button:disabled{opacity:.65;cursor:not-allowed}
+.pagina-profissional :is(button,input,select,textarea,a):focus-visible{outline:3px solid #056457;outline-offset:3px}
+.pagina-profissional .card-profissional form{display:grid;gap:12px}
+.pagina-profissional .card-profissional ul{padding:0}
+.pagina-profissional .ps-vinculo-card{background:#fff;overflow-wrap:anywhere}
+.pagina-profissional .ps-vinculo-card p{line-height:1.6}
+.pagina-profissional .card-profissional [role=status]{color:#506662;min-height:1.5em}
+.pagina-profissional .indicador-card strong{font-variant-numeric:tabular-nums}
+.pagina-profissional .menu-titulo{color:#506662}
+.pagina-profissional .item-menu-profissional.ativo{box-shadow:inset 3px 0 #087f70}
+.pagina-profissional .boas-vindas-profissional{background:#086e61}
+.pagina-profissional .ps-menu-fundo{display:none}
+@media(max-width:768px){
+.pagina-profissional .sidebar-profissional:not(.aberto){visibility:hidden}
+.pagina-profissional .ps-menu-fundo:not([hidden]){display:block;position:fixed;inset:0;background:#152e2b80;z-index:999;border:0;width:100%;height:100%}
+.pagina-profissional .topbar-profissional{flex-wrap:wrap}
+.pagina-profissional .identificacao-profissional{min-width:0;overflow-wrap:anywhere}
+.pagina-profissional .card-profissional button{max-width:100%}
+.pagina-profissional .card-profissional select{width:100%}
+.pagina-profissional .botao-menu-mobile{min-width:44px;min-height:44px}
+.pagina-profissional .atalhos-profissional{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pagina-profissional .atalho-card{min-height:110px;padding:14px}
+}
+@media(max-width:360px){.pagina-profissional .atalhos-profissional{grid-template-columns:1fr}}
