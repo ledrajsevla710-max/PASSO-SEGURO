@@ -90,6 +90,11 @@
         const formInspecao = document.getElementById("form-inspecao");
         if (formInspecao) {
             formInspecao.addEventListener("submit", registrarInspecao);
+            const input=document.getElementById("foto-inspecao"), preview=document.getElementById("ps-foto-previa"), status=document.getElementById("ps-foto-status");let url;
+            function clear(){if(url)URL.revokeObjectURL(url);url=null;preview?.removeAttribute("src");if(preview)preview.hidden=true;if(status)status.textContent="";}
+            input?.addEventListener("change",()=>{clear();const f=input.files[0];if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5*1024*1024||!f.size){input.value="";status.textContent="Escolha uma imagem JPEG, PNG ou WebP de até 5 MB.";return;}url=URL.createObjectURL(f);preview.src=url;preview.hidden=false;status.textContent="Fotografia selecionada. Será enviada ao registrar a inspeção.";});
+            document.getElementById("ps-foto-remover")?.addEventListener("click",()=>{input.value="";clear();});
+            formInspecao.addEventListener("reset",clear);
         }
     });
 
@@ -112,7 +117,7 @@
         const selectPe = document.getElementById("pe-observado") || document.getElementById("pe_observado");
         if (selectPe?.value) return selectPe.value.trim().toLowerCase();
 
-        return "direito";
+        return "";
     }
 
     function obterRegioesSelecionadas() {
@@ -309,10 +314,11 @@
             await garantirPerfilExiste(supabase, pacienteId, session.user);
 
             const peObservado = obterPeObservado();
+            if (!["direito","esquerdo","ambos"].includes(peObservado)) throw new Error("Selecione o pé observado.");
             const regioesSelecionadas = obterRegioesSelecionadas();
             const locaisExpandidos = expandirPeERegioes(peObservado, regioesSelecionadas);
 
-            const observacoes =
+            const observacaoOriginal =
                 document.getElementById("observacoes-inspecao")?.value.trim() ||
                 document.getElementById("observacoes")?.value.trim() ||
                 null;
@@ -324,7 +330,15 @@
                 .map((cb) => cb.value)
                 .filter(Boolean);
 
+            const fotosSelecionadas = obterArquivosFoto();
+            if(fotosSelecionadas.length && (locaisExpandidos.length!==1 || locaisExpandidos[0]==="outro")) throw new Error("Para anexar fotografia, selecione um único pé e região.");
+            if(fotosSelecionadas.length && !window.PassoSeguroFotos?.enviar) throw new Error("Envio de fotografias indisponível. Tente novamente ou remova a foto.");
             const identificouAlteracao = alteracoesSelecionadas.length > 0;
+            if (identificouAlteracao && locaisExpandidos.length !== 1) throw new Error("Para localizar uma alteração corretamente, registre um pé e uma região por vez.");
+            const cobertura = document.getElementById("ps-cobertura")?.value;
+            if (!["observada","parcial","nao_observada"].includes(cobertura)) throw new Error("Informe se conseguiu observar a região.");
+            if (cobertura === "nao_observada" && identificouAlteracao) throw new Error("Selecione observação parcial se percebeu alguma alteração.");
+            const observacoes = ["Cobertura declarada: "+({observada:"região observada",parcial:"observação parcial; avaliação incompleta",nao_observada:"região não observada; condição desconhecida"}[cobertura]), "Região selecionada: "+locaisExpandidos.join(", "), observacaoOriginal].filter(Boolean).join("\n");
 
             const peDireitoInspecionado =
                 peObservado === "direito" ||
@@ -345,8 +359,8 @@
                 .from(tabelaInspecoes)
                 .insert([{
                     paciente_id: pacienteId,
-                    pe_direito_inspecionado: peDireitoInspecionado,
-                    pe_esquerdo_inspecionado: peEsquerdoInspecionado,
+                    pe_direito_inspecionado: cobertura === "observada" && peDireitoInspecionado,
+                    pe_esquerdo_inspecionado: cobertura === "observada" && peEsquerdoInspecionado,
                     identificou_alteracao: identificouAlteracao,
                     observacoes: observacoes
                 }])
@@ -387,8 +401,8 @@
                         .insert(listaAlteracoesParaInserir);
 
                     if (altError) {
-                        console.error("Erro detalhado ao inserir alterações:", altError, listaAlteracoesParaInserir);
-                        throw altError;
+                        mostrarMensagemInspecao("A inspeção foi salva, mas os detalhes das alterações não foram registrados. Consulte o histórico antes de tentar novamente.", "erro");
+                        return;
                     }
                 }
             }
@@ -430,7 +444,7 @@
                 setTimeout(() => window.carregarHistorico(), 400);
             }
         } catch (error) {
-            console.error("Erro ao registrar inspeção:", error);
+            console.error("Falha no registro de inspeção.");
             mostrarMensagemInspecao(
                 "Erro ao registrar: " + (error.message || "tente novamente"),
                 "erro"

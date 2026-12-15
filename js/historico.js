@@ -168,6 +168,7 @@ async function enriquecerRegistros(lista, userId) {
     let mapaInspecoes = {};
     let mapaAlteracoes = {};
     let mapaFotos = {};
+    let mapaRegioes = {};
 
     if (supabase && ids.length > 0) {
         const precisaInspecao = lista.some(
@@ -179,7 +180,7 @@ async function enriquecerRegistros(lista, userId) {
 
         const precisaAlteracoes = lista.some((item) => !Array.isArray(item.alteracoes));
 
-        const [resInsp, resAlt, fotosRes] = await Promise.all([
+        const [resInsp, resAlt, fotosRes, regioesMapa] = await Promise.all([
             precisaInspecao
                 ? supabase
                     .from(tabelaInspecoes)
@@ -193,8 +194,9 @@ async function enriquecerRegistros(lista, userId) {
                     .select("*")
                     .in("inspecao_id", ids)
                 : Promise.resolve({ data: [] }),
-            buscarFotosPorInspecoes(ids)
+            buscarFotosPorInspecoes(ids), buscarRegioesPorInspecoes(ids)
         ]);
+        mapaRegioes = regioesMapa;
 
         if (Array.isArray(resInsp.data)) {
             resInsp.data.forEach((r) => {
@@ -217,7 +219,7 @@ async function enriquecerRegistros(lista, userId) {
     return lista.map((item) => {
         const idReg = item.inspecao_id || item.id;
         const baseInsp = mapaInspecoes[idReg] || {};
-        const combinado = { ...baseInsp, ...item };
+        const combinado = { ...baseInsp, ...item, regioes: mapaRegioes[idReg] || [] };
         const alts = Array.isArray(item.alteracoes) ? item.alteracoes : (mapaAlteracoes[idReg] || []);
         const fotos = Array.isArray(item.fotos) && item.fotos.length > 0 ? item.fotos : (mapaFotos[idReg] || []);
         const qtdAlt = item.qtd_alteracoes ?? alts.length;
@@ -281,13 +283,16 @@ async function carregarHistoricoFallback(userId) {
         fotosPorInspecao = fotosRes || {};
     }
 
+    const mapaRegioes = await buscarRegioesPorInspecoes(ids);
     HistoricoModule.inspecoes = listaInspecoes.map((item) => {
+        item = {...item, regioes: mapaRegioes[item.id] || []};
         const alts = alteracoesPorInspecao[item.id] || [];
         const fotos = fotosPorInspecao[item.id] || [];
         const qtdAlt = alts.length;
         const peResolvido = resolverPeAvaliado(item, alts);
 
         return {
+            regioes: item.regioes,
             inspecao_id: item.id,
             id: item.id,
             data_inspecao: item.created_at || item.data_inspecao,
@@ -374,6 +379,7 @@ function renderizarListaHistorico(lista) {
                 <p class="historico-resumo" style="margin:4px 0;">
                     <strong><i class="fas fa-camera"></i> Fotografias:</strong> ${totalFotos}
                 </p>
+                ${htmlCoberturaRegional(item)}
                 ${resumoAlteracoesHtml}
                 ${miniaturasHtml}
                 ${item.observacoes ? `<p class="historico-obs" style="margin:8px 0 0;color:#475569;"><em>"${escaparHTML(item.observacoes)}"</em></p>` : ""}
@@ -407,15 +413,15 @@ async function abrirDetalhesInspecao(inspecaoId) {
         const tabelaInspecoes = getTabela("INSPECOES", "inspecoes");
         const tabelaAlteracoes = getTabela("ALTERACOES", "alteracoes");
 
-        const [resInspecao, resAlteracoes, fotosMapa] = await Promise.all([
+        const [resInspecao, resAlteracoes, fotosMapa, regioesMapa] = await Promise.all([
             supabase.from(tabelaInspecoes).select("*").eq("id", inspecaoId).single(),
             supabase.from(tabelaAlteracoes).select("*").eq("inspecao_id", inspecaoId),
-            buscarFotosPorInspecoes([inspecaoId])
+            buscarFotosPorInspecoes([inspecaoId]), buscarRegioesPorInspecoes([inspecaoId])
         ]);
 
         if (resInspecao.error) throw resInspecao.error;
 
-        const inspecao = resInspecao.data;
+        const inspecao = {...resInspecao.data, regioes: regioesMapa[inspecaoId] || []};
         const alteracoes = resAlteracoes.data || [];
         const fotos = fotosMapa[inspecaoId] || [];
 
@@ -484,7 +490,8 @@ function renderizarModalDetalhes(inspecao, alteracoes, fotos = []) {
 
         <div style="margin-bottom:14px;">
             <h4 style="margin:0 0 6px;"><i class="fas fa-notes-medical"></i> Alterações Encontradas</h4>
-            ${htmlAlteracoes}
+            ${htmlCoberturaRegional(inspecao)}
+        ${htmlAlteracoes}
         </div>
 
         ${htmlFotos}
@@ -815,10 +822,10 @@ async function imprimirHistorico() {
         const qtdAlt = item.qtd_alteracoes ?? alts.length;
         const oQueFazer = item.o_que_fazer || gerarOrientacaoOQueFazer(item, alts, qtdAlt, pe);
         const obsGeralNormalizada = (item.observacoes || "").trim().toLowerCase();
-        const classeStatus = qtdAlt > 0 ? "badge badge-alerta" : "badge badge-ok";
+        const classeStatus = qtdAlt > 0 ? "badge badge-alerta" : "badge";
         const textoStatus = qtdAlt > 0
             ? `${qtdAlt} ${qtdAlt === 1 ? "alteração" : "alterações"}`
-            : "Sem alterações";
+            : "Sem alteração registrada";
 
         let blocoAlteracoes = "";
         if (alts.length > 0) {
@@ -868,6 +875,7 @@ async function imprimirHistorico() {
                         <span class="badge">${escaparHTML(pe)}</span>
                     </div>
                 </div>
+                ${htmlCoberturaRegional(item)}
                 ${blocoAlteracoes}
                 ${blocoFotos}
                 ${blocoObservacoes}
@@ -972,7 +980,10 @@ function gerarOrientacaoOQueFazer(item = {}, alteracoes = [], qtdAlt = 0, peReso
         return ["ferimento", "secrecao", "secreção", "inchaco", "inchaço", "calor", "dor"].some((k) => t.includes(k));
     });
 
-    if (total > 0 || temUrgencia) {
+    if (temUrgencia || alts.some(a => /vermelhid[aã]o/i.test(String(a.tipo_alteracao || "")))) {
+        return "Procure avaliação profissional prontamente. Se houver febre, mal-estar importante ou piora rápida, procure atendimento de urgência. O aplicativo não realiza diagnóstico.";
+    }
+    if (total > 0) {
         return "Evite sobrecarga e atrito no local afetado, mantenha a área limpa/protegida conforme orientação da equipe e procure avaliação profissional de saúde para acompanhar a evolução.";
     }
 
@@ -980,6 +991,7 @@ function gerarOrientacaoOQueFazer(item = {}, alteracoes = [], qtdAlt = 0, peReso
         return "Acompanhe diariamente a evolução da observação relatada, evite calçados apertados ou andar descalço e comunique a equipe de saúde se surgirem vermelhidão, calor, inchaço, dor ou secreção.";
     }
 
+    if (item.regioes?.length) return "Consulte a cobertura registrada. Ausência de alteração registrada não confirma ausência de problemas.";
     const peLabel = traduzirPeAvaliado(peResolvido);
     return `Nenhuma alteração identificada em ${peLabel.toLowerCase()}. Mantenha a inspeção diária, higiene adequada, hidratação fora dos espaços entre os dedos e uso de calçados confortáveis.`;
 }
@@ -1049,9 +1061,7 @@ function formatarDataHora(dataISO) {
 
 function escaparHTML(texto) {
     if (!texto) return "";
-    const div = document.createElement("div");
-    div.textContent = texto;
-    return div.innerHTML;
+    return String(texto).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\x27/g, "&#39;");
 }
 
 function mostrarNotificacaoHistorico(mensagem, tipo) {
@@ -1071,3 +1081,17 @@ window.carregarHistorico = carregarHistorico;
 window.abrirDetalhesInspecao = abrirDetalhesInspecao;
 window.imprimirHistorico = imprimirHistorico;
 window.fecharModalDetalhes = fecharModalDetalhes;
+
+async function buscarRegioesPorInspecoes(ids) {
+    if (!ids.length) return {};
+    const {data,error} = await getSupabase().from("inspecoes_regioes").select("inspecao_id,local_pe,cobertura,identificou_alteracao,observacoes").in("inspecao_id",ids);
+    if (error) throw new Error("Não foi possível verificar a cobertura regional.");
+    const mapa = {};
+    for (const r of data || []) (mapa[r.inspecao_id] ||= []).push(r);
+    return mapa;
+}
+function htmlCoberturaRegional(item) {
+    if (!item.regioes?.length) return "";
+    const labels = {observada:"Observada",parcial:"Parcialmente observada",nao_observada:"Não observada"};
+    return '<div><strong>Cobertura regional ('+item.regioes.length+'/10 regiões registradas)</strong><ul>'+item.regioes.map(r=>'<li>'+escaparHTML(traduzirLocalPe(r.local_pe))+': '+escaparHTML(labels[r.cobertura] || "Não informada")+(r.observacoes?' — '+escaparHTML(r.observacoes):'')+'</li>').join("")+'</ul><p>Regiões não listadas não têm cobertura registrada.</p></div>';
+}

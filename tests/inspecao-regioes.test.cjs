@@ -1,0 +1,12 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+global.window={};
+require('../js/inspecao-regioes-dados.js');
+const preparar=window.PassoSeguroRegioes.preparar;
+const base={local_pe:'planta_direita',cobertura:'observada',identificou_alteracao:false,alteracoes:[],observacoes:''};
+test('preserva regiões independentes dos dois pés',()=>{const r=preparar([base,{...base,local_pe:'calcanhar_esquerdo',identificou_alteracao:true,alteracoes:['vermelhidao']}]);assert.equal(r.length,2);assert.equal(r[0].identificou_alteracao,false);assert.equal(r[1].identificou_alteracao,true);});
+test('rejeita região duplicada',()=>assert.throws(()=>preparar([base,base])));
+test('observação parcial sem alteração mantém condição desconhecida',()=>assert.equal(preparar([{...base,cobertura:'parcial'}])[0].identificou_alteracao,null));
+test('região não observada não aceita alteração',()=>assert.throws(()=>preparar([{...base,cobertura:'nao_observada',alteracoes:['calor']}])));
+test('rejeita lista vazia',()=>assert.throws(()=>preparar([])));
+test('rejeita alteração sem confirmação',()=>assert.throws(()=>preparar([{...base,alteracoes:['calor']}])));

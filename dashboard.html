@@ -546,11 +546,12 @@
             }
         }
     </style>
+<link rel="stylesheet" href="css/dashboard-v2.css">
 </head>
 
 <body>
 
-<div class="app-layout">
+<a class="ps-skip" href="#conteudo-principal">Ir para o conteúdo</a><div class="app-layout">
 
     <!-- MENU LATERAL -->
     <aside class="sidebar" id="sidebar">
@@ -562,7 +563,7 @@
 
         <div class="menu-label">MENU PRINCIPAL</div>
 
-        <nav class="menu">
+        <nav class="menu" aria-label="Navegação principal">
 
             <button class="active" data-page="inicio">
                 <i class="fas fa-home"></i> Início
@@ -608,7 +609,7 @@
         <header class="topbar">
 
             <div style="display:flex;align-items:center;gap:15px;">
-                <button class="mobile-toggle" id="mobile-toggle" type="button">
+                <button class="mobile-toggle" id="mobile-toggle" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">
                     ☰
                 </button>
                 <h2 id="titulo-pagina">Início</h2>
@@ -621,7 +622,7 @@
 
         </header>
 
-        <div class="content">
+        <div class="content" id="conteudo-principal" tabindex="-1"><div class="ps-access" role="group" aria-label="Acessibilidade"><button type="button" class="btn-secundario" id="ps-contrast" aria-pressed="false">Alto contraste</button><button type="button" class="btn-secundario" id="ps-large" aria-pressed="false">Texto ampliado</button></div>
 
             <!-- =================================
                  PÁGINA INICIAL
@@ -629,63 +630,21 @@
             <section class="page active" id="page-inicio">
 
                 <div class="welcome-card">
-                    <h1>Bem-vindo ao Passo Seguro!</h1>
-                    <p>
-                        Este espaço foi desenvolvido para apoiar seu autocuidado e acompanhar a saúde dos
-                        seus pés após a cicatrização de uma úlcera relacionada ao diabetes.
-                    </p>
-                </div>
-
-                <div class="page-heading">
-                    <h1>Seu acompanhamento</h1>
-                    <p>
-                        Acesse os recursos disponíveis para registrar suas observações e acompanhar seus cuidados.
-                    </p>
-                </div>
-
-                <div class="grid-cards">
-
-                    <div class="card">
-                        <div class="stat-label">Seu perfil</div>
-                        <div class="stat-value">👤</div>
-                        <p>Consulte e atualize seus dados pessoais.</p>
-                        <button class="btn-primary" type="button" data-page="perfil">
-                            Acessar perfil
-                        </button>
-                    </div>
-
-                    <div class="card">
-                        <div class="stat-label">Inspeção dos pés</div>
-                        <div class="stat-value">🔍</div>
-                        <p>Registre suas observações durante a inspeção.</p>
-                        <button class="btn-primary" type="button" data-page="inspecao">
-                            Fazer inspeção
-                        </button>
-                    </div>
-
-                    <div class="card">
-                        <div class="stat-label">Histórico</div>
-                        <div class="stat-value">📊</div>
-                        <p>Consulte os registros realizados anteriormente.</p>
-                        <button class="btn-primary" type="button" data-page="historico">
-                            Consultar histórico
-                        </button>
-                    </div>
-
-                </div>
-
-                <div class="card">
-                    <h3>💡 Cuidados importantes</h3>
-                    <p>
-                        Examine seus pés diariamente, observe alterações na pele e procure orientação
-                        profissional quando identificar algo diferente.
-                    </p>
-                    <button class="btn-primary" type="button" data-page="orientacoes">
-                        Consultar orientações
-                    </button>
-                </div>
-
-                <div class="warning-box">
+<div class="ps-eyebrow">Meu autocuidado</div>
+<h1>Um passo de cada vez.</h1>
+<p>Cuide dos seus pés após a cicatrização da úlcera. Registre suas observações e acompanhe seu histórico.</p>
+<button class="btn-primary" type="button" data-page="inspecao"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Iniciar inspeção</button>
+</div>
+<section class="card" id="ps-sandrinha" aria-labelledby="ps-sandrinha-title"><div class="ps-guide"><img src="assets/sandrinha.svg" alt="" width="150" height="167"><div><h2 id="ps-sandrinha-title">Sandrinha — Guia virtual</h2><p>Personagem educativa. Não é uma profissional real.</p><p id="ps-step"></p><p id="ps-lesson" aria-live="polite"></p></div></div><div class="ps-access"><button type="button" class="btn-primary" id="ps-speak">Ouvir orientação</button><button type="button" class="btn-secundario" id="ps-pause">Pausar</button><button type="button" class="btn-secundario" id="ps-resume">Continuar áudio</button><button type="button" class="btn-secundario" id="ps-stop">Parar áudio</button><button type="button" class="btn-secundario" id="ps-prev">Anterior</button><button type="button" class="btn-secundario" id="ps-next">Próxima orientação</button></div><p id="ps-voice-status" role="status"></p></section><section class="card" id="ps-calendario" aria-labelledby="ps-calendar-title"><h2 id="ps-calendar-title">Calendário de autocuidado</h2><p>Veja os dias com inspeção registrada. Dias sem registro não indicam ausência de cuidados.</p><div class="ps-calendar-header"><button class="btn-secundario" type="button" data-month="-1" aria-label="Mês anterior">‹</button><h3></h3><button class="btn-secundario" type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="ps-calendar-grid"></div><p role="status" aria-live="polite"></p><p>✓ Dia com registro de inspeção</p><button class="btn-primary" type="button" data-page="inspecao">Registrar inspeção</button></section>
+<h2 class="ps-section-title">Acompanhe seus cuidados</h2>
+<div class="grid-cards">
+<article class="card"><span class="ps-icon"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span><h3>Histórico</h3><p>Consulte suas inspeções anteriores.</p><button class="btn-secundario" type="button" data-page="historico">Ver registros</button></article>
+<article class="card"><span class="ps-icon"><i class="fas fa-camera" aria-hidden="true"></i></span><h3>Fotografias</h3><p>Organize imagens por inspeção e região do pé.</p><button class="btn-secundario" type="button" data-page="fotos">Ver fotografias</button></article>
+<article class="card"><span class="ps-icon"><i class="fas fa-book-medical" aria-hidden="true"></i></span><h3>Orientações</h3><p>Consulte informações de apoio ao autocuidado.</p><button class="btn-secundario" type="button" data-page="orientacoes">Ler orientações</button></article>
+<article class="card"><span class="ps-icon"><i class="fas fa-user-md" aria-hidden="true"></i></span><h3>Equipe de saúde</h3><p>Consulte informações sobre seu acompanhamento.</p><button class="btn-secundario" type="button" data-page="profissional">Ver acompanhamento</button></article>
+<article class="card"><span class="ps-icon"><i class="fas fa-user" aria-hidden="true"></i></span><h3>Meu perfil</h3><p>Consulte e atualize seus dados.</p><button class="btn-secundario" type="button" data-page="perfil">Abrir perfil</button></article>
+</div>
+<div class="warning-box">
                     <strong>Importante:</strong> O Passo Seguro é uma ferramenta de apoio ao autocuidado. Não substitui consultas, exames, diagnóstico ou avaliação profissional.
                 </div>
 
@@ -751,9 +710,9 @@
                 </div>
 
                 <div class="card">
-                    <form id="form-inspecao">
+                    <form id="form-inspecao"><fieldset class="ps-foot-map" id="ps-inspecao-guia"><legend>Inspeção guiada pela Sandrinha</legend><p id="ps-guia-texto" aria-live="polite"></p><div class="ps-access"><button type="button" class="btn-secundario" id="ps-guia-ouvir">Ouvir etapa</button><button type="button" class="btn-secundario" id="ps-guia-parar">Parar áudio</button><button type="button" class="btn-secundario" id="ps-guia-anterior">Anterior</button><button type="button" class="btn-secundario" id="ps-guia-proxima">Próxima etapa</button></div></fieldset>
 
-                        <h3>1. Região observada</h3>
+                        <div data-ps-etapa="Região"><h3>1. Região observada</h3>
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="pe-observado">Pé observado</label>
@@ -765,9 +724,9 @@
                             </div>
 
                             <div class="form-group">
-                                <label for="regiao-pe">Região observada</label>
-                                <select id="regiao-pe" class="form-control" required>
-                                    <option value="planta">Planta do pé</option>
+                                <label for="regiao-pe">Regiões observadas</label><p id="ps-regioes-ajuda">Selecione uma ou mais regiões. Para registrar uma alteração ou fotografia, faça um registro específico de um pé e uma região.</p>
+                                <select id="regiao-pe" class="form-control" multiple size="5" required aria-describedby="ps-regioes-ajuda">
+                                    <option value="dedos">Dedos</option><option value="planta">Planta do pé</option>
                                     <option value="calcanhar">Calcanhar</option>
                                     <option value="entre_dedos">Entre os dedos</option>
                                     <option value="dorso">Dorso do pé</option>
@@ -777,7 +736,7 @@
 
                         <hr style="border:0;border-top:1px solid #e4eaf0;margin:20px 0;">
 
-                        <h3>2. O que você observou?</h3>
+                        </div><div data-ps-etapa="Observação"><div class="form-group"><label for="ps-cobertura">Você conseguiu observar a região selecionada?</label><select id="ps-cobertura" class="form-control" required><option value="">Selecione uma resposta</option><option value="observada">Sim, observei a região</option><option value="parcial">Observei apenas uma parte</option><option value="nao_observada">Não consegui observar</option></select><p>Se não conseguiu observar, a condição da região permanece desconhecida. Peça ajuda a uma pessoa de confiança ou à equipe de saúde.</p></div><h3>2. O que você observou?</h3>
                         <p>Marque todas as situações percebidas.</p>
 
                         <div class="checkbox-list">
@@ -804,7 +763,8 @@
                             Se houver ferida, alteração nova importante, pé quente, vermelho ou inchado, procure avaliação profissional prontamente. Não espere a próxima inspeção.
                         </div>
 
-                        <button type="submit" class="btn-primary">Registrar inspeção</button>
+                        </div><div data-ps-etapa="Fotografia"><fieldset class="ps-foot-map"><legend>3. Fotografia do pé (opcional)</legend><p>Fotografe somente a região selecionada. Use um pé por registro quando anexar uma foto. A imagem serve para documentação, não para diagnóstico.</p><label for="foto-inspecao">Tirar foto ou escolher da galeria</label><input id="foto-inspecao" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" aria-describedby="ps-foto-ajuda"><p id="ps-foto-ajuda">No celular, escolha a câmera ou galeria se o aparelho oferecer essa opção. Até 5 MB.</p><img id="ps-foto-previa" hidden alt="Prévia da fotografia selecionada" style="max-width:100%;max-height:280px;object-fit:contain"><p id="ps-foto-status" role="status"></p><button type="button" id="ps-foto-remover" class="btn-secundario">Remover fotografia</button></fieldset>
+</div><div data-ps-etapa="Revisão"><h3>Revise seu registro</h3><p id="ps-revisao"></p><button type="submit" class="btn-primary">Registrar inspeção</button></div>
                         <div id="mensagem-inspecao" class="message" role="status" aria-live="polite"></div>
 
                     </form>
@@ -821,11 +781,12 @@
                 </button>
 
                 <div class="page-heading">
-                    <h1>📊 Histórico de inspeções</h1>
+                    <h1>Meu acompanhamento</h1>
                     <p>Consulte os registros realizados durante seu acompanhamento.</p>
                 </div>
 
-                <div class="card">
+                <section class="card" id="ps-linha-tempo" aria-labelledby="ps-tempo-titulo"><h2 id="ps-tempo-titulo">Minha linha do tempo</h2><p>Veja suas observações e fotografias registradas ao longo do tempo. Este histórico não confirma a condição clínica dos pés.</p><p role="status" aria-live="polite"></p><ol class="ps-timeline"></ol><div class="ps-access"><button class="btn-secundario" type="button" id="ps-tempo-atualizar">Atualizar</button><button class="btn-secundario" type="button" id="ps-tempo-mais" hidden>Ver registros anteriores</button><button class="btn-primary" type="button" data-page="inspecao">Nova inspeção</button></div></section>
+<div class="card">
                     <h3>Registros anteriores</h3>
                     <div id="notificacao-historico" class="notificacao" style="display: none;"></div>
                     <div id="historico-loader" style="display: none;">Carregando histórico...</div>
@@ -900,19 +861,19 @@
 
                     <form id="form-envio-foto">
                         <div class="form-group">
-                            <label for="select-inspecao-foto">Vincular a uma Inspeção (Opcional)</label>
-                            <select id="select-inspecao-foto" class="form-control">
-                                <option value="">Sem vínculo direto</option>
+                            <label for="select-inspecao-foto">Selecione a inspeção</label>
+                            <select id="select-inspecao-foto" class="form-control" required>
+                                <option value="">Selecione uma inspeção</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="input-foto-arquivo">Selecione a Imagem</label>
+                            <label for="local-foto-galeria">Região do pé</label><select id="local-foto-galeria" class="form-control" required><option value="">Selecione a região</option></select></div><div class="form-group"><label for="input-foto-arquivo">Selecione a Imagem</label>
                             <input type="file" id="input-foto-arquivo" class="form-control" accept="image/jpeg,image/png,image/webp" required>
                         </div>
                         <button type="submit" class="btn-primary">Enviar Fotografia</button>
                     </form>
 
-                    <div id="mensagem-foto" class="message"></div>
+                    <div id="mensagem-foto" class="message" role="status" aria-live="polite"></div>
 
                     <hr style="margin: 25px 0; border: 0; border-top: 1px solid var(--border);">
 
@@ -922,7 +883,17 @@
                     </div>
                 </div>
 
-            </section>
+            <section class="card" id="ps-comparador" aria-labelledby="ps-comp-title">
+<h3 id="ps-comp-title">Comparação de fotografias</h3>
+<p>Escolha duas inspeções de datas diferentes na mesma região. Este recurso não avalia cicatrização nem substitui avaliação profissional.</p>
+<div class="form-group"><label for="ps-comp-regiao">Região do pé</label><select class="form-control" id="ps-comp-regiao"><option value="">Selecione</option></select></div>
+<div class="form-grid"><div class="form-group"><label for="ps-comp-a">Primeira fotografia</label><select class="form-control" id="ps-comp-a"><option value="">Selecione</option></select></div><div class="form-group"><label for="ps-comp-b">Segunda fotografia</label><select class="form-control" id="ps-comp-b"><option value="">Selecione</option></select></div></div>
+<button class="btn-primary" type="button" disabled>Comparar fotografias</button>
+<button class="btn-secundario" id="ps-comp-atualizar" type="button">Atualizar lista</button>
+<p id="ps-comp-status" role="status" aria-live="polite">Escolha uma região.</p>
+<div class="ps-compare-grid" id="ps-comp-imagens"></div>
+</section>
+</section>
 
             <!-- =================================
                  ACOMPANHAMENTO PROFISSIONAL
@@ -930,7 +901,7 @@
             <section class="page" id="page-profissional">
 
                 <div class="page-heading">
-                    <h1>🩺 Acompanhamento profissional</h1>
+                    <h1>Minha equipe de saúde</h1>
                     <p>Informações sobre o acompanhamento realizado pela equipe de saúde.</p>
                 </div>
 
@@ -943,7 +914,7 @@
                     </div>
 
                     <div id="painel-profissional-paciente">
-                        <p>Carregando informações do vínculo profissional...</p>
+                        <h3>Quem me ajuda a cuidar</h3><p>Conheça a proposta de acompanhamento por uma pessoa de confiança.</p><a href="cuidador.html">Conhecer a área do cuidador (em preparação)</a><h3>Meus vínculos</h3><p role="status" aria-live="polite">Selecione atualizar para consultar.</p><ul></ul><button type="button" class="btn-secundario">Atualizar vínculos</button><h3>Escolher profissional</h3><p>A pesquisa e as novas solicitações ainda não estão disponíveis.</p><details><summary>Como funciona minha autorização?</summary><p>Você poderá escolher um profissional validado e decidir se deseja compartilhar informações para acompanhamento.</p><p>A proposta inicial inclui nome, registros de inspeção e alterações relatadas. Fotografias não serão compartilhadas nesta primeira versão.</p><p>Você poderá retirar a autorização. O aplicativo não substitui consultas nem oferece atendimento imediato.</p><p><strong>Nenhuma autorização será registrada nesta demonstração.</strong></p></details><fieldset disabled><legend>Solicitar acompanhamento (em preparação)</legend><label for="ps-prof-escolha">Profissional</label><select id="ps-prof-escolha"><option>Catálogo ainda indisponível</option></select><label><input type="checkbox" id="ps-consentimento"> Li as informações e desejo autorizar o acompanhamento pelo profissional escolhido.</label><button type="button" class="btn-primary">Solicitar acompanhamento</button></fieldset><p>Este aplicativo não garante atendimento imediato. Procure seu serviço de saúde quando precisar.</p>
                     </div>
                 </div>
 
@@ -975,7 +946,14 @@
 <script src="js/historico.js"></script>
 <script src="js/orientacoes.js"></script>
 <script src="js/foto.js"></script>
-<script src="js/profissional.js"></script>
+<script src="js/foto-interface.js"></script>
+<script src="js/mapa-pe.js"></script>
+<script src="js/comparador-fotos.js"></script>
+<script src="js/calendario.js"></script>
+<script src="js/sandrinha.js"></script>
+<script src="js/inspecao-guiada.js"></script>
+<script src="js/linha-tempo.js"></script>
+<script src="js/equipe-saude.js"></script>
 
 <!-- CONTROLE DE NAVEGAÇÃO E SESSÃO DA TELA -->
 <script>
@@ -1005,7 +983,7 @@ document.addEventListener("DOMContentLoaded", function () {
         historico: "Histórico",
         orientacoes: "Orientações",
         fotos: "Fotografias",
-        profissional: "Acompanhamento profissional"
+        profissional: "Minha equipe de saúde"
     };
 
     botoes.forEach((botao) => {
@@ -1036,6 +1014,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (sidebar) {
                 sidebar.classList.remove("open");
+                document.getElementById("mobile-toggle")?.setAttribute("aria-expanded","false");
             }
         });
     });
@@ -1043,7 +1022,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const mobileToggle = document.getElementById("mobile-toggle");
     if (mobileToggle && sidebar) {
         mobileToggle.addEventListener("click", function () {
-            sidebar.classList.toggle("open");
+            mobileToggle.setAttribute("aria-expanded", String(sidebar.classList.toggle("open")));
         });
     }
 
@@ -1061,5 +1040,12 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
+<script src="js/inspecao-etapas.js"></script><script src="js/inspecao-regioes-dados.js"></script>
+<script src="js/inspecao-regioes-servico.js"></script>
+<script>
+// Ativação explícita para testes locais, sem liberar a todos os pacientes.
+window.PASSO_SEGURO_REGIONAL_ATIVO = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+</script>
+<script src="js/inspecao-regioes.js"></script>
 </body>
 </html>
