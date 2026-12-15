@@ -84,7 +84,13 @@ document.addEventListener("DOMContentLoaded",async()=>{
  busca.addEventListener("submit",e=>{e.preventDefault();carregarVinculos();});document.querySelectorAll('[data-secao="pacientes"]').forEach(b=>b.addEventListener("click",carregarVinculos));
  document.querySelectorAll("[data-secao]").forEach(btn=>btn.addEventListener("click",()=>{const section=document.getElementById("secao-"+btn.dataset.secao);if(!section)return;document.querySelectorAll(".secao-profissional").forEach(s=>{s.classList.toggle("ativa",s===section);s.hidden=s!==section;});document.querySelectorAll(".item-menu-profissional").forEach(b=>{b.classList.toggle("ativo",b.dataset.secao===btn.dataset.secao);if(b.dataset.secao===btn.dataset.secao)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});set("titulo-secao-profissional",section.querySelector("h1")?.textContent||"Painel");}));
  document.querySelectorAll(".secao-profissional").forEach(s=>s.hidden=!s.classList.contains("ativa"));
- const menu=document.getElementById("abrir-menu-profissional");menu?.addEventListener("click",()=>{const side=document.getElementById("sidebar-profissional");const open=side.classList.toggle("aberto");menu.setAttribute("aria-expanded",String(open));});
+ const menu=document.getElementById("abrir-menu-profissional"),side=document.getElementById("sidebar-profissional"),mobile=matchMedia("(max-width:768px)");
+ const fundo=document.createElement("button");fundo.type="button";fundo.className="ps-menu-fundo";fundo.hidden=true;fundo.tabIndex=-1;fundo.setAttribute("aria-label","Fechar menu");side.after(fundo);
+ menu.setAttribute("aria-controls",side.id);menu.setAttribute("aria-expanded","false");
+ function fechar(foco=false){side.classList.remove("aberto");fundo.hidden=true;menu.setAttribute("aria-expanded","false");if(foco&&mobile.matches)menu.focus();}
+ menu.addEventListener("click",()=>{if(side.classList.contains("aberto")){fechar(true);return;}side.classList.add("aberto");fundo.hidden=false;menu.setAttribute("aria-expanded","true");side.querySelector(".item-menu-profissional.ativo")?.focus();});
+ fundo.onclick=()=>fechar(true);document.addEventListener("keydown",e=>{if(e.key==="Escape"&&side.classList.contains("aberto"))fechar(true);});mobile.addEventListener("change",()=>fechar());
+ document.querySelectorAll("[data-secao]").forEach(b=>b.addEventListener("click",()=>{fechar();const heading=document.querySelector("#secao-"+b.dataset.secao+" h1");if(heading){heading.tabIndex=-1;heading.focus();}window.scrollTo(0,0);}));
  document.addEventListener("ps-vinculos-atualizados",carregarVinculos); carregarVinculos(); gate.hidden=true;gate.style.display="none";area.hidden=false;
  }catch{msg.textContent="Não foi possível verificar sua autorização. Nenhum registro foi carregado.";}
 });
