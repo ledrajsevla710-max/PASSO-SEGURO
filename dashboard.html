@@ -880,7 +880,17 @@
                     </div>
                 </div>
 
-            </section>
+            <section class="card" id="ps-comparador" aria-labelledby="ps-comp-title">
+<h3 id="ps-comp-title">Comparação de fotografias</h3>
+<p>Escolha duas inspeções de datas diferentes na mesma região. Este recurso não avalia cicatrização nem substitui avaliação profissional.</p>
+<div class="form-group"><label for="ps-comp-regiao">Região do pé</label><select class="form-control" id="ps-comp-regiao"><option value="">Selecione</option></select></div>
+<div class="form-grid"><div class="form-group"><label for="ps-comp-a">Primeira fotografia</label><select class="form-control" id="ps-comp-a"><option value="">Selecione</option></select></div><div class="form-group"><label for="ps-comp-b">Segunda fotografia</label><select class="form-control" id="ps-comp-b"><option value="">Selecione</option></select></div></div>
+<button class="btn-primary" type="button" disabled>Comparar fotografias</button>
+<button class="btn-secundario" id="ps-comp-atualizar" type="button">Atualizar lista</button>
+<p id="ps-comp-status" role="status" aria-live="polite">Escolha uma região.</p>
+<div class="ps-compare-grid" id="ps-comp-imagens"></div>
+</section>
+</section>
 
             <!-- =================================
                  ACOMPANHAMENTO PROFISSIONAL
@@ -935,6 +945,7 @@
 <script src="js/foto.js"></script>
 <script src="js/foto-interface.js"></script>
 <script src="js/mapa-pe.js"></script>
+<script src="js/comparador-fotos.js"></script>
 <script src="js/profissional.js"></script>
 
 <!-- CONTROLE DE NAVEGAÇÃO E SESSÃO DA TELA -->
