@@ -312,7 +312,7 @@
             const regioesSelecionadas = obterRegioesSelecionadas();
             const locaisExpandidos = expandirPeERegioes(peObservado, regioesSelecionadas);
 
-            const observacoes =
+            const observacaoOriginal =
                 document.getElementById("observacoes-inspecao")?.value.trim() ||
                 document.getElementById("observacoes")?.value.trim() ||
                 null;
@@ -325,6 +325,10 @@
                 .filter(Boolean);
 
             const identificouAlteracao = alteracoesSelecionadas.length > 0;
+            const cobertura = document.getElementById("ps-cobertura")?.value;
+            if (!["observada","parcial","nao_observada"].includes(cobertura)) throw new Error("Informe se conseguiu observar a região.");
+            if (cobertura === "nao_observada" && identificouAlteracao) throw new Error("Selecione observação parcial se percebeu alguma alteração.");
+            const observacoes = ["Cobertura declarada: "+({observada:"região observada",parcial:"observação parcial; avaliação incompleta",nao_observada:"região não observada; condição desconhecida"}[cobertura]), "Região selecionada: "+locaisExpandidos.join(", "), observacaoOriginal].filter(Boolean).join("\n");
 
             const peDireitoInspecionado =
                 peObservado === "direito" ||
@@ -345,8 +349,8 @@
                 .from(tabelaInspecoes)
                 .insert([{
                     paciente_id: pacienteId,
-                    pe_direito_inspecionado: peDireitoInspecionado,
-                    pe_esquerdo_inspecionado: peEsquerdoInspecionado,
+                    pe_direito_inspecionado: cobertura === "observada" && peDireitoInspecionado,
+                    pe_esquerdo_inspecionado: cobertura === "observada" && peEsquerdoInspecionado,
                     identificou_alteracao: identificouAlteracao,
                     observacoes: observacoes
                 }])
