@@ -66,7 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
       await api.enviar(file.files[0],select.value,region.value);
       file.value=""; say("Fotografia registrada com sucesso.");
       await loadGallery();
-    } catch { say("Não foi possível registrar a fotografia. Verifique o formato, tamanho e conexão e tente novamente."); }
+    } catch (error) { say(error.message || "Não foi possível registrar a fotografia. Tente novamente."); }
     finally { busy=false; button.disabled=false; }
   });
   refresh();
