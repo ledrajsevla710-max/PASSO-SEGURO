@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded",()=>{
 const form=document.getElementById("form-inspecao");if(!form)return;
 const experimental = window.PASSO_SEGURO_REGIONAL_ATIVO === true;
+if(!experimental)return;
 const host=document.createElement("section");host.className="card";host.setAttribute("aria-labelledby","ps-regioes-titulo");
 host.innerHTML=experimental?'<h3 id="ps-regioes-titulo">Inspeção regional experimental</h3><p>Somente testes com dados fictícios. Não utilize para acompanhamento clínico.</p>':'<h3 id="ps-regioes-titulo">Planejar inspeção de várias regiões</h3><p>Prévia local: estes campos ainda não são enviados ao banco. Use o formulário de registro existente para salvar.</p>';
 const list=document.createElement("div");const editor=document.createElement("div");host.append(list,editor);
