@@ -710,7 +710,7 @@
                 </div>
 
                 <div class="card">
-                    <form id="form-inspecao">
+                    <form id="form-inspecao"><fieldset class="ps-foot-map" id="ps-inspecao-guia"><legend>Inspeção guiada pela Sandrinha</legend><p id="ps-guia-texto" aria-live="polite"></p><div class="ps-access"><button type="button" class="btn-secundario" id="ps-guia-ouvir">Ouvir etapa</button><button type="button" class="btn-secundario" id="ps-guia-parar">Parar áudio</button><button type="button" class="btn-secundario" id="ps-guia-anterior">Anterior</button><button type="button" class="btn-secundario" id="ps-guia-proxima">Próxima etapa</button></div></fieldset>
 
                         <h3>1. Região observada</h3>
                         <div class="form-grid">
@@ -736,7 +736,7 @@
 
                         <hr style="border:0;border-top:1px solid #e4eaf0;margin:20px 0;">
 
-                        <h3>2. O que você observou?</h3>
+                        <div class="form-group"><label for="ps-cobertura">Você conseguiu observar a região selecionada?</label><select id="ps-cobertura" class="form-control" required><option value="">Selecione uma resposta</option><option value="observada">Sim, observei a região</option><option value="parcial">Observei apenas uma parte</option><option value="nao_observada">Não consegui observar</option></select><p>Se não conseguiu observar, a condição da região permanece desconhecida. Peça ajuda a uma pessoa de confiança ou à equipe de saúde.</p></div><h3>2. O que você observou?</h3>
                         <p>Marque todas as situações percebidas.</p>
 
                         <div class="checkbox-list">
@@ -949,6 +949,7 @@
 <script src="js/comparador-fotos.js"></script>
 <script src="js/calendario.js"></script>
 <script src="js/sandrinha.js"></script>
+<script src="js/inspecao-guiada.js"></script>
 <script src="js/profissional.js"></script>
 
 <!-- CONTROLE DE NAVEGAÇÃO E SESSÃO DA TELA -->
