@@ -47,8 +47,23 @@ document.addEventListener("DOMContentLoaded",async()=>{
   retirar.addEventListener("click",()=>alterar(false));
   consultar();
  }
- for(const id of ["lista-registros","lista-alertas"])set(id,"Consulta ainda não liberada. Aguarde a validação das permissões de vínculo.");
- for(const id of ["btn-filtrar-registros"]){const el=document.getElementById(id);if(el){el.addEventListener("submit",e=>e.preventDefault());if(el.tagName==="BUTTON")el.disabled=true;else el.querySelectorAll("input,button").forEach(x=>x.disabled=true);}}
+ 
+ let registroSeq=0;
+ async function carregarRegistros(){
+ const seq=++registroSeq, filtro=document.getElementById("filtro-paciente"), periodo=document.getElementById("filtro-periodo"), registros=document.getElementById("lista-registros"), alertas=document.getElementById("lista-alertas");
+ registros.textContent=alertas.textContent="Carregando registros autorizados…";
+ try{const {data,error}=await db.rpc("inspecoes_autorizadas");if(error)throw error;if(seq!==registroSeq)return;
+ const rows=data||[], escolhido=filtro.value;filtro.replaceChildren(new Option("Todos os pacientes autorizados",""));for(const [id,nome] of new Map(rows.map(x=>[x.paciente_id,x.nome])))filtro.add(new Option(nome,id));filtro.value=escolhido;if(filtro.selectedIndex<0)filtro.selectedIndex=0;
+ set("total-registros",String(rows.length)+(rows.length===500?"+":""));set("total-alertas",String(rows.filter(x=>x.identificou_alteracao).length)+(rows.length===500?"+":""));
+ const dias=Number(periodo.value);const filtrados=rows.filter(x=>(!filtro.value||x.paciente_id===filtro.value)&&(!dias||new Date(x.data_inspecao).getTime()>=Date.now()-dias*86400000));
+ function render(el,itens){el.replaceChildren();for(const x of itens){const card=document.createElement("article");card.className="ps-vinculo-card";const nome=document.createElement("strong");nome.textContent=x.nome;const info=document.createElement("p");info.textContent=new Date(x.data_inspecao).toLocaleDateString("pt-BR")+" · "+(x.identificou_alteracao?"Alteração relatada":"Sem alteração relatada");const obs=document.createElement("p");obs.textContent=x.observacoes||"Sem observações.";card.append(nome,info,obs);el.append(card);}if(!itens.length)el.textContent="Nenhum registro compartilhado neste período."; }
+ render(registros,filtrados);render(alertas,rows.filter(x=>x.identificou_alteracao));
+ }catch{if(seq===registroSeq){registros.textContent=alertas.textContent="Não foi possível consultar os registros.";set("total-registros","—");set("total-alertas","—");}}
+ }
+ document.getElementById("btn-filtrar-registros").addEventListener("click",carregarRegistros);
+ document.querySelectorAll('[data-secao="registros"],[data-secao="alertas"],[data-secao="inicio"]').forEach(b=>b.addEventListener("click",carregarRegistros));
+ document.addEventListener("ps-vinculos-atualizados",carregarRegistros);
+ carregarRegistros();
  const busca=document.getElementById("form-buscar-paciente"),campo=document.getElementById("busca-paciente"),lista=document.getElementById("lista-pacientes");
  const descoberta=document.createElement("section");descoberta.className="card-profissional";
  const tituloBusca=document.createElement("h2");tituloBusca.textContent="Encontrar pacientes";
