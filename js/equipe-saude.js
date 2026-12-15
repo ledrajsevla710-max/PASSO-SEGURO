@@ -8,8 +8,25 @@ document.addEventListener("DOMContentLoaded",()=>{
  for(const item of data||[]){const li=document.createElement("li"),title=document.createElement("strong"),p=document.createElement("p");title.textContent=labels[item.status]||"Situação não reconhecida";p.textContent="Solicitação registrada em "+new Date(item.created_at).toLocaleDateString("pt-BR");li.append(title,p);list.append(li);}
  status.textContent=data?.length?"Vínculos registrados. A identificação dos profissionais e o controle de autorizações serão liberados após revisão das permissões.":"Você ainda não possui vínculos registrados.";
  }catch{if(v===version)status.textContent="Não foi possível consultar seus vínculos. Tente novamente.";}finally{if(v===version)refresh.disabled=false;}}
- const field=root.querySelector("#ps-prof-escolha");const search=document.createElement("input");search.type="search";search.placeholder="Nome, especialidade ou cidade";search.setAttribute("aria-label","Pesquisar profissional");const catalog=document.createElement("ul");const message=document.createElement("p");message.setAttribute("role","status");const btn=document.createElement("button");btn.type="button";btn.className="btn-secundario";btn.textContent="Consultar catálogo";if(field){field.closest("fieldset").before(search,btn,message,catalog);}
- let entries=[];function render(){catalog.replaceChildren();const term=search.value.trim().toLocaleLowerCase("pt-BR");for(const p of entries.filter(p=>[p.nome_exibicao,p.especialidade,p.cidade,p.uf].join(" ").toLocaleLowerCase("pt-BR").includes(term))){const li=document.createElement("li");li.textContent=p.nome_exibicao+" — "+p.especialidade+" — "+p.cidade+"/"+p.uf;catalog.append(li);}message.textContent=catalog.children.length?catalog.children.length+" profissionais encontrados. Solicitações ainda indisponíveis.":"Nenhum profissional encontrado.";}
- search.addEventListener("input",render);btn.onclick=async()=>{btn.disabled=true;entries=[];catalog.replaceChildren();message.textContent="Consultando catálogo…";try{const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user)throw Error();const {data,error}=await db.from("catalogo_profissionais").select("nome_exibicao,especialidade,cidade,uf").eq("publicado",true).order("nome_exibicao").limit(100);if(error)throw error;entries=data||[];render();}catch{message.textContent="Catálogo ainda indisponível. Nenhuma solicitação foi enviada.";}finally{btn.disabled=false;}};
+ const field=root.querySelector("#ps-prof-escolha");
+ const search=document.createElement("input");search.type="search";search.placeholder="Nome, especialidade, cidade ou UF";search.setAttribute("aria-label","Pesquisar profissional");
+ const catalog=document.createElement("ul"),message=document.createElement("p"),btn=document.createElement("button");
+ message.setAttribute("role","status");btn.type="button";btn.className="btn-secundario";btn.textContent="Atualizar catálogo";
+ const host=field?.closest("fieldset");if(host)host.before(search,btn,message,catalog);else root.append(search,btn,message,catalog);
+ let entries=[],catalogVersion=0,ready=false;
+ const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR");
+ function render(){if(!ready)return;catalog.replaceChildren();const terms=normalize(search.value).trim().split(/\s+/).filter(Boolean);
+ for(const p of entries.filter(p=>terms.every(t=>normalize([p.nome_exibicao,p.especialidade,p.cidade,p.uf].filter(Boolean).join(" ")).includes(t)))){
+ const li=document.createElement("li"),name=document.createElement("strong"),detail=document.createElement("p");
+ name.textContent=p.nome_exibicao;detail.textContent=[p.especialidade,[p.cidade,p.uf].filter(Boolean).join("/")].filter(Boolean).join(" — ");li.append(name,detail);catalog.append(li);}
+ message.textContent=catalog.children.length?catalog.children.length+" profissionais encontrados. Solicitações ainda indisponíveis.":"Nenhum profissional encontrado.";
+ }
+ async function loadCatalog(){const v=++catalogVersion;ready=false;entries=[];catalog.replaceChildren();btn.disabled=true;message.textContent="Consultando catálogo…";
+ try{if(!db)throw Error();const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user)throw Error();
+ const rows=[];for(let offset=0;;offset+=100){const {data,error}=await db.from("catalogo_profissionais").select("id,nome_exibicao,especialidade,cidade,uf").eq("publicado",true).order("nome_exibicao").order("id").range(offset,offset+99);if(error)throw error;if(v!==catalogVersion)return;rows.push(...(data||[]));if(!data||data.length<100)break;}
+ if(v!==catalogVersion)return;entries=rows;ready=true;render();
+ }catch{if(v===catalogVersion)message.textContent="Catálogo indisponível. Nenhuma solicitação foi enviada.";}finally{if(v===catalogVersion)btn.disabled=false;}}
+ search.addEventListener("input",render);btn.addEventListener("click",loadCatalog);
+ document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.page==="profissional")loadCatalog();else{catalogVersion++;ready=false;entries=[];catalog.replaceChildren();message.textContent="";btn.disabled=false;}}));
  refresh.addEventListener("click",load);document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.page==="profissional")load();else{version++;list.replaceChildren();refresh.disabled=false;status.textContent="";}}));
 });
