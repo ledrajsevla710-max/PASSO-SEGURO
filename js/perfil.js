@@ -114,7 +114,8 @@ async function inicializarPerfil() {
 
             if (error) {
                 console.error("Erro ao obter sessão:", error);
-                break;
+                mostrarMensagem("Não foi possível verificar sua sessão. Verifique a conexão e recarregue a página.");
+                return;
             }
 
             if (data?.session) {
@@ -133,7 +134,7 @@ async function inicializarPerfil() {
         }
 
         usuarioPerfil = sessao.user;
-        console.log("Usuário autenticado:", usuarioPerfil.email);
+        console.log("Sessão recuperada.");
 
         await carregarPerfil();
 
