@@ -327,7 +327,16 @@ function renderizarListaHistorico(lista) {
     if (!container) return;
 
     container.innerHTML = "";
-
+    const controls=document.createElement("div");
+    controls.style.cssText="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px";
+    const label=document.createElement("label"), all=document.createElement("input");
+    all.type="checkbox";label.append(all,document.createTextNode(" Selecionar todas"));
+    const print=document.createElement("button");print.type="button";print.className="btn-primary";print.disabled=true;
+    const boxes=()=>Array.from(container.querySelectorAll("input[data-ps-print-id]"));
+    function sync(){const items=boxes(),n=items.filter(b=>b.checked).length;print.textContent="Imprimir selecionadas ("+n+")";print.disabled=!n;all.checked=items.length>0&&n===items.length;all.indeterminate=n>0&&n<items.length;}
+    all.onchange=()=>{boxes().forEach(b=>b.checked=all.checked);sync();};
+    print.onclick=()=>imprimirHistorico(boxes().filter(b=>b.checked).map(b=>b.dataset.psPrintId));
+    controls.append(label,print);container.append(controls);
     lista.forEach((item) => {
         const idRegistro = item.inspecao_id || item.id;
         const dataFormatada = formatarDataHora(item.data_inspecao);
@@ -394,8 +403,11 @@ function renderizarListaHistorico(lista) {
             </div>
         `;
 
+        const label=document.createElement("label"),check=document.createElement("input");check.type="checkbox";check.dataset.psPrintId=idRegistro;check.onchange=sync;label.append(check,document.createTextNode(" Selecionar para impressão"));card.prepend(label);
+        const individual=document.createElement("button");individual.type="button";individual.className="btn-secundario";individual.textContent="Imprimir esta inspeção";individual.onclick=()=>imprimirHistorico([idRegistro]);card.querySelector(".historico-footer").append(individual);
         container.appendChild(card);
     });
+    sync();
 }
 
 // -----------------------------------------------------
@@ -519,8 +531,9 @@ function fecharModalDetalhes() {
 // -----------------------------------------------------
 // IMPRIMIR HISTÓRICO (COM FOTOS POR REGIÃO NO RELATÓRIO)
 // -----------------------------------------------------
-async function imprimirHistorico() {
-    const lista = HistoricoModule.inspecoes || [];
+async function imprimirHistorico(selecionados) {
+    const registros = HistoricoModule.inspecoes || [];
+    const lista = Array.isArray(selecionados) ? registros.filter(item=>selecionados.includes(item.inspecao_id || item.id)) : registros;
     const nomePaciente = localStorage.getItem("usuario_nome") || "Paciente";
 
     if (lista.length === 0) {
