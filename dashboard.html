@@ -586,7 +586,7 @@
             </button>
 
             <button data-page="fotos">
-                <i class="fas fa-camera"></i> Galeria e comparação
+                <i class="fas fa-camera"></i> Galeria de fotografias
             </button>
 
             <button data-page="profissional">
@@ -845,58 +845,9 @@
             <!-- =================================
                  FOTOGRAFIAS
             ================================== -->
-            <section class="page" id="page-fotos">
-
-                <div class="page-heading">
-                    <h1>📷 Registro fotográfico</h1>
-                    <p>Espaço reservado para fotografias de acompanhamento dos pés.</p>
-                </div>
-
-                <div class="card">
-                    <h3>Envio e visualização de fotos</h3>
-
-                    <div class="info-box">
-                        As fotografias são opcionais e servem como documentação visual para acompanhamento. Arquivos aceitos: JPEG, PNG ou WebP (máx. 5MB).
-                    </div>
-
-                    <form id="form-envio-foto">
-                        <div class="form-group">
-                            <label for="select-inspecao-foto">Selecione a inspeção</label>
-                            <select id="select-inspecao-foto" class="form-control" required>
-                                <option value="">Selecione uma inspeção</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="local-foto-galeria">Região do pé</label><select id="local-foto-galeria" class="form-control" required><option value="">Selecione a região</option></select></div><div class="form-group"><label for="input-foto-arquivo">Selecione a Imagem</label>
-                            <input type="file" id="input-foto-arquivo" class="form-control" accept="image/jpeg,image/png,image/webp" required>
-                        </div>
-                        <button type="submit" class="btn-primary">Enviar Fotografia</button>
-                    </form>
-
-                    <div id="mensagem-foto" class="message" role="status" aria-live="polite"></div>
-
-                    <hr style="margin: 25px 0; border: 0; border-top: 1px solid var(--border);">
-
-                    <h3>Minhas Fotos Salvas</h3>
-                    <div id="galeria-fotos-paciente" class="galeria-fotos-detalhe">
-                        <p class="text-muted">Nenhuma foto enviada até o momento.</p>
-                    </div>
-                </div>
-
-            <section class="card" id="ps-comparador" aria-labelledby="ps-comp-title">
-<h3 id="ps-comp-title">Comparação de fotografias</h3>
-<p>Escolha duas inspeções de datas diferentes na mesma região. Este recurso não avalia cicatrização nem substitui avaliação profissional.</p>
-<div class="form-group"><label for="ps-comp-regiao">Região do pé</label><select class="form-control" id="ps-comp-regiao"><option value="">Selecione</option></select></div>
-<div class="form-grid"><div class="form-group"><label for="ps-comp-a">Primeira fotografia</label><select class="form-control" id="ps-comp-a"><option value="">Selecione</option></select></div><div class="form-group"><label for="ps-comp-b">Segunda fotografia</label><select class="form-control" id="ps-comp-b"><option value="">Selecione</option></select></div></div>
-<button class="btn-primary" type="button" disabled>Comparar fotografias</button>
-<button class="btn-secundario" id="ps-comp-atualizar" type="button">Atualizar lista</button>
-<p id="ps-comp-status" role="status" aria-live="polite">Escolha uma região.</p>
-<div class="ps-compare-grid" id="ps-comp-imagens"></div>
-</section>
-</section>
-
-            <!-- =================================
-                 ACOMPANHAMENTO PROFISSIONAL
+            <section class="page" id="page-fotos"><div class="page-heading"><h1>Galeria de fotografias</h1></div><div class="card"><div id="galeria-fotos-paciente" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px" aria-live="polite"></div></div></section>
+<!-- =================================
+ ACOMPANHAMENTO PROFISSIONAL
             ================================== -->
             <section class="page" id="page-profissional">
 
@@ -946,9 +897,9 @@
 <script src="js/historico.js?rev=11"></script>
 <script src="js/orientacoes.js?rev=4"></script>
 <script src="js/foto.js"></script>
-<script src="js/foto-interface.js?rev=9"></script>
+<script src="js/foto-interface.js?rev=12"></script>
 <script src="js/mapa-pe.js"></script>
-<script src="js/comparador-fotos.js"></script>
+
 <script src="js/calendario.js"></script>
 <script src="js/sandrinha.js?rev=gestos8"></script>
 <script src="js/inspecao-guiada.js"></script>
