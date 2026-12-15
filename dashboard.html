@@ -9,7 +9,7 @@
 
     <title>Passo Seguro | Painel do Paciente</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?rev=verde-3">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -546,7 +546,7 @@
             }
         }
     </style>
-<link rel="stylesheet" href="css/dashboard-v2.css?rev=3">
+<link rel="stylesheet" href="css/dashboard-v2.css?rev=4">
 </head>
 
 <body>
@@ -635,7 +635,7 @@
 <p>Cuide dos seus pés após a cicatrização da úlcera. Registre suas observações e acompanhe seu histórico.</p>
 <button class="btn-primary" type="button" data-page="inspecao"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Iniciar inspeção</button>
 </div>
-<section class="card" id="ps-sandrinha" aria-labelledby="ps-sandrinha-title"><div class="ps-guide"><img src="assets/sandrinha.svg" alt="" width="150" height="167"><div><h2 id="ps-sandrinha-title">Aprenda com a Sandrinha</h2><p>Sua guia virtual de autocuidado. As orientações educativas não substituem a equipe de saúde.</p><p id="ps-step"></p><p id="ps-lesson" aria-live="polite"></p></div></div><div class="ps-access"><button type="button" class="btn-primary" id="ps-speak">Ouvir orientação</button><button type="button" class="btn-secundario" id="ps-pause">Pausar</button><button type="button" class="btn-secundario" id="ps-resume">Continuar áudio</button><button type="button" class="btn-secundario" id="ps-stop">Parar áudio</button><button type="button" class="btn-secundario" id="ps-prev">Anterior</button><button type="button" class="btn-secundario" id="ps-next">Próxima orientação</button></div><p id="ps-voice-status" role="status"></p></section><section class="card" id="ps-calendario" aria-labelledby="ps-calendar-title"><h2 id="ps-calendar-title">Calendário de autocuidado</h2><p>Veja os dias com inspeção registrada. Dias sem registro não indicam ausência de cuidados.</p><div class="ps-calendar-header"><button class="btn-secundario" type="button" data-month="-1" aria-label="Mês anterior">‹</button><h3></h3><button class="btn-secundario" type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="ps-calendar-grid"></div><p role="status" aria-live="polite"></p><p>✓ Dia com registro de inspeção</p><button class="btn-primary" type="button" data-page="inspecao">Registrar inspeção</button></section>
+<section class="card"><h3>Aprenda com a Sandrinha</h3><p>Conheça os cuidados diários em uma jornada educativa.</p><button class="btn-primary" type="button" data-page="orientacoes">Iniciar jornada educativa</button></section><section class="card" id="ps-calendario" aria-labelledby="ps-calendar-title"><h2 id="ps-calendar-title">Calendário de autocuidado</h2><p>Veja os dias com inspeção registrada. Dias sem registro não indicam ausência de cuidados.</p><div class="ps-calendar-header"><button class="btn-secundario" type="button" data-month="-1" aria-label="Mês anterior">‹</button><h3></h3><button class="btn-secundario" type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="ps-calendar-grid"></div><p role="status" aria-live="polite"></p><p>✓ Dia com registro de inspeção</p><button class="btn-primary" type="button" data-page="inspecao">Registrar inspeção</button></section>
 <h2 class="ps-section-title">Acompanhe seus cuidados</h2>
 <div class="grid-cards">
 <article class="card"><span class="ps-icon"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span><h3>Histórico</h3><p>Consulte suas inspeções anteriores.</p><button class="btn-secundario" type="button" data-page="historico">Ver registros</button></article>
@@ -808,7 +808,8 @@
                     <p>Informações para apoiar o cuidado diário dos pés.</p>
                 </div>
 
-                <div class="orientation-list" id="container-orientacoes">
+                <section class="card" id="ps-sandrinha" aria-labelledby="ps-sandrinha-title"><div class="ps-guide"><img src="assets/sandrinha.svg" alt="" width="150" height="167"><div><h2 id="ps-sandrinha-title">Aprenda com a Sandrinha</h2><p>Sua guia virtual de autocuidado. As orientações educativas não substituem a equipe de saúde.</p><p id="ps-step"></p><p id="ps-lesson" aria-live="polite"></p></div></div><div class="ps-access"><button type="button" class="btn-primary" id="ps-speak">Ouvir orientação</button><button type="button" class="btn-secundario" id="ps-pause">Pausar</button><button type="button" class="btn-secundario" id="ps-resume">Continuar áudio</button><button type="button" class="btn-secundario" id="ps-stop">Parar áudio</button><button type="button" class="btn-secundario" id="ps-prev">Anterior</button><button type="button" class="btn-secundario" id="ps-next">Próxima orientação</button></div><p id="ps-voice-status" role="status"></p></section>
+<details class="card"><summary>Consultar material educativo completo</summary><div class="orientation-list" id="container-orientacoes">
                     <div class="orientation-item">
                         <h3>🔍 Inspeção diária</h3>
                         <p>Observe diariamente a planta, o calcanhar, o dorso e os espaços entre os dedos. Utilize um espelho ou peça ajuda se necessário.</p>
@@ -838,9 +839,8 @@
                         <h3>🩺 Acompanhamento</h3>
                         <p>Mantenha suas consultas e siga as orientações da equipe de saúde. Não interrompa o acompanhamento após a cicatrização.</p>
                     </div>
-                </div>
-
-            </section>
+                </div></details>
+</section>
 
             <!-- =================================
                  FOTOGRAFIAS
@@ -944,13 +944,13 @@
 <script src="js/perfil.js"></script>
 <script src="js/inspecao.js"></script>
 <script src="js/historico.js"></script>
-<script src="js/orientacoes.js"></script>
+<script src="js/orientacoes.js?rev=4"></script>
 <script src="js/foto.js"></script>
 <script src="js/foto-interface.js"></script>
 <script src="js/mapa-pe.js"></script>
 <script src="js/comparador-fotos.js"></script>
 <script src="js/calendario.js"></script>
-<script src="js/sandrinha.js?rev=3"></script>
+<script src="js/sandrinha.js?rev=4"></script>
 <script src="js/inspecao-guiada.js"></script>
 <script src="js/linha-tempo.js"></script>
 <script src="js/equipe-saude.js"></script>
