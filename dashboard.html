@@ -546,6 +546,7 @@
             }
         }
     </style>
+<link rel="stylesheet" href="css/dashboard-v2.css">
 </head>
 
 <body>
@@ -562,7 +563,7 @@
 
         <div class="menu-label">MENU PRINCIPAL</div>
 
-        <nav class="menu">
+        <nav class="menu" aria-label="Navegação principal">
 
             <button class="active" data-page="inicio">
                 <i class="fas fa-home"></i> Início
@@ -608,7 +609,7 @@
         <header class="topbar">
 
             <div style="display:flex;align-items:center;gap:15px;">
-                <button class="mobile-toggle" id="mobile-toggle" type="button">
+                <button class="mobile-toggle" id="mobile-toggle" type="button" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false">
                     ☰
                 </button>
                 <h2 id="titulo-pagina">Início</h2>
@@ -629,63 +630,20 @@
             <section class="page active" id="page-inicio">
 
                 <div class="welcome-card">
-                    <h1>Bem-vindo ao Passo Seguro!</h1>
-                    <p>
-                        Este espaço foi desenvolvido para apoiar seu autocuidado e acompanhar a saúde dos
-                        seus pés após a cicatrização de uma úlcera relacionada ao diabetes.
-                    </p>
-                </div>
-
-                <div class="page-heading">
-                    <h1>Seu acompanhamento</h1>
-                    <p>
-                        Acesse os recursos disponíveis para registrar suas observações e acompanhar seus cuidados.
-                    </p>
-                </div>
-
-                <div class="grid-cards">
-
-                    <div class="card">
-                        <div class="stat-label">Seu perfil</div>
-                        <div class="stat-value">👤</div>
-                        <p>Consulte e atualize seus dados pessoais.</p>
-                        <button class="btn-primary" type="button" data-page="perfil">
-                            Acessar perfil
-                        </button>
-                    </div>
-
-                    <div class="card">
-                        <div class="stat-label">Inspeção dos pés</div>
-                        <div class="stat-value">🔍</div>
-                        <p>Registre suas observações durante a inspeção.</p>
-                        <button class="btn-primary" type="button" data-page="inspecao">
-                            Fazer inspeção
-                        </button>
-                    </div>
-
-                    <div class="card">
-                        <div class="stat-label">Histórico</div>
-                        <div class="stat-value">📊</div>
-                        <p>Consulte os registros realizados anteriormente.</p>
-                        <button class="btn-primary" type="button" data-page="historico">
-                            Consultar histórico
-                        </button>
-                    </div>
-
-                </div>
-
-                <div class="card">
-                    <h3>💡 Cuidados importantes</h3>
-                    <p>
-                        Examine seus pés diariamente, observe alterações na pele e procure orientação
-                        profissional quando identificar algo diferente.
-                    </p>
-                    <button class="btn-primary" type="button" data-page="orientacoes">
-                        Consultar orientações
-                    </button>
-                </div>
-
-                <div class="warning-box">
+<div class="ps-eyebrow">Meu autocuidado</div>
+<h1>Um passo de cada vez.</h1>
+<p>Cuide dos seus pés após a cicatrização da úlcera. Registre suas observações e acompanhe seu histórico.</p>
+<button class="btn-primary" type="button" data-page="inspecao"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Iniciar inspeção</button>
+</div>
+<h2 class="ps-section-title">Acompanhe seus cuidados</h2>
+<div class="grid-cards">
+<article class="card"><span class="ps-icon"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span><h3>Histórico</h3><p>Consulte suas inspeções anteriores.</p><button class="btn-secundario" type="button" data-page="historico">Ver registros</button></article>
+<article class="card"><span class="ps-icon"><i class="fas fa-camera" aria-hidden="true"></i></span><h3>Fotografias</h3><p>Organize imagens por inspeção e região do pé.</p><button class="btn-secundario" type="button" data-page="fotos">Ver fotografias</button></article>
+<article class="card"><span class="ps-icon"><i class="fas fa-book-medical" aria-hidden="true"></i></span><h3>Orientações</h3><p>Consulte informações de apoio ao autocuidado.</p><button class="btn-secundario" type="button" data-page="orientacoes">Ler orientações</button></article>
+<article class="card"><span class="ps-icon"><i class="fas fa-user-md" aria-hidden="true"></i></span><h3>Equipe de saúde</h3><p>Consulte informações sobre seu acompanhamento.</p><button class="btn-secundario" type="button" data-page="profissional">Ver acompanhamento</button></article>
+<article class="card"><span class="ps-icon"><i class="fas fa-user" aria-hidden="true"></i></span><h3>Meu perfil</h3><p>Consulte e atualize seus dados.</p><button class="btn-secundario" type="button" data-page="perfil">Abrir perfil</button></article>
+</div>
+<div class="warning-box">
                     <strong>Importante:</strong> O Passo Seguro é uma ferramenta de apoio ao autocuidado. Não substitui consultas, exames, diagnóstico ou avaliação profissional.
                 </div>
 
@@ -1037,6 +995,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             if (sidebar) {
                 sidebar.classList.remove("open");
+                document.getElementById("mobile-toggle")?.setAttribute("aria-expanded","false");
             }
         });
     });
@@ -1044,7 +1003,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const mobileToggle = document.getElementById("mobile-toggle");
     if (mobileToggle && sidebar) {
         mobileToggle.addEventListener("click", function () {
-            sidebar.classList.toggle("open");
+            mobileToggle.setAttribute("aria-expanded", String(sidebar.classList.toggle("open")));
         });
     }
 
