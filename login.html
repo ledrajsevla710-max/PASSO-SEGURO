@@ -28,6 +28,7 @@
         <div id="mensagem" class="escondido" role="alert"></div>
 
         <form id="form-login" novalidate>
+          <p>Se você já estiver conectado, sua sessão será retomada. Em aparelho compartilhado, utilize Sair ao terminar.</p>
           <div class="form-grupo">
             <label for="email">E-mail</label>
             <input 
@@ -35,7 +36,7 @@
               id="email" 
               name="email" 
               required 
-              autocomplete="email"
+              autocomplete="username"
               placeholder="seu@email.com"
             >
           </div>
@@ -76,6 +77,6 @@
   <!-- ORDEM CORRETA DOS SCRIPTS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
-  <script src="js/auth.js"></script>
+  <script src="js/auth.js?rev=41"></script>
 </body>
 </html>
