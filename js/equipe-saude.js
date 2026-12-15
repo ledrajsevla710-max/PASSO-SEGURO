@@ -13,13 +13,17 @@ document.addEventListener("DOMContentLoaded",()=>{
  const catalog=document.createElement("ul"),message=document.createElement("p"),btn=document.createElement("button");
  message.setAttribute("role","status");btn.type="button";btn.className="btn-secundario";btn.textContent="Atualizar catálogo";
  const host=field?.closest("fieldset");if(host)host.before(search,btn,message,catalog);else root.append(search,btn,message,catalog);
+ const consent=document.createElement("button"),consentStatus=document.createElement("p");consent.type="button";consent.textContent="Autorizar minha inclusão no catálogo de pacientes";consentStatus.setAttribute("role","status");root.append(consent,consentStatus);
+ let publicado=false;async function consultarConsentimento(){consent.disabled=true;try{const {data,error}=await db.rpc("visibilidade_paciente");if(error)throw error;publicado=data===true;consent.textContent=publicado?"Retirar meu perfil do catálogo":"Autorizar minha inclusão no catálogo de pacientes";consentStatus.textContent=publicado?"Seu nome e cidade podem ser encontrados por profissionais aprovados.":"Seu perfil não está publicado.";consent.disabled=false;}catch{consentStatus.textContent="Catálogo indisponível.";}}
+ consent.addEventListener("click",async()=>{consent.disabled=true;try{const {error}=await db.rpc("publicar_paciente",{p_publicar:!publicado});if(error)throw error;await consultarConsentimento();}catch{consentStatus.textContent="Não foi possível alterar a autorização.";consent.disabled=false;}});
+ document.querySelectorAll('[data-page="profissional"]').forEach(b=>b.addEventListener("click",consultarConsentimento));
  let entries=[],catalogVersion=0,ready=false;
  const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR");
  function render(){if(!ready)return;catalog.replaceChildren();const terms=normalize(search.value).trim().split(/\s+/).filter(Boolean);
  for(const p of entries.filter(p=>terms.every(t=>normalize([p.nome_exibicao,p.especialidade,p.cidade,p.uf].filter(Boolean).join(" ")).includes(t)))){
  const li=document.createElement("li"),name=document.createElement("strong"),detail=document.createElement("p");
- name.textContent=p.nome_exibicao;detail.textContent=[p.especialidade,[p.cidade,p.uf].filter(Boolean).join("/")].filter(Boolean).join(" — ");li.append(name,detail);catalog.append(li);}
- message.textContent=catalog.children.length?catalog.children.length+" profissionais encontrados. Solicitações ainda indisponíveis.":"Nenhum profissional encontrado.";
+ name.textContent=p.nome_exibicao;detail.textContent=[p.especialidade,[p.cidade,p.uf].filter(Boolean).join("/")].filter(Boolean).join(" — ");const b=document.createElement("button");b.type="button";b.textContent="Solicitar vínculo";b.addEventListener("click",async()=>{b.disabled=true;try{const {error}=await db.rpc("solicitar_vinculo",{p_profissional:p.id,p_paciente:null});if(error)throw error;b.textContent="Solicitação enviada";load();}catch{b.disabled=false;message.textContent="Não foi possível enviar. Verifique se já existe um vínculo.";}});li.append(name,detail,b);catalog.append(li);}
+ message.textContent=catalog.children.length?catalog.children.length+" profissionais encontrados.":"Nenhum profissional encontrado.";
  }
  async function loadCatalog(){const v=++catalogVersion;ready=false;entries=[];catalog.replaceChildren();btn.disabled=true;message.textContent="Consultando catálogo…";
  try{if(!db)throw Error();const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user)throw Error();
