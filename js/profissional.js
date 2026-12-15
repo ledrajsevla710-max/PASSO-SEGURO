@@ -14,6 +14,39 @@ document.addEventListener("DOMContentLoaded",async()=>{
  if(p.status!=="ativo"){msg.textContent=({pendente:"Seu cadastro aguarda validação institucional.",rejeitado:"Cadastro não aprovado. Procure a administração.",suspenso:"Acesso suspenso. Procure a administração."})[p.status]||"Acesso não autorizado.";return;}
  set("nome-profissional",p.nome_completo);set("tipo-profissional",p.especialidade||p.conselho||"Profissional");
  for(const [id,value] of Object.entries({"prof-nome":p.nome_completo,"prof-email":user.email,"prof-registro":[p.conselho,p.registro_profissional].filter(Boolean).join(" "),"prof-instituicao":"Ainda não informado"})){const el=document.getElementById(id);if(el)el.value=value||"";}
+
+ const perfil=document.getElementById("secao-perfil");
+ if(perfil){
+  const bloco=document.createElement("section");bloco.className="card-profissional";
+  const titulo=document.createElement("h2");titulo.textContent="Visibilidade no catálogo";
+  const aviso=document.createElement("p");aviso.textContent="Ao publicar, você autoriza a exibição de seu nome, especialidade, cidade e UF para usuários autenticados. Você pode retirar essa autorização.";
+  const estado=document.createElement("p");estado.setAttribute("role","status");
+  const publicar=document.createElement("button"),retirar=document.createElement("button");
+  publicar.type=retirar.type="button";publicar.textContent="Publicar meu perfil";retirar.textContent="Retirar meu perfil";
+  bloco.append(titulo,aviso,estado,publicar,retirar);perfil.append(bloco);
+  function bloquear(){publicar.disabled=retirar.disabled=true;}
+  async function consultar(){
+   bloquear();
+   try{
+    const {data,error}=await db.from("catalogo_profissionais").select("publicado").eq("id",user.id).maybeSingle();
+    if(error)throw error;
+    const ativo=data?.publicado===true;
+    estado.textContent=ativo?"Perfil publicado.":"Perfil não publicado.";
+    publicar.disabled=ativo;retirar.disabled=!ativo;
+   }catch{estado.textContent="Catálogo indisponível. Nenhuma alteração confirmada.";}
+  }
+  async function alterar(valor){
+   bloquear();estado.textContent="Salvando…";
+   try{
+    const {error}=await db.rpc("catalogo_publicar",{p_publicado:valor});
+    if(error)throw error;
+    await consultar();
+   }catch{await consultar();estado.textContent+=" Não foi possível confirmar a alteração solicitada.";}
+  }
+  publicar.addEventListener("click",()=>alterar(true));
+  retirar.addEventListener("click",()=>alterar(false));
+  consultar();
+ }
  for(const id of ["lista-registros","lista-alertas"])set(id,"Consulta ainda não liberada. Aguarde a validação das permissões de vínculo.");
  for(const id of ["btn-filtrar-registros"]){const el=document.getElementById(id);if(el){el.addEventListener("submit",e=>e.preventDefault());if(el.tagName==="BUTTON")el.disabled=true;else el.querySelectorAll("input,button").forEach(x=>x.disabled=true);}}
  const busca=document.getElementById("form-buscar-paciente"),campo=document.getElementById("busca-paciente"),lista=document.getElementById("lista-pacientes");
