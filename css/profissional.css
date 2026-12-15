@@ -1344,3 +1344,17 @@
 .pagina-profissional .atalho-card{min-height:110px;padding:14px}
 }
 @media(max-width:360px){.pagina-profissional .atalhos-profissional{grid-template-columns:1fr}}
+
+/* Interface institucional simplificada */
+.pagina-profissional{--prof-primaria:#17685c;--prof-primaria-escura:#124f46;--prof-primaria-clara:#eaf2ef;--prof-fundo:#f7f8f7;--prof-texto:#23332f;--prof-texto-secundario:#52635e;--prof-borda:#dce4e0;--prof-sombra:none;--prof-raio:10px}
+.pagina-profissional .boas-vindas-profissional{background:#fff;color:var(--prof-texto);border:1px solid var(--prof-borda);min-height:0;padding:24px}
+.pagina-profissional .boas-vindas-profissional p{color:var(--prof-texto-secundario);font-size:14px}
+.pagina-profissional .etiqueta-profissional{color:var(--prof-primaria);background:var(--prof-primaria-clara);border:0}
+.pagina-profissional .icone-boas-vindas{display:none}
+.pagina-profissional .card-profissional button:not(.atalho-card){background:var(--prof-primaria);border-color:var(--prof-primaria)}
+.pagina-profissional .card-profissional button:not(.atalho-card):hover:not(:disabled){background:var(--prof-primaria-escura)}
+.pagina-profissional .indicador-card,.pagina-profissional .atalho-card{min-height:90px}
+.pagina-profissional .atalho-card:hover{transform:none}
+.pagina-profissional .ps-vinculo-card{border-color:var(--prof-borda)}
+.pagina-profissional .aviso-profissional:not(.aviso-atencao){background:#f4f7f5;border-color:var(--prof-borda)}
+.pagina-profissional .card-profissional input:disabled{background:#f2f4f3;color:#52635e}
