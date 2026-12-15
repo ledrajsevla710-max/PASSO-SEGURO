@@ -65,7 +65,7 @@ Esses mecanismos não equivalem a certificação de segurança ou conformidade i
 
 ## Estado do desenvolvimento
 
-Revisão de interface 39 — 15/12/2026.
+Revisão de interface 40 — 15/12/2026.
 
 O código das funcionalidades acima foi desenvolvido e publicado no repositório. Parte dos fluxos foi exercitada durante testes do protótipo; não há validação integral documentada de todos os recursos, navegadores e dispositivos.
 
@@ -88,3 +88,11 @@ Diagnóstico automatizado, análise clínica automática de fotografias, termogr
 As alterações devem ser registradas em commits, preservar os dados existentes e respeitar as políticas de acesso. Testar mudanças antes do uso com dados reais. Não incluir credenciais privadas, chaves administrativas ou dados de pacientes no repositório.
 
 O responsável pelo projeto mantém a decisão final sobre alterações, publicação e acesso administrativo.
+
+## Documentação complementar
+
+- [Histórico](CHANGELOG.md)
+- [Planejamento](ROADMAP.md)
+- [Manutenção](docs/MANUTENCAO.md)
+- [Preparação INPI](docs/REGISTRO-INPI.md)
+- [Sobre e suporte](https://ledrajsevla710-max.github.io/PASSO-SEGURO/sobre.html)
