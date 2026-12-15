@@ -1,0 +1,37 @@
+/* Passo Seguro — identidade do painel, sem alterar os contratos dos formulários. */
+:root{--primary:#14675f;--primary-dark:#104d47;--primary-light:#e9f5f1;--background:#f3f6f5;--text:#172e2b;--muted:#526560;--border:#dce6e2;--radius:16px}
+body{font-family:Inter,system-ui,sans-serif;font-size:16px}
+.sidebar{background:#123d38;color:white;padding:24px 16px;overflow-y:auto}
+.brand{border-color:#ffffff26}.brand h1{color:white;font-size:23px}.brand p,.menu-label{color:#c2dcd5}
+.menu button{color:#e6f2ee;font-size:15px;min-height:48px;line-height:1.4}
+.menu button:hover,.menu button.active{background:#d9eee7;color:#123d38}
+.menu button i{width:20px;text-align:center}
+.sidebar-bottom{padding-top:24px}.btn-sair{background:#ffffff12;color:white;min-height:48px}.btn-sair:hover{background:#ffffff25}
+.topbar{height:72px;padding:0 32px}.topbar h2{font-size:19px}.user-info{font-size:14px}
+.content{max-width:1180px;padding:32px}
+.page-heading h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.025em}
+.page-heading p,.card p,.orientation-item p{font-size:16px;line-height:1.65}
+.card,.orientation-item{box-shadow:0 3px 12px #123d3808;padding:24px;min-width:0}
+.card h3,.orientation-item h3{font-size:19px;line-height:1.4}
+.welcome-card{background:#14675f!important;border:0!important;color:white!important;padding:32px}
+.welcome-card h1{color:white!important;font-size:clamp(26px,4vw,36px);letter-spacing:-.03em}
+.welcome-card p{color:#edf8f4!important;font-size:17px;max-width:700px}
+.welcome-card .btn-primary{background:white;color:#104d47;margin-top:12px}
+.ps-eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.grid-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid-cards .card{display:flex;flex-direction:column;align-items:flex-start;margin:0}
+.grid-cards .card p{flex:1}.grid-cards .btn-secundario{width:100%;margin-top:8px}
+.ps-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--primary-light);color:var(--primary);font-size:21px;margin-bottom:16px}
+.form-group label,.checkbox-list label{font-size:16px}.form-control{font-size:16px;min-height:48px;border-color:#aebfba}
+.btn-primary,.btn-secundario{font-size:16px;min-height:48px;line-height:1.4;border-radius:10px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #b17b20;outline-offset:3px}
+.checkbox-list label{min-height:48px;padding:10px;border:1px solid var(--border);border-radius:10px}.checkbox-list input{width:22px;height:22px;flex-shrink:0;accent-color:var(--primary)}
+.info-box,.warning-box,.message,.notificacao{font-size:15px;line-height:1.6}.message:empty{display:none}
+.galeria-fotos-detalhe{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:16px}.galeria-fotos-detalhe figure{margin:0;overflow:hidden}.galeria-fotos-detalhe img{display:block;width:100%;object-fit:contain;border-radius:10px}.galeria-fotos-detalhe figcaption{padding:8px 0;font-size:14px}
+.mobile-toggle{min-width:48px;min-height:48px;color:var(--primary-dark)}
+footer{font-size:13px}.ps-section-title{margin:28px 0 16px;font-size:22px}
+@media(max-width:1100px){.grid-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.sidebar{visibility:hidden}.sidebar.open{visibility:visible;box-shadow:0 0 0 100vmax #102c2866}.content{padding:24px}}
+@media(max-width:600px){.content{padding:16px}.grid-cards{grid-template-columns:1fr}.welcome-card,.card{padding:20px}.topbar{padding:0 12px}.form-grid{gap:0}.btn-primary{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+@media print{.sidebar,.topbar,.welcome-card button{display:none!important}.content{padding:0}.card{box-shadow:none}}
