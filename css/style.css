@@ -14,14 +14,14 @@
 }
 
 :root {
-  --cor-primaria: #003366;
-  --cor-primaria-escura: #002244;
-  --cor-secundaria: #0066a1;
-  --cor-fundo: #f4f6f9;
+  --cor-primaria: #14675f;
+  --cor-primaria-escura: #104d47;
+  --cor-secundaria: #197568;
+  --cor-fundo: #eef6f3;
   --cor-branco: #ffffff;
   --cor-texto: #222222;
   --cor-texto-claro: #555555;
-  --cor-borda: #dde1e6;
+  --cor-borda: #cde2da;
   --cor-sucesso: #2e7d32;
   --cor-alerta: #f9a825;
   --cor-perigo: #c62828;
@@ -164,7 +164,7 @@ main {
 }
 
 .btn-secundario:hover {
-  background-color: #eef3f8;
+  background-color: #e9f5f1;
   text-decoration: none;
 }
 
@@ -219,7 +219,7 @@ main {
 .form-grupo textarea:focus {
   outline: none;
   border-color: var(--cor-secundaria);
-  box-shadow: 0 0 0 3px rgba(0, 102, 161, 0.15);
+  box-shadow: 0 0 0 3px rgba(20, 103, 95, 0.15);
 }
 
 .form-grupo textarea {
@@ -278,9 +278,9 @@ main {
 }
 
 .alerta-info {
-  background-color: #e3f2fd;
+  background-color: #e9f5f1;
   border-left-color: var(--cor-secundaria);
-  color: #0d47a1;
+  color: #104d47;
 }
 
 /* Aviso clínico padrão (usado em várias telas) */
@@ -418,6 +418,6 @@ input:focus,
 select:focus,
 textarea:focus,
 button:focus {
-  outline: 3px solid #1d4ed8;
+  outline: 3px solid #14675f;
   outline-offset: 2px;
 }
