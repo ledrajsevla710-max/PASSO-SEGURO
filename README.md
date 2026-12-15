@@ -1,76 +1,90 @@
-# Passo Seguro
+# PASSO SEGURO
 
-**Tecnologia digital de apoio ao autocuidado e à continuidade do acompanhamento de pessoas com úlcera nos pés recentemente cicatrizada, em seguimento de estomaterapia no serviço público.**
+**Tecnologia digital de apoio ao autocuidado na fase de remissão de úlceras nos pés em pessoas com diabetes.**
 
----
+[Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
-## O que é o Passo Seguro
+## Desenvolvimento e suporte
 
-O Passo Seguro é um protótipo de aplicativo web desenvolvido no contexto de pesquisa acadêmica. Seu objetivo é apoiar a **inspeção regular dos pés**, o **registro de alterações**, a **orientação segura** e o **acionamento do serviço de saúde** por pessoas que se encontram na fase de remissão de úlcera nos pés.
+- **Desenvolvedor responsável:** Jardel Alves Vieira.
+- **Suporte técnico:** jardelalves@id.uff.br.
+- Desenvolvimento com auxílio de ferramentas de inteligência artificial.
+- Protótipo de pesquisa acadêmica; o contato de suporte é técnico, não um canal de atendimento clínico ou de emergência. Não envie dados clínicos, fotografias de pacientes ou senhas por e-mail.
 
-A proposta **não** reside na alegação de funcionalidade inédita. Já existem soluções isoladas de educação, registro fotográfico, comunicação e acompanhamento de feridas ativas. O diferencial buscado está na **integração de um ciclo operacional completo** — inspecionar, identificar alterações, orientar conduta segura, registrar a resposta e manter a continuidade do acompanhamento — com linguagem acessível e adequação ao contexto do serviço público de estomaterapia.
+## Objetivo e público-alvo
 
-> **Importante:** O Passo Seguro é ferramenta de apoio ao autocuidado. **Não substitui** avaliação, diagnóstico, tratamento ou acompanhamento realizados por profissionais de saúde.
+O Passo Seguro apoia pessoas com diabetes e histórico de úlcera nos pés já cicatrizada (fase de remissão), especialmente no contexto do serviço público de estomaterapia. Busca integrar inspeção regular, identificação de alterações, orientação segura, registro da resposta e continuidade do acompanhamento, com linguagem acessível.
 
----
+A proposta não reivindica ineditismo de funcionalidades isoladas. Seu diferencial pretendido é a integração desse ciclo de cuidado.
 
-## Público-alvo e momento do cuidado
+> O aplicativo não substitui avaliação, diagnóstico, tratamento ou acompanhamento profissional. A efetividade clínica na prevenção de recidivas ainda precisa ser demonstrada.
 
-- Pessoas com diabetes e histórico de úlcera nos pés **recentemente cicatrizada** (fase de remissão).
-- Em seguimento em serviço público de estomaterapia.
-- Possibilidade de uso assistido por cuidador autorizado.
+## Funcionalidades atuais
 
----
-
-## Funcionalidades da versão 1.0 (Essencial)
-
-Conforme delimitação do projeto de pesquisa:
-
-| Funcionalidade | Descrição |
+| Área | Recursos implementados no código |
 |---|---|
-| Perfil de remissão | Cadastro com antecedentes de úlcera/amputação, neuropatia, doença arterial periférica, deformidades e apoio disponível |
-| Checklist de inspeção | Sequência guiada e ilustrada de inspeção dos pés |
-| Registro de alteração | Localização, data e descrição da mudança observada |
-| Fotografia opcional guiada | Captura com orientação de posição, iluminação e lateralidade |
-| Histórico longitudinal | Linha do tempo de inspeções e registros |
-| Orientações de ação | Mensagens curtas e claras sobre o que fazer e quando procurar o serviço |
-| Lembretes configuráveis | Apoio à regularidade da inspeção |
-| Aviso de limites | Indicação explícita de que o recurso não substitui avaliação profissional |
+| Paciente | Cadastro, autenticação, perfil, inspeção guiada por regiões, registros, fotografias opcionais, histórico e calendário |
+| Educação | Jornada do Cuidado com a Sandrinha, seis módulos, doze perguntas, feedback, poses individuais, narração e progresso local por conta |
+| Profissional | Cadastro, validação administrativa, catálogo consentido, busca de pacientes, solicitações de vínculo e acompanhamento |
+| Compartilhamento | Vínculos bidirecionais, autorização e revogação do compartilhamento de inspeções |
+| Relatórios | Filtros por paciente e período, seleção de inspeções e impressão individual em A4 |
+| Comunicação | Orientações profissionais vinculadas ao acompanhamento |
+| Administração | Validação e gestão do status profissional |
+| Acessibilidade | Texto ampliado, alto contraste, narração quando suportada e redução de movimento |
 
-### Funcionalidades dependentes de pactuação local (preparadas, não ativas por padrão)
+## Arquitetura
 
-- Painel do profissional
-- Canal bidirecional e recepção de alertas
-- Modo cuidador com autorização formal
-- Integração de encaminhamentos
+- Front-end: HTML5, CSS3 e JavaScript sem framework.
+- Backend: Supabase (PostgreSQL, Auth, Storage e funções RPC).
+- Hospedagem: GitHub Pages.
+- Controle de versão: GitHub, branch principal `main`.
 
-### Fora do escopo da versão 1.0
+### Estrutura principal
 
-- Termografia
-- Análise automática de imagem / inteligência artificial
-- Mensuração automática de lesão
-- Cálculo de probabilidade individual de recidiva
-- Sensores ou dispositivos externos
+```text
+PASSO-SEGURO/
+  index.html
+  login.html
+  cadastro.html
+  dashboard.html
+  profissional.html
+  css/
+  js/
+  assets/
+  docs/
+  README.md
+```
 
----
+As imagens individuais da Sandrinha são referenciadas diretamente em `assets/`. A jornada educativa é mantida em `js/sandrinha.js`.
 
-## Ciclo operacional proposto
+## Privacidade e segurança
 
-1. **Inspecionar** os pés (checklist ilustrado)
-2. **Registrar** alteração (localização + data + descrição + foto opcional)
-3. **Receber orientação** segura e clara
-4. **Informar** se a orientação foi seguida
-5. **Acessar canal** de contato com o serviço (quando pactuado)
-6. **Registrar** o desfecho e manter o histórico
+O projeto utiliza autenticação, políticas de segurança em nível de linha (RLS), funções de acesso restrito, validação profissional e autorização de compartilhamento. A consulta profissional deve respeitar o vínculo ativo e a autorização aplicável. Fotografias não integram o compartilhamento de histórico implementado atualmente.
 
----
+Esses mecanismos não equivalem a certificação de segurança ou conformidade integral com a LGPD. Antes do uso institucional, são necessárias revisão de segurança, governança de dados, validação clínica e definição de responsabilidades.
 
-## Tecnologias
+## Estado do desenvolvimento
 
-- **Front-end:** HTML5, CSS3, JavaScript (vanilla)
-- **Backend / Auth / Banco / Storage:** [Supabase](https://supabase.com)
-- **Hospedagem sugerida:** Vercel ou Netlify (gratuita)
+Revisão de interface 39 — 15/12/2026.
 
----
+O código das funcionalidades acima foi desenvolvido e publicado no repositório. Parte dos fluxos foi exercitada durante testes do protótipo; não há validação integral documentada de todos os recursos, navegadores e dispositivos.
 
-## Estrutura do projeto
+### Próximas etapas
+
+- Testes de regressão, acessibilidade, impressão e responsividade.
+- Conferência dos arquivos de imagem e das animações.
+- Sincronização do progresso educativo com o Supabase.
+- Revisão pedagógica e clínica dos conteúdos.
+- Modo cuidador autorizado e fluxos de encaminhamento conforme pactuação local.
+- Revisão de segurança, privacidade e documentação das migrações.
+- Avaliação de usabilidade e efetividade clínica.
+
+### Fora do escopo atual
+
+Diagnóstico automatizado, análise clínica automática de fotografias, termografia, mensuração automática de lesões, previsão individual de recidiva e integração com sensores.
+
+## Manutenção
+
+As alterações devem ser registradas em commits, preservar os dados existentes e respeitar as políticas de acesso. Testar mudanças antes do uso com dados reais. Não incluir credenciais privadas, chaves administrativas ou dados de pacientes no repositório.
+
+O responsável pelo projeto mantém a decisão final sobre alterações, publicação e acesso administrativo.
