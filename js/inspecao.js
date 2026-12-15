@@ -412,14 +412,7 @@
             let avisoFoto = "";
 
             if (arquivosFoto.length > 0 && window.PassoSeguroFotos?.enviar) {
-                const localFotoSelect =
-                    document.getElementById("local-foto")?.value ||
-                    document.getElementById("regiao-foto")?.value ||
-                    "";
-
-                const localFoto = localFotoSelect
-                    ? normalizarLocalPe(expandirPeERegioes(peObservado, [localFotoSelect])[0])
-                    : (locaisExpandidos[0] || "outro");
+                const localFoto = locaisExpandidos[0];
 
                 for (const arquivo of arquivosFoto) {
                     try {
@@ -435,10 +428,10 @@
                 avisoFoto
                     ? "Inspeção registrada!" + avisoFoto
                     : "Inspeção registrada com sucesso!",
-                "sucesso"
+                avisoFoto ? "erro" : "sucesso"
             );
 
-            form?.reset();
+            if(!avisoFoto) form?.reset();
 
             if (typeof window.carregarHistorico === "function") {
                 setTimeout(() => window.carregarHistorico(), 400);
