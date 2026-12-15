@@ -712,7 +712,7 @@
                 <div class="card">
                     <form id="form-inspecao"><fieldset class="ps-foot-map" id="ps-inspecao-guia"><legend>Inspeção guiada pela Sandrinha</legend><p id="ps-guia-texto" aria-live="polite"></p><div class="ps-access"><button type="button" class="btn-secundario" id="ps-guia-ouvir">Ouvir etapa</button><button type="button" class="btn-secundario" id="ps-guia-parar">Parar áudio</button><button type="button" class="btn-secundario" id="ps-guia-anterior">Anterior</button><button type="button" class="btn-secundario" id="ps-guia-proxima">Próxima etapa</button></div></fieldset>
 
-                        <h3>1. Região observada</h3>
+                        <div data-ps-etapa="Região"><h3>1. Região observada</h3>
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="pe-observado">Pé observado</label>
@@ -736,7 +736,7 @@
 
                         <hr style="border:0;border-top:1px solid #e4eaf0;margin:20px 0;">
 
-                        <div class="form-group"><label for="ps-cobertura">Você conseguiu observar a região selecionada?</label><select id="ps-cobertura" class="form-control" required><option value="">Selecione uma resposta</option><option value="observada">Sim, observei a região</option><option value="parcial">Observei apenas uma parte</option><option value="nao_observada">Não consegui observar</option></select><p>Se não conseguiu observar, a condição da região permanece desconhecida. Peça ajuda a uma pessoa de confiança ou à equipe de saúde.</p></div><h3>2. O que você observou?</h3>
+                        </div><div data-ps-etapa="Observação"><div class="form-group"><label for="ps-cobertura">Você conseguiu observar a região selecionada?</label><select id="ps-cobertura" class="form-control" required><option value="">Selecione uma resposta</option><option value="observada">Sim, observei a região</option><option value="parcial">Observei apenas uma parte</option><option value="nao_observada">Não consegui observar</option></select><p>Se não conseguiu observar, a condição da região permanece desconhecida. Peça ajuda a uma pessoa de confiança ou à equipe de saúde.</p></div><h3>2. O que você observou?</h3>
                         <p>Marque todas as situações percebidas.</p>
 
                         <div class="checkbox-list">
@@ -763,8 +763,8 @@
                             Se houver ferida, alteração nova importante, pé quente, vermelho ou inchado, procure avaliação profissional prontamente. Não espere a próxima inspeção.
                         </div>
 
-                        <fieldset class="ps-foot-map"><legend>3. Fotografia do pé (opcional)</legend><p>Fotografe somente a região selecionada. Use um pé por registro quando anexar uma foto. A imagem serve para documentação, não para diagnóstico.</p><label for="foto-inspecao">Tirar foto ou escolher da galeria</label><input id="foto-inspecao" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" aria-describedby="ps-foto-ajuda"><p id="ps-foto-ajuda">No celular, escolha a câmera ou galeria se o aparelho oferecer essa opção. Até 5 MB.</p><img id="ps-foto-previa" hidden alt="Prévia da fotografia selecionada" style="max-width:100%;max-height:280px;object-fit:contain"><p id="ps-foto-status" role="status"></p><button type="button" id="ps-foto-remover" class="btn-secundario">Remover fotografia</button></fieldset>
-<button type="submit" class="btn-primary">Registrar inspeção</button>
+                        </div><div data-ps-etapa="Fotografia"><fieldset class="ps-foot-map"><legend>3. Fotografia do pé (opcional)</legend><p>Fotografe somente a região selecionada. Use um pé por registro quando anexar uma foto. A imagem serve para documentação, não para diagnóstico.</p><label for="foto-inspecao">Tirar foto ou escolher da galeria</label><input id="foto-inspecao" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" aria-describedby="ps-foto-ajuda"><p id="ps-foto-ajuda">No celular, escolha a câmera ou galeria se o aparelho oferecer essa opção. Até 5 MB.</p><img id="ps-foto-previa" hidden alt="Prévia da fotografia selecionada" style="max-width:100%;max-height:280px;object-fit:contain"><p id="ps-foto-status" role="status"></p><button type="button" id="ps-foto-remover" class="btn-secundario">Remover fotografia</button></fieldset>
+</div><div data-ps-etapa="Revisão"><h3>Revise seu registro</h3><p id="ps-revisao"></p><button type="submit" class="btn-primary">Registrar inspeção</button></div>
                         <div id="mensagem-inspecao" class="message" role="status" aria-live="polite"></div>
 
                     </form>
@@ -1040,5 +1040,5 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-</body>
+<script src="js/inspecao-etapas.js"></script></body>
 </html>
