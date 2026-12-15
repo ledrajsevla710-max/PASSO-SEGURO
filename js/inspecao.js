@@ -94,7 +94,9 @@
             function clear(){if(url)URL.revokeObjectURL(url);url=null;preview?.removeAttribute("src");if(preview)preview.hidden=true;if(status)status.textContent="";}
             input?.addEventListener("change",()=>{clear();const f=input.files[0];if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5*1024*1024||!f.size){input.value="";status.textContent="Escolha uma imagem JPEG, PNG ou WebP de até 5 MB.";return;}url=URL.createObjectURL(f);preview.src=url;preview.hidden=false;status.textContent="Fotografia selecionada. Será enviada ao registrar a inspeção.";});
             document.getElementById("ps-foto-remover")?.addEventListener("click",()=>{input.value="";clear();});
-            formInspecao.addEventListener("reset",clear);
+            const fotoLocal=document.getElementById("ps-foto-local"),altLocal=document.getElementById("ps-alt-local");
+            function atualizarLocais(){const locais=expandirPeERegioes(obterPeObservado(),obterRegioesSelecionadas()).filter(l=>l!=="outro");for(const select of [fotoLocal,altLocal]){if(!select)continue;const anterior=select.value;select.replaceChildren(new Option("Selecione a região",""));for(const local of locais)select.add(new Option(window.PassoSeguroFotos?.traduzirLocal(local)||local,local));select.value=locais.includes(anterior)?anterior:locais.length===1?locais[0]:"";}}
+            formInspecao.addEventListener("change",atualizarLocais);formInspecao.addEventListener("click",()=>queueMicrotask(atualizarLocais));formInspecao.addEventListener("reset",()=>{clear();queueMicrotask(atualizarLocais);});atualizarLocais();
         }
     });
 
@@ -331,10 +333,12 @@
                 .filter(Boolean);
 
             const fotosSelecionadas = obterArquivosFoto();
-            if(fotosSelecionadas.length && (locaisExpandidos.length!==1 || locaisExpandidos[0]==="outro")) throw new Error("Para anexar fotografia, selecione um único pé e região.");
+            const localFotoEscolhido=document.getElementById("ps-foto-local")?.value || (locaisExpandidos.length===1?locaisExpandidos[0]:"");
+            if(fotosSelecionadas.length && (!locaisExpandidos.includes(localFotoEscolhido)||localFotoEscolhido==="outro")) throw new Error("Volte à etapa Fotografia e indique a região fotografada.");
             if(fotosSelecionadas.length && !window.PassoSeguroFotos?.enviar) throw new Error("Envio de fotografias indisponível. Tente novamente ou remova a foto.");
             const identificouAlteracao = alteracoesSelecionadas.length > 0;
-            if (identificouAlteracao && locaisExpandidos.length !== 1) throw new Error("Para localizar uma alteração corretamente, registre um pé e uma região por vez.");
+            const localAlteracao=document.getElementById("ps-alt-local")?.value || (locaisExpandidos.length===1?locaisExpandidos[0]:"");
+            if(identificouAlteracao && !locaisExpandidos.includes(localAlteracao)) throw new Error("Volte à etapa Fotografia e indique a região das alterações selecionadas. Se forem diferentes, registre separadamente.");
             const cobertura = document.getElementById("ps-cobertura")?.value;
             if (!["observada","parcial","nao_observada"].includes(cobertura)) throw new Error("Informe se conseguiu observar a região.");
             if (cobertura === "nao_observada" && identificouAlteracao) throw new Error("Selecione observação parcial se percebeu alguma alteração.");
@@ -379,7 +383,7 @@
                 for (const altLabel of alteracoesSelecionadas) {
                     const tipoAlteracao = normalizarTipoAlteracao(altLabel);
 
-                    for (const localPe of locaisExpandidos) {
+                    for (const localPe of [localAlteracao]) {
                         const localSeguro = normalizarLocalPe(localPe);
                         const chave = `${tipoAlteracao}::${localSeguro}`;
 
@@ -412,7 +416,7 @@
             let avisoFoto = "";
 
             if (arquivosFoto.length > 0 && window.PassoSeguroFotos?.enviar) {
-                const localFoto = locaisExpandidos[0];
+                const localFoto = localFotoEscolhido;
 
                 for (const arquivo of arquivosFoto) {
                     try {
