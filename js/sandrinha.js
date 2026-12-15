@@ -28,5 +28,14 @@ document.addEventListener("DOMContentLoaded",()=>{
  function renderQuiz(){const [q,opts,correct,explanation]=questions[qi];question.textContent=q;answers.replaceChildren();feedback.textContent="";opts.forEach((opt,i)=>{const b=document.createElement("button");b.type="button";b.className="btn-secundario";b.textContent=opt;b.onclick=()=>{feedback.textContent=(i===correct?"Muito bem! ":"Vamos revisar. ")+explanation;};answers.append(b);});}
  next.onclick=()=>{qi=(qi+1)%questions.length;renderQuiz();question.setAttribute("tabindex","-1");question.focus();};
  quiz.append(heading,question,answers,feedback,next);root.append(quiz);renderQuiz();
+ quiz.classList.add("ps-missao");
+ const mascot=document.createElement("div");mascot.className="ps-mascote-animado";mascot.setAttribute("aria-hidden","true");mascot.innerHTML='<svg viewBox="0 0 180 180" width="150" height="150"><circle cx="90" cy="90" r="85" fill="#e0f4ef"/><path d="M39 166 Q40 112 90 112 Q140 112 141 166" fill="#14675f"/><ellipse cx="90" cy="73" rx="43" ry="49" fill="#50372e"/><ellipse cx="90" cy="80" rx="33" ry="39" fill="#c98c67"/><path d="M55 66 Q58 22 100 34 Q125 38 127 68 Q97 65 83 48 Q73 65 55 66" fill="#50372e"/><g class="ps-olhos" fill="#302820"><ellipse cx="77" cy="80" rx="4" ry="5"/><ellipse cx="103" cy="80" rx="4" ry="5"/></g><path class="ps-sorriso" d="M80 98 Q90 109 100 98" fill="none" stroke="#713b32" stroke-width="3" stroke-linecap="round"/><path d="M76 121 L90 141 L104 121" fill="#fff"/><rect x="111" y="139" width="19" height="14" rx="3" fill="#fff"/><path d="M120 142v8m-4-4h8" stroke="#14675f" stroke-width="2"/></svg>';
+ heading.after(mascot);
+ const progress=document.createElement("p");progress.className="ps-missao-progresso";mascot.after(progress);
+ const read=document.createElement("button");read.type="button";read.className="btn-secundario";read.textContent="Ouvir pergunta";question.after(read);
+ read.onclick=()=>{if(!speech||!window.SpeechSynthesisUtterance){feedback.textContent="Leitura por voz indisponível. Utilize seu leitor de tela.";return;}stop();const u=new SpeechSynthesisUtterance(question.textContent+". "+Array.from(answers.children).map(b=>b.textContent).join(". "));u.lang="pt-BR";u.rate=.9;speech.speak(u);};
+ function refreshMission(){progress.textContent="Missão educativa: "+(qi+1)+" de "+questions.length;mascot.dataset.reacao="neutra";}
+ answers.addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")return;mascot.dataset.reacao=feedback.textContent.startsWith("Muito bem")?"positiva":"apoio";});
+ next.addEventListener("click",refreshMission);refreshMission();
  show();
 });
