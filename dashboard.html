@@ -763,7 +763,8 @@
                             Se houver ferida, alteração nova importante, pé quente, vermelho ou inchado, procure avaliação profissional prontamente. Não espere a próxima inspeção.
                         </div>
 
-                        <button type="submit" class="btn-primary">Registrar inspeção</button>
+                        <fieldset class="ps-foot-map"><legend>3. Fotografia do pé (opcional)</legend><p>Fotografe somente a região selecionada. Use um pé por registro quando anexar uma foto. A imagem serve para documentação, não para diagnóstico.</p><label for="foto-inspecao">Tirar foto ou escolher da galeria</label><input id="foto-inspecao" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" aria-describedby="ps-foto-ajuda"><p id="ps-foto-ajuda">No celular, escolha a câmera ou galeria se o aparelho oferecer essa opção. Até 5 MB.</p><img id="ps-foto-previa" hidden alt="Prévia da fotografia selecionada" style="max-width:100%;max-height:280px;object-fit:contain"><p id="ps-foto-status" role="status"></p><button type="button" id="ps-foto-remover" class="btn-secundario">Remover fotografia</button></fieldset>
+<button type="submit" class="btn-primary">Registrar inspeção</button>
                         <div id="mensagem-inspecao" class="message" role="status" aria-live="polite"></div>
 
                     </form>
