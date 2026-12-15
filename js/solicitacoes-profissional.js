@@ -8,6 +8,7 @@ try{
 const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user)throw Error();
 const {data:p,error:pe}=await db.from("profissionais").select("status").eq("id",user.id).maybeSingle();if(pe||p?.status!=="ativo")throw Error();
 const {data,error}=await db.from("vinculos_profissionais").select("id,status,created_at").eq("profissional_id",user.id).in("status",["pendente","ativo"]).order("created_at",{ascending:false}).limit(100);if(error)throw error;
+const total=document.getElementById("total-pacientes");if(total)total.textContent=String((data||[]).filter(v=>v.status==="ativo").length)+(data?.length===100?"+":"");
 for(const item of data||[]){
 const li=document.createElement("li");li.textContent=(item.status==="pendente"?"Solicitação pendente":"Vínculo ativo")+" — "+new Date(item.created_at).toLocaleDateString("pt-BR")+" — "+item.id;
 for(const [label,next] of item.status==="pendente"?[["Aceitar","ativo"],["Recusar","rejeitado"]]:[["Encerrar","encerrado"]]){
@@ -16,5 +17,5 @@ b.onclick=async()=>{if(!confirm(label+" este vínculo?"))return;li.querySelector
 }list.append(li);}
 status.textContent=data?.length?"Vínculos encontrados. Nenhum dado clínico foi carregado.":"Nenhum vínculo pendente ou ativo.";
 }catch{status.textContent="Não foi possível consultar os vínculos.";}finally{btn.disabled=false;}
-}btn.addEventListener("click",carregar);
+}btn.addEventListener("click",carregar);carregar();
 });
