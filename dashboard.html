@@ -890,7 +890,7 @@
 <!-- DEPENDÊNCIAS SUPABASE E SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/perfil.js"></script>
+<script src="js/perfil.js?rev=41"></script>
 <script src="js/inspecao.js?rev=10"></script>
 <script src="js/historico.js?rev=15"></script>
 <script src="js/orientacoes.js?rev=4"></script>
@@ -975,15 +975,17 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    window.addEventListener("pageshow", async e => { if(!e.persisted)return; const db=window.supabaseClient; if(!db)return; const {data,error}=await db.auth.getSession(); if(!error&&!data.session)location.replace("login.html"); });
     const btnSair = document.getElementById("btn-sair");
     if (btnSair) {
         btnSair.addEventListener("click", async function () {
             const supabase = window.supabaseClient || window.PASSO_SEGURO?.supabaseClient;
             if (supabase?.auth) {
-                await supabase.auth.signOut();
+                const {error}=await supabase.auth.signOut();
+                if(error){alert("Não foi possível sair. Verifique a conexão e tente novamente.");return;}
             }
             localStorage.removeItem("usuario_nome");
-            window.location.replace("login.html");
+            window.location.replace("login.html?saiu=1");
         });
     }
 });
