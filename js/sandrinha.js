@@ -14,5 +14,19 @@ document.addEventListener("DOMContentLoaded",()=>{
  document.querySelectorAll("[data-page],#btn-sair").forEach(b=>b.addEventListener("click",stop));
  for(const [id,cls] of [["ps-contrast","ps-high-contrast"],["ps-large","ps-large-text"]]){
  const btn=document.getElementById(id);if(!btn)continue;let enabled=false;try{enabled=localStorage.getItem(cls)==="1";}catch{}function apply(){document.body.classList.toggle(cls,enabled);btn.setAttribute("aria-pressed",String(enabled));}apply();btn.onclick=()=>{enabled=!enabled;apply();try{localStorage.setItem(cls,enabled?"1":"0");}catch{}};
- }show();
+ }
+ const quiz=document.createElement("section");quiz.setAttribute("aria-labelledby","ps-quiz-title");
+ const heading=document.createElement("h3");heading.id="ps-quiz-title";heading.textContent="Aprenda com a Sandrinha";
+ const question=document.createElement("p"),answers=document.createElement("div"),feedback=document.createElement("p"),next=document.createElement("button");feedback.setAttribute("role","status");next.type="button";next.className="btn-secundario";next.textContent="Próxima pergunta";
+ const questions=[
+ ["Se não conseguir observar uma região do pé, o que fazer?",["Pedir ajuda e registrar que não conseguiu observar","Registrar que está tudo bem"],0,"Uma região não observada tem condição desconhecida."],
+ ["Antes de calçar os sapatos, o que é importante?",["Examinar o interior","Não é necessário verificar"],0,"Verifique o interior do calçado e peça ajuda se necessário."],
+ ["Uma nova ferida apareceu. O que fazer?",["Esperar a próxima consulta","Procurar avaliação profissional prontamente"],1,"Uma nova ferida merece avaliação profissional prontamente."],
+ ["A ausência de dor garante que os pés estão bem?",["Sim","Não"],1,"A ausência de dor não garante ausência de alterações."],
+ ["Posso compartilhar minha senha com o cuidador?",["Não","Sim"],0,"Use mecanismos autorizados de acompanhamento, sem compartilhar senhas."]
+ ];let qi=0;
+ function renderQuiz(){const [q,opts,correct,explanation]=questions[qi];question.textContent=q;answers.replaceChildren();feedback.textContent="";opts.forEach((opt,i)=>{const b=document.createElement("button");b.type="button";b.className="btn-secundario";b.textContent=opt;b.onclick=()=>{feedback.textContent=(i===correct?"Muito bem! ":"Vamos revisar. ")+explanation;};answers.append(b);});}
+ next.onclick=()=>{qi=(qi+1)%questions.length;renderQuiz();question.setAttribute("tabindex","-1");question.focus();};
+ quiz.append(heading,question,answers,feedback,next);root.append(quiz);renderQuiz();
+ show();
 });
