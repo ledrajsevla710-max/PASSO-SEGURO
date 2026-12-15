@@ -763,7 +763,7 @@
                             Se houver ferida, alteração nova importante, pé quente, vermelho ou inchado, procure avaliação profissional prontamente. Não espere a próxima inspeção.
                         </div>
 
-                        </div><div data-ps-etapa="Fotografia"><fieldset class="ps-foot-map"><legend>3. Fotografia do pé (opcional)</legend><p>Fotografe somente a região selecionada. Use um pé por registro quando anexar uma foto. A imagem serve para documentação, não para diagnóstico.</p><label for="foto-inspecao">Tirar foto ou escolher da galeria</label><input id="foto-inspecao" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" aria-describedby="ps-foto-ajuda"><p id="ps-foto-ajuda">No celular, escolha a câmera ou galeria se o aparelho oferecer essa opção. Até 5 MB.</p><img id="ps-foto-previa" hidden alt="Prévia da fotografia selecionada" style="max-width:100%;max-height:280px;object-fit:contain"><p id="ps-foto-status" role="status"></p><button type="button" id="ps-foto-remover" class="btn-secundario">Remover fotografia</button></fieldset>
+                        </div><div data-ps-etapa="Fotografia"><fieldset class="ps-foot-map"><legend>3. Fotografia do pé (opcional)</legend><p>Você pode inspecionar várias regiões. Indique abaixo qual foi fotografada. A imagem serve para documentação, não para diagnóstico.</p><label for="ps-alt-local">Região das alterações marcadas (se houver)</label><select id="ps-alt-local" class="form-control"></select><p>Se as alterações estiverem em regiões diferentes, registre-as separadamente.</p><label for="ps-foto-local">Região da fotografia (se anexar)</label><select id="ps-foto-local" class="form-control"></select><label for="foto-inspecao">Tirar foto ou escolher da galeria</label><input id="foto-inspecao" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" aria-describedby="ps-foto-ajuda"><p id="ps-foto-ajuda">No celular, escolha a câmera ou galeria se o aparelho oferecer essa opção. Até 5 MB.</p><img id="ps-foto-previa" hidden alt="Prévia da fotografia selecionada" style="max-width:100%;max-height:280px;object-fit:contain"><p id="ps-foto-status" role="status"></p><button type="button" id="ps-foto-remover" class="btn-secundario">Remover fotografia</button></fieldset>
 </div><div data-ps-etapa="Revisão"><h3>Revise seu registro</h3><p id="ps-revisao"></p><button type="submit" class="btn-primary">Registrar inspeção</button></div>
                         <div id="mensagem-inspecao" class="message" role="status" aria-live="polite"></div>
 
@@ -942,7 +942,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/perfil.js"></script>
-<script src="js/inspecao.js?rev=9"></script>
+<script src="js/inspecao.js?rev=10"></script>
 <script src="js/historico.js"></script>
 <script src="js/orientacoes.js?rev=4"></script>
 <script src="js/foto.js"></script>
