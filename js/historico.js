@@ -980,7 +980,10 @@ function gerarOrientacaoOQueFazer(item = {}, alteracoes = [], qtdAlt = 0, peReso
         return ["ferimento", "secrecao", "secreção", "inchaco", "inchaço", "calor", "dor"].some((k) => t.includes(k));
     });
 
-    if (total > 0 || temUrgencia) {
+    if (temUrgencia || alts.some(a => /vermelhid[aã]o/i.test(String(a.tipo_alteracao || "")))) {
+        return "Procure avaliação profissional prontamente. Se houver febre, mal-estar importante ou piora rápida, procure atendimento de urgência. O aplicativo não realiza diagnóstico.";
+    }
+    if (total > 0) {
         return "Evite sobrecarga e atrito no local afetado, mantenha a área limpa/protegida conforme orientação da equipe e procure avaliação profissional de saúde para acompanhar a evolução.";
     }
 
@@ -1058,9 +1061,7 @@ function formatarDataHora(dataISO) {
 
 function escaparHTML(texto) {
     if (!texto) return "";
-    const div = document.createElement("div");
-    div.textContent = texto;
-    return div.innerHTML;
+    return String(texto).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\x27/g, "&#39;");
 }
 
 function mostrarNotificacaoHistorico(mensagem, tipo) {
