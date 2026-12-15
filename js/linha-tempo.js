@@ -21,6 +21,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  status.textContent=rows.length?"Registros mais recentes primeiro.":"Ainda não há registros. Você pode iniciar uma inspeção.";
  }catch{if(token===version)status.textContent="Não foi possível carregar seu acompanhamento. Tente atualizar.";}
  }
+ const imprimir=document.createElement("button");imprimir.type="button";imprimir.textContent="Imprimir acompanhamento exibido";imprimir.onclick=()=>{const janela=window.open("","_blank");if(!janela){status.textContent="Permita a abertura da janela de impressão.";return;}janela.opener=null;const doc=janela.document;doc.title="Passo Seguro — acompanhamento";const titulo=doc.createElement("h1");titulo.textContent="Passo Seguro — registros de autocuidado";const aviso=doc.createElement("p");aviso.textContent="Relatos do paciente, não constituem diagnóstico. Documento confidencial. Inclui somente os registros exibidos.";doc.body.append(titulo,aviso,doc.importNode(list,true));janela.focus();janela.print();};root.append(imprimir);
  root.querySelector("#ps-tempo-atualizar").onclick=()=>{limit=10;load();};root.querySelector("#ps-tempo-mais").onclick=()=>{limit+=10;load();};
  document.querySelectorAll('[data-page="historico"]').forEach(b=>b.addEventListener("click",()=>{limit=10;load();}));load();
 });
