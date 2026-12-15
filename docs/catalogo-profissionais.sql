@@ -29,6 +29,7 @@ begin
  if not found then raise exception 'Profissional não aprovado'; end if;
 end $$;
 revoke all on function ps_privado.catalogo_publicar(boolean) from public, anon;
+grant usage on schema ps_privado to authenticated;
 grant execute on function ps_privado.catalogo_publicar(boolean) to authenticated;
 create function public.catalogo_publicar(p_publicado boolean) returns void
 language sql security invoker set search_path='' as $$ select ps_privado.catalogo_publicar(p_publicado) $$;
@@ -36,7 +37,7 @@ revoke all on function public.catalogo_publicar(boolean) from public, anon;
 grant execute on function public.catalogo_publicar(boolean) to authenticated;
 create function ps_privado.catalogo_sincronizar() returns trigger language plpgsql security definer set search_path='' as $$
 begin
- update public.catalogo_profissionais set nome_exibicao=new.nome_completo, especialidade=new.especialidade, cidade=new.cidade, uf=new.uf, publicado=publicado and new.status='ativo' where id=new.id;
+ update public.catalogo_profissionais set nome_exibicao=new.nome_completo, especialidade=new.especialidade, cidade=new.cidade, uf=new.uf, publicado=publicado and coalesce(new.status='ativo',false) where id=new.id;
  return new;
 end $$;
 revoke all on function ps_privado.catalogo_sincronizar() from public, anon, authenticated;
