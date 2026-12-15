@@ -31,9 +31,9 @@ document.addEventListener("DOMContentLoaded",()=>{
  for(const value of ["esquerdo","direito"]){
  const col=document.createElement("div");col.className="ps-foot-column";const title=document.createElement("h3");title.textContent="Pé "+value;col.append(title);
  const picture=document.createElement("div");picture.className="ps-foot-desenho";picture.setAttribute("aria-hidden","true");picture.innerHTML='<svg viewBox="0 0 120 210" width="120" height="210"><g transform="'+(value==="direito"?"translate(120 0) scale(-1 1)":"translate(0 0)")+'" fill="#d9eee7" stroke="#14675f" stroke-width="2">'+outline+'<path d="M33 64 Q62 81 88 64 M38 145 Q60 133 82 145" fill="none" stroke-dasharray="4 3"/></g></svg>';col.append(picture);
- for(const [key,label] of [["planta","Planta"],["calcanhar","Calcanhar"],["entre_dedos","Entre os dedos"],["dorso","Dorso (parte superior)"]]){
- const b=document.createElement("button");b.type="button";b.className="ps-region";b.dataset.side=value;b.dataset.area=key;b.textContent=label;b.setAttribute("aria-label",label+" do pé "+value);b.onclick=()=>{side.value=value;region.value=key;side.dispatchEvent(new Event("change",{bubbles:true}));region.dispatchEvent(new Event("change",{bubbles:true}));};col.append(b);
+ for(const [key,label] of [["dedos","Dedos"],["planta","Planta"],["calcanhar","Calcanhar"],["entre_dedos","Entre os dedos"],["dorso","Dorso (parte superior)"]]){
+ const b=document.createElement("button");b.type="button";b.className="ps-region";b.dataset.side=value;b.dataset.area=key;b.textContent=label;b.setAttribute("aria-label",label+" do pé "+value);b.onclick=()=>{if(side.value!==value){for(const o of region.options)o.selected=false;side.value=value;}const opt=[...region.options].find(o=>o.value===key);if(opt)opt.selected=!opt.selected;side.dispatchEvent(new Event("change",{bubbles:true}));region.dispatchEvent(new Event("change",{bubbles:true}));};col.append(b);
  }grid.append(col);}
- function sync(){panel.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.side===side.value&&b.dataset.area===region.value)));}
+ function sync(){panel.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.side===side.value&&[...region.selectedOptions].some(o=>o.value===b.dataset.area))));}
  side.addEventListener("change",sync);region.addEventListener("change",sync);side.closest(".form-grid").before(panel);side.form?.addEventListener("reset",()=>setTimeout(sync,0));sync();
 });
