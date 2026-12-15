@@ -32,6 +32,7 @@
 
         if (formLogin) {
             verificarSessaoExistente();
+            window.addEventListener("pageshow", e => { if(e.persisted) verificarSessaoExistente(); });
             formLogin.addEventListener("submit", lidarComLogin);
         }
 
@@ -135,7 +136,7 @@
             const { data, error } = await supabase.auth.getSession();
             if (error) throw error;
 
-            if (data.session) {
+            if (data.session && !new URLSearchParams(location.search).has("saiu")) {
                 if(await encaminharProfissional(supabase,data.session.user))return;
                 window.location.replace("dashboard.html");
             }
