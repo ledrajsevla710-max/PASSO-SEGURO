@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 2026-12-16 — Revisão 48: narração integrada e inspeção guiada
+- Removida a repetição do aviso de voz indisponível no texto da inspeção e adotado um aviso separado.
+- Inspeção guiada sincronizada com as quatro etapas reais do formulário e player compacto com leitura automática configurável.
+- Material educativo completo reorganizado em cartões expansíveis, com narração ao abrir uma orientação quando ativada.
+- Preferência de narração compartilhada entre jornada, inspeção e material completo; interrupção de reprodução concorrente e ao navegar.
+- Mantidas as 79 gravações Helena da jornada; catálogo de dez falas complementares preparado para síntese local e futura integração. Voz do dispositivo como alternativa enquanto os MP3 complementares não estão disponíveis.
+
 ## 2026-12-16 — Narração unificada da Sandrinha
 - Substituição das 49 gravações anteriores e inclusão das 30 falas restantes pelo pacote Helena fornecido pelo desenvolvedor; 79 MP3 para 79 falas distintas.
 - Manifesto e mapa de reprodução sincronizados para todos os seis módulos, perguntas, respostas e encerramentos.

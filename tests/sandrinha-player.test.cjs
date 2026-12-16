@@ -23,8 +23,8 @@ function Utterance(t){this.text=t}
 const speech={getVoices:()=>[],speak(u){spoken.push(u.text);speechUtterance=u;u.onstart?.()},cancel(){speechUtterance=null},pause(){speechUtterance?.onpause?.()},resume(){speechUtterance?.onresume?.()}};
 function boot(){
   const root=new Element('section'),body=new Element('body'),contrast=new Element('button'),large=new Element('button');
-  const doc={getElementById:id=>({'ps-sandrinha':root,'ps-contrast':contrast,'ps-large':large}[id]??null),body,querySelectorAll:()=>[],createElement:t=>new Element(t),addEventListener:(e,cb)=>cb()};
-  listeners={}; const ctx={document:doc,window:{Audio,speechSynthesis:speech,SpeechSynthesisUtterance:Utterance,addEventListener:(e,fn)=>listeners[e]=fn},Audio,SpeechSynthesisUtterance:Utterance,localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},console};
+  const docListeners={};const doc={dispatchEvent:e=>{for(const cb of docListeners[e.type]||[])cb(e);},getElementById:id=>({'ps-sandrinha':root,'ps-contrast':contrast,'ps-large':large}[id]??null),body,querySelectorAll:()=>[],createElement:t=>new Element(t),addEventListener:(e,cb)=>{if(e==="DOMContentLoaded")cb();else(docListeners[e]??=[]).push(cb);}};
+  listeners={}; const ctx={document:doc,CustomEvent:class{constructor(type,opts){this.type=type;this.detail=opts?.detail;}},window:{Audio,speechSynthesis:speech,SpeechSynthesisUtterance:Utterance,addEventListener:(e,fn)=>listeners[e]=fn},Audio,SpeechSynthesisUtterance:Utterance,localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},console};
   vm.createContext(ctx);vm.runInContext(source,ctx);return {root,body,contrast,large};
 }
 function name(root,n){const button=root.querySelectorAll('button').find(b=>b.textContent===n||b.getAttribute('aria-label')===n);assert(button,'button missing: '+n);return button}

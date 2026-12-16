@@ -1,2 +1,20 @@
-function psVozGuia(u){const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^pt[-_]br$/i.test(v.lang)&&/\b(francisca|maria|luciana|helo[ií]sa|fernanda|vit[oó]ria|camila|let[ií]cia|raquel|female|feminina)\b/i.test(v.name));if(!voice)return false;u.voice=voice;u.lang=voice.lang;u.rate=.9;u.pitch=1;return true;}
-document.addEventListener("DOMContentLoaded",()=>{const root=document.getElementById("ps-inspecao-guia");if(!root)return;const steps=["Escolha o pé e a região que deseja registrar. Se precisar, solicite ajuda.","Informe se conseguiu observar toda a região, apenas uma parte ou se não conseguiu observar.","Marque somente as alterações percebidas. Se não conseguiu observar, não conclua que está tudo bem.","Revise as informações e registre. Se perceber ferida nova, calor, vermelhidão ou inchaço, procure avaliação profissional prontamente."];let i=0;const speech=window.speechSynthesis,txt=document.getElementById("ps-guia-texto");function show(){speech?.cancel();txt.textContent="Etapa "+(i+1)+" de "+steps.length+". "+steps[i];document.getElementById("ps-guia-anterior").disabled=i===0;document.getElementById("ps-guia-proxima").disabled=i===steps.length-1;}document.getElementById("ps-guia-anterior").onclick=()=>{if(i>0){i--;show();}};document.getElementById("ps-guia-proxima").onclick=()=>{if(i<steps.length-1){i++;show();}};document.getElementById("ps-guia-ouvir").onclick=()=>{if(!speech||!window.SpeechSynthesisUtterance){txt.textContent+=" Leitura por voz indisponível.";return;}speech.cancel();const u=new SpeechSynthesisUtterance(txt.textContent);if(!psVozGuia(u)){txt.textContent+=" Voz feminina em português indisponível. Utilize o texto.";return;}speech.speak(u);};document.getElementById("ps-guia-parar").onclick=()=>speech?.cancel();document.querySelectorAll("[data-page],#btn-sair").forEach(b=>b.addEventListener("click",()=>speech?.cancel()));show();});
+const PS_INSPECAO_GUIA_FALAS=Object.freeze([
+  "Escolha o pé e a região que deseja registrar. Se precisar, solicite ajuda.",
+  "Informe se conseguiu observar toda a região, apenas uma parte ou se não conseguiu observar. Marque somente as alterações percebidas. Se não conseguiu observar, não conclua que está tudo bem.",
+  "Você pode inspecionar várias regiões. Indique abaixo qual foi fotografada. A imagem serve para documentação, não para diagnóstico.",
+  "Revise as informações e registre. Se perceber ferida nova, calor, vermelhidão ou inchaço, procure avaliação profissional prontamente."
+]);
+const PS_INSPECAO_GUIA_GRAVACOES=Object.freeze({});
+document.addEventListener("DOMContentLoaded",()=>{
+  const root=document.getElementById("ps-inspecao-guia"),form=document.getElementById("form-inspecao"),txt=document.getElementById("ps-guia-texto"),progress=document.getElementById("ps-guia-progresso"),host=document.getElementById("ps-guia-player");
+  if(!root||!form||!txt||!progress||!host||!window.PSNarracaoAuxiliar)return;
+  let index=0;
+  const labels=["Região observada","Observação","Fotografia opcional","Revisão"];
+  const player=window.PSNarracaoAuxiliar.criar("inspecao",()=>"Etapa "+(index+1)+" de 4. "+PS_INSPECAO_GUIA_FALAS[index],()=>PS_INSPECAO_GUIA_GRAVACOES[index+1]||null);
+  host.append(player.root);
+  function show(i,narrate=false){if(!Number.isInteger(i)||i<0||i>=4)return;player.stop();index=i;progress.textContent="Etapa "+(i+1)+" de 4 · "+labels[i];txt.textContent=PS_INSPECAO_GUIA_FALAS[i];if(narrate&&player.auto()&&document.getElementById("page-inspecao")?.classList.contains("active"))player.start();}
+  form.addEventListener("ps:inspecao-etapa",e=>show(e.detail?.index,e.detail?.narrate===true));
+  document.addEventListener("ps:pagina",e=>{if(e.detail?.destino==="inspecao"&&e.detail?.porAcao&&player.auto())player.start();else if(e.detail?.destino!=="inspecao")player.stop();});
+  document.querySelectorAll("[data-page],#btn-sair").forEach(b=>b.addEventListener("click",()=>player.stop()));
+  show(Number(form.dataset.psEtapaAtual)||0);
+});

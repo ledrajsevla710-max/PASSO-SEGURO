@@ -8,6 +8,8 @@
 
 const OrientacoesModule = {
   escalaFonte: 1.15, // Padrão ampliado para facilitar a leitura
+  players: new Map(),
+  gravacoes: Object.freeze({}),
 
   diretrizes: [
     {
@@ -128,133 +130,49 @@ const OrientacoesModule = {
   },
 
   pararFala() {
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    this.players.forEach(player=>player.stop());
+  },
+
+  textoOrientacao(item) {
+    const pontos = item.pontosChave?.length ? " Pontos principais: "+item.pontosChave.join(". ")+ "." : "";
+    return item.titulo+". "+item.resumo+" "+item.descricao+pontos;
   },
 
   lerOrientacao(id) {
-    if (!("speechSynthesis" in window)) {
-      alert("Seu navegador não suporta leitura em voz alta.");
-      return;
-    }
-
-    const item = this.diretrizes.find((d) => d.id === id);
-    if (!item) return;
-
-    window.speechSynthesis.cancel();
-
-    const pontosTexto = Array.isArray(item.pontosChave) && item.pontosChave.length > 0
-      ? ` Pontos principais: ${item.pontosChave.join(". ")}.`
-      : "";
-
-    const fala = new SpeechSynthesisUtterance(
-      `${item.titulo}. ${item.resumo} ${item.descricao}${pontosTexto}`
-    );
-    fala.lang = "pt-BR";
-    fala.rate = 0.95; // Um pouco mais pausado para facilitar compreensão
-
-    if(typeof psVozSandrinha==="function" && psVozSandrinha(fala)) window.speechSynthesis.speak(fala); else alert("Voz feminina em português indisponível. Consulte o texto.");
-  },
-
-  garantirBarraAcessibilidade(container) {
-    if (document.getElementById("barra-acessibilidade-orientacoes")) return;
-
-    const barra = document.createElement("div");
-    barra.id = "barra-acessibilidade-orientacoes";
-    barra.setAttribute("role", "region");
-    barra.setAttribute("aria-label", "Controles de acessibilidade e tamanho da letra");
-    barra.style.cssText =
-      "display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:16px;background:#e9f5f1;border:2px solid #14675f;border-radius:12px;";
-
-    barra.innerHTML = `
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <strong style="color:#104d47;font-size:1rem;">Tamanho da letra:</strong>
-        <button type="button" id="btn-fonte-menos" aria-label="Diminuir tamanho da letra"
-          style="padding:8px 14px;border-radius:8px;border:1px solid #14675f;background:#ffffff;color:#14675f;font-weight:700;cursor:pointer;font-size:1rem;">
-          A-
-        </button>
-        <button type="button" id="btn-fonte-padrao" aria-label="Restaurar tamanho da letra"
-          style="padding:8px 14px;border-radius:8px;border:1px solid #14675f;background:#ffffff;color:#14675f;font-weight:700;cursor:pointer;font-size:1rem;">
-          A
-        </button>
-        <button type="button" id="btn-fonte-mais" aria-label="Aumentar tamanho da letra"
-          style="padding:8px 14px;border-radius:8px;border:1px solid #14675f;background:#14675f;color:#ffffff;font-weight:700;cursor:pointer;font-size:1rem;">
-          A+
-        </button>
-        <span id="indicador-tamanho-fonte" style="font-weight:700;color:#0f172a;margin-left:4px;">
-          ${Math.round(this.escalaFonte * 100)}%
-        </span>
-      </div>
-      <button type="button" id="btn-parar-voz" aria-label="Parar leitura em voz alta"
-        style="padding:8px 14px;border-radius:8px;border:1px solid #0f172a;background:#ffffff;color:#0f172a;font-weight:600;cursor:pointer;font-size:0.95rem;">
-        <i class="fas fa-volume-mute" aria-hidden="true"></i> Parar voz
-      </button>
-    `;
-
-    container.parentNode.insertBefore(barra, container);
-
-    document.getElementById("btn-fonte-menos")?.addEventListener("click", () => this.alterarTamanhoFonte(-0.1));
-    document.getElementById("btn-fonte-padrao")?.addEventListener("click", () => {
-      this.escalaFonte = 1.15;
-      this.aplicarEscalaFonte();
-    });
-    document.getElementById("btn-fonte-mais")?.addEventListener("click", () => this.alterarTamanhoFonte(0.1));
-    document.getElementById("btn-parar-voz")?.addEventListener("click", () => this.pararFala());
+    this.players.get(id)?.start();
   },
 
   renderizarCards(lista = this.diretrizes) {
     const container = document.getElementById("container-orientacoes");
     if (!container) return;
-
-    container.innerHTML = "";
-
-    if (!Array.isArray(lista) || lista.length === 0) {
-      container.innerHTML = `
-        <div class="orientation-item" style="border:2px solid #14675f;border-radius:12px;padding:18px;background:#ffffff;">
-          <p style="margin:0;color:#0f172a;font-size:1.05rem;">Nenhuma orientação encontrada para o filtro informado.</p>
-        </div>
-      `;
-      return;
+    this.players.forEach(player=>player.destroy());this.players.clear();
+    container.replaceChildren();
+    if (!Array.isArray(lista) || !lista.length) {
+      const p=document.createElement("p");p.textContent="Nenhuma orientação encontrada.";container.append(p);return;
     }
 
-    lista.forEach((item) => {
-      const card = document.createElement("div");
-      card.className = "orientation-item";
-      card.style.cssText =
-        "border:2px solid #cde2da;border-radius:14px;padding:20px;margin-bottom:16px;background:#ffffff;";
-
-      const pontosHtml = Array.isArray(item.pontosChave) && item.pontosChave.length > 0
-        ? `<ul style="margin:12px 0 14px;padding-left:22px;color:#0f172a;font-size:1.05rem;line-height:1.6;">
-            ${item.pontosChave.map((p) => `<li style="margin-bottom:6px;">${this.escaparHTML(p)}</li>`).join("")}
-           </ul>`
-        : "";
-
-      card.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <h3 style="margin:0;color:#104d47;font-size:1.3rem;line-height:1.35;">
-            <i class="${this.escaparHTML(item.icone)}" aria-hidden="true"></i>
-            ${this.escaparHTML(item.titulo)}
-          </h3>
-          <span style="background:#e9f5f1;color:#14675f;border:1px solid #9bbab1;padding:4px 12px;border-radius:999px;font-size:0.9rem;font-weight:700;">
-            ${this.escaparHTML(item.categoria || "Prevenção")}
-          </span>
-        </div>
-        <p style="margin:8px 0;color:#0f172a;font-size:1.12rem;line-height:1.5;">
-          <strong>${this.escaparHTML(item.resumo)}</strong>
-        </p>
-        <p class="orientacao-detalhe" style="margin:8px 0 0;color:#1e293b;font-size:1.05rem;line-height:1.6;">
-          ${this.escaparHTML(item.descricao)}
-        </p>
-        ${pontosHtml}
-        <button type="button" onclick="OrientacoesModule.lerOrientacao(${item.id})"
-          aria-label="Ouvir em voz alta: ${this.escaparHTML(item.titulo)}"
-          style="padding:10px 16px;border-radius:10px;border:2px solid #14675f;background:#e9f5f1;color:#14675f;font-weight:700;font-size:1rem;cursor:pointer;">
-          <i class="fas fa-volume-up" aria-hidden="true"></i> Ouvir esta orientação
-        </button>
-      `;
-
-      container.appendChild(card);
+    lista.forEach(item=>{
+      const card=document.createElement("details");card.className="orientation-item ps-material-card";
+      const summary=document.createElement("summary");summary.className="ps-material-summary";
+      const titulo=document.createElement("strong");titulo.textContent=item.titulo;
+      const resumo=document.createElement("span");resumo.textContent=item.resumo;summary.append(titulo,resumo);
+      const panel=document.createElement("div");panel.className="ps-material-panel";
+      const detalhe=document.createElement("p");detalhe.textContent=item.descricao;panel.append(detalhe);
+      if(item.pontosChave?.length){
+        const ul=document.createElement("ul");item.pontosChave.forEach(p=>{const li=document.createElement("li");li.textContent=p;ul.append(li);});panel.append(ul);
+      }
+      const player=window.PSNarracaoAuxiliar?.criar("material-"+item.id,()=>this.textoOrientacao(item),()=>this.gravacoes[item.id]||null);
+      if(player){panel.append(player.root);this.players.set(item.id,player);}
+      card.append(summary,panel);container.append(card);
+      summary.addEventListener("click",e=>{
+        e.preventDefault();
+        const opening=!card.open;
+        this.pararFala();
+        container.querySelectorAll("details.ps-material-card").forEach(other=>{if(other!==card)other.open=false;});
+        card.open=opening;
+        if(opening&&player?.auto())player.start();
+      });
+      card.addEventListener("toggle",()=>{if(!card.open)player?.stop();});
     });
   },
 
@@ -296,6 +214,9 @@ const OrientacoesModule = {
     // Acessibilidade centralizada nos controles do painel.
     this.renderizarCards(this.diretrizes);
     this.configurarBusca();
+    container.closest('details')?.addEventListener('toggle',e=>{if(e.target===container.closest('details')&&!e.target.open)this.pararFala();});
+    document.addEventListener('ps:pagina',e=>{if(e.detail?.destino!=='orientacoes')this.pararFala();});
+    document.querySelectorAll('[data-page],#btn-sair').forEach(b=>b.addEventListener('click',()=>this.pararFala()));
   }
 };
 

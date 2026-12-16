@@ -1,4 +1,4 @@
-function psVozSandrinha(u){const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>/^pt[-_]br$/i.test(v.lang)&&/let[ií]cia/i.test(v.name))||voices.find(v=>/^pt[-_]br$/i.test(v.lang)&&/\b(francisca|maria|luciana|helo[ií]sa|fernanda|vit[oó]ria|camila|let[ií]cia|raquel|female|feminina)\b/i.test(v.name));if(!voice)return false;u.voice=voice;u.lang=voice.lang;u.rate=.9;u.pitch=1;return true;}
+function psVozSandrinha(u){if(window.PSNarracaoAuxiliar)return window.PSNarracaoAuxiliar.voz(u,window.speechSynthesis);u.lang="pt-BR";return true;}
 document.addEventListener("DOMContentLoaded",()=>{
 const root=document.getElementById("ps-sandrinha");if(!root)return;
 const groups={"Inspeção diária":["Observe os pés diariamente, inclusive a planta e o calcanhar.","Observe entre os dedos. Se não conseguir ver alguma região, peça ajuda.","Registre somente o que conseguiu observar. Uma região não observada tem condição desconhecida.","Compare registros anteriores apenas para documentar mudanças, não para diagnosticar."],"Higiene e pele":["Lave os pés com água morna e sabonete suave. Evite água quente.","Seque delicadamente, inclusive entre os dedos.","Se a pele estiver seca, converse com a equipe sobre hidratante adequado. Evite aplicá-lo entre os dedos.","Evite deixar os pés de molho por períodos prolongados."],"Calçados e proteção":["Evite andar descalço, inclusive dentro de casa.","Examine o interior dos calçados antes de usá-los. Peça ajuda se necessário.","Use meias limpas e calçados adequados, sem apertar os pés.","Converse com a equipe sobre calçados terapêuticos e palmilhas indicadas para você."],"Unhas e calos":["Peça orientação profissional para o cuidado das unhas, especialmente se tiver dificuldade de enxergar.","Não corte calos nem use produtos para removê-los por conta própria.","Evite bolsas de água quente e aquecedores diretamente nos pés."],"Quando procurar ajuda":["Uma nova ferida precisa de avaliação profissional prontamente. Não espere pela próxima consulta.","Vermelhidão, calor ou inchaço novos precisam de avaliação profissional prontamente.","Se houver febre, mal-estar importante ou piora rápida associada a alterações nos pés, procure atendimento de urgência.","A ausência de dor não garante que os pés estejam bem."],"Acompanhamento e acessibilidade":["Mesmo após a cicatrização, mantenha o acompanhamento com a equipe de saúde.","Leve seus registros às consultas para ajudar na comunicação.","Peça apoio de uma pessoa de confiança quando não conseguir inspecionar os pés.","Não compartilhe sua senha. Utilize somente os mecanismos autorizados de acompanhamento.","O aplicativo não é um serviço de emergência nem substitui avaliação profissional."]};
@@ -137,7 +137,7 @@ function speakDevice(t,v){
   if(!speech||!window.SpeechSynthesisUtterance){setPlayback("unavailable");return;}
   setPlayback("loading");
   try{
-    const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";psVozSandrinha(u);
+    const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";if(!psVozSandrinha(u)){setPlayback("unavailable");return;}
     u.onstart=u.onresume=()=>{if(v!==version)return;if(playbackState==="paused"){speech.pause();return;}setPlayback("playing");animateSpeech(true);};
     u.onpause=()=>{if(v===version){setPlayback("paused");animateSpeech(false);}};
     u.onend=()=>{if(v===version){setPlayback("idle");animateSpeech(false);}};
@@ -153,7 +153,7 @@ function playRecording(r){
   try{const p=r.audio.play();if(p&&typeof p.catch==="function")p.catch(()=>{if(activeRecording===r&&r.attempt===attempt&&!r.paused)fallbackRecording(r);});}catch{if(activeRecording===r&&r.attempt===attempt&&!r.paused)fallbackRecording(r);}
 }
 function speak(t){
-  stop();const v=version;const src=Object.prototype.hasOwnProperty.call(recordings,t)?recordings[t]:null;
+  stop();document.dispatchEvent(new CustomEvent("ps:narracao-iniciar",{detail:{origem:"jornada"}}));const v=version;const src=Object.prototype.hasOwnProperty.call(recordings,t)?recordings[t]:null;
   if(!src||!window.Audio){speakDevice(t,v);return;}
   let a;try{a=new Audio(src+"?rev="+AUDIO_REVISION);}catch{speakDevice(t,v);return;}
   const r={audio:a,text:t,version:v,attempt:0,paused:false,failed:false};activeRecording=r;a.preload="auto";
@@ -166,7 +166,7 @@ function speak(t){
 function audioPlayer(narration){
   const box=el("div");box.className="ps-audio-player";box.setAttribute("role","group");box.setAttribute("aria-label","Controles de narração");
   const automatic=button("",()=>{
-    autoAudio=!autoAudio;try{localStorage.setItem("ps-sandrinha-auto-audio",autoAudio?"1":"0");}catch{}
+    autoAudio=!autoAudio;try{localStorage.setItem("ps-sandrinha-auto-audio",autoAudio?"1":"0");}catch{}document.dispatchEvent(new CustomEvent("ps:narracao-preferencia",{detail:{origem:"jornada",ativada:autoAudio}}));
     syncPlayer();if(autoAudio)speak(narration);else stop();
   });
   automatic.className="ps-audio-switch";automatic.setAttribute("role","switch");automatic.setAttribute("aria-label","Narração automática");
@@ -238,6 +238,8 @@ function render(narrate=false,moveFocus=false){
   panel.append(primaryButton("Continuar",()=>{step++;answer=-1;checked=false;if(step>=total){done.add(topic);save();mode="finish";}render(true,true);}));
   if(moveFocus)reveal(feedback||heading);if(narrate&&autoAudio)speak(narration);
 }
+document.addEventListener("ps:narracao-iniciar",e=>{if(e.detail?.origem!=="jornada")stop();});
+document.addEventListener("ps:narracao-preferencia",e=>{if(e.detail?.origem==="jornada"||typeof e.detail?.ativada!=="boolean")return;autoAudio=e.detail.ativada;if(!autoAudio)stop();else syncPlayer();});
 document.querySelectorAll("[data-page],#btn-sair").forEach(b=>b.addEventListener("click",stop));window.addEventListener("pagehide",stop);window.addEventListener("popstate",stop);window.addEventListener("hashchange",stop);
 for(const [id,cls] of [["ps-contrast","ps-high-contrast"],["ps-large","ps-large-text"]]){const b=document.getElementById(id);if(!b)continue;let enabled=false;try{enabled=localStorage.getItem(cls)==="1";}catch{}const apply=()=>{document.body.classList.toggle(cls,enabled);b.setAttribute("aria-pressed",String(enabled));};apply();b.onclick=()=>{enabled=!enabled;apply();try{localStorage.setItem(cls,enabled?"1":"0");}catch{}};}
 render();if(db)db.auth.getUser().then(({data})=>{if(!data?.user)return;key="ps-jornada-v1-"+data.user.id;try{done=new Set(JSON.parse(localStorage.getItem(key)||"[]").filter(i=>Number.isInteger(i)&&i>=0&&i<names.length));}catch{}if(mode==="map")render();}).catch(()=>{});

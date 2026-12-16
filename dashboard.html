@@ -608,6 +608,57 @@ body.ps-high-contrast #ps-sandrinha button:focus-visible{outline:3px solid #ffdf
   body.ps-large-text #ps-sandrinha .ps-audio-actions{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){#ps-sandrinha .ps-audio-switch-track::after{transition:none}}
+</style><style id="ps-inspecao-guia-acessibilidade">
+#ps-inspecao-guia{min-width:0;border:1px solid #b9d9cb;border-radius:15px;background:#f7fbf9;padding:14px;margin:0 0 16px}
+#ps-inspecao-guia legend{color:#104d47;font-weight:750;line-height:1.4;padding:0 5px}
+#ps-inspecao-guia .ps-guia-progresso{color:#17685c;font-size:.95rem;font-weight:700;line-height:1.4;margin:0 0 8px}
+#ps-inspecao-guia #ps-guia-texto{color:#123b35;font-size:1.15rem;line-height:1.55;font-weight:550;overflow-wrap:anywhere;margin:0 0 12px}
+#ps-inspecao-guia .ps-guia-ouvir{display:inline-flex;justify-content:center;align-items:center;min-height:48px;max-width:100%;font-size:1rem;font-weight:700;border:1px solid #14675f;background:#14675f;color:#fff;padding:9px 16px;margin:0}
+#ps-inspecao-guia #ps-guia-status{font-size:.95rem;line-height:1.5;color:#245347;margin:10px 0 0}
+#ps-inspecao-guia #ps-guia-status[hidden]{display:none!important}
+#ps-inspecao-guia button:focus-visible{outline:3px solid #0759b5;outline-offset:3px}
+body.ps-large-text #ps-inspecao-guia #ps-guia-texto{font-size:1.45rem;line-height:1.6}
+body.ps-large-text #ps-inspecao-guia :is(.ps-guia-progresso,.ps-guia-ouvir,#ps-guia-status){font-size:1.2rem}
+body.ps-high-contrast #ps-inspecao-guia{background:#000!important;border:2px solid #fff!important}
+body.ps-high-contrast #ps-inspecao-guia :is(legend,p){color:#fff!important}
+body.ps-high-contrast #ps-inspecao-guia .ps-guia-ouvir{background:#fff!important;color:#000!important;border-color:#fff!important}
+body.ps-high-contrast #ps-inspecao-guia button:focus-visible{outline-color:#ffdf00}
+@media(max-width:600px){#ps-inspecao-guia{padding:12px}}
+</style><style id="ps-narracao-auxiliar-css">
+.ps-audio-aux{background:#e9f5f1;border:1px solid #bedbd1;border-radius:12px;padding:8px 10px;margin:10px 0 0;min-width:0}
+.ps-audio-aux button{font:inherit;font-weight:700;font-size:1rem;min-height:48px;max-width:100%;border-radius:9px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.ps-audio-aux .ps-aux-switch{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;background:transparent;border:0;color:#104d47;text-align:left}
+.ps-aux-track{position:relative;width:46px;height:26px;background:#65766f;border:1px solid transparent;border-radius:999px;box-sizing:border-box}
+.ps-aux-track::after{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%}
+.ps-aux-switch[aria-checked=true] .ps-aux-track{background:#14675f}
+.ps-aux-switch[aria-checked=true] .ps-aux-track::after{transform:translateX(20px)}
+.ps-aux-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:1px solid #bedbd1;margin-top:2px;padding-top:8px}
+.ps-audio-aux .ps-aux-main,.ps-audio-aux .ps-aux-repeat{margin:0;width:100%;min-width:0;padding:8px 5px;border:1px solid #38766b}
+.ps-audio-aux .ps-aux-main{background:#14675f;color:#fff}
+.ps-audio-aux .ps-aux-repeat{background:#fff;color:#104d47}
+.ps-aux-status{color:#245347;font-size:.95rem;line-height:1.5;margin:9px 0 0}
+.ps-aux-status[hidden]{display:none!important}
+.ps-audio-aux button:focus-visible,.ps-material-summary:focus-visible{outline:3px solid #0759b5;outline-offset:3px}
+#container-orientacoes .ps-material-card{margin-top:10px;padding:12px 14px;border:1px solid #b9d9cb;border-radius:12px;min-width:0;background:white}
+#container-orientacoes .ps-material-summary{display:block;position:relative;cursor:pointer;padding:8px 26px 8px 0;min-height:48px;list-style:none;color:#104d47;line-height:1.45}
+#container-orientacoes .ps-material-summary::-webkit-details-marker{display:none}
+#container-orientacoes .ps-material-summary::after{content:"+";position:absolute;right:0;top:8px;font-size:1.4rem;font-weight:700}
+#container-orientacoes details[open]>.ps-material-summary::after{content:"−"}
+#container-orientacoes .ps-material-summary strong{display:block;font-size:1.15rem}
+#container-orientacoes .ps-material-summary span{display:block;font-size:1rem;margin-top:6px;color:#174d43}
+#container-orientacoes .ps-material-panel{color:#123b35;font-size:1.05rem;line-height:1.6;border-top:1px solid #bedbd1;padding-top:12px}
+#container-orientacoes .ps-material-panel p,#container-orientacoes .ps-material-panel li{font-size:1.05rem;line-height:1.6;color:inherit}
+#container-orientacoes .ps-material-panel ul{padding-left:21px}
+body.ps-large-text .ps-audio-aux button,body.ps-large-text #container-orientacoes :is(.ps-material-summary strong,.ps-material-summary span,.ps-material-panel p,.ps-material-panel li){font-size:1.2rem;line-height:1.6}
+body.ps-high-contrast :is(.ps-audio-aux,#container-orientacoes .ps-material-card){background:#000!important;color:#fff!important;border:2px solid #fff!important}
+body.ps-high-contrast :is(.ps-aux-status,.ps-aux-switch,#container-orientacoes .ps-material-summary,#container-orientacoes .ps-material-panel,#container-orientacoes .ps-material-summary span){color:#fff!important}
+body.ps-high-contrast .ps-audio-aux .ps-aux-main{background:#fff!important;color:#000!important;border-color:#fff!important}
+body.ps-high-contrast .ps-audio-aux .ps-aux-repeat{background:#000!important;color:#fff!important;border:2px solid #fff!important}
+body.ps-high-contrast .ps-aux-track{background:#000;border-color:#fff}
+body.ps-high-contrast .ps-aux-switch[aria-checked=true] .ps-aux-track{background:#fff}
+body.ps-high-contrast .ps-aux-switch[aria-checked=true] .ps-aux-track::after{background:#000}
+body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .ps-material-summary:focus-visible{outline-color:#ffdf00}
+@media(max-width:380px){body.ps-large-text .ps-aux-actions{grid-template-columns:1fr}}
 </style></head>
 
 <body>
@@ -771,7 +822,7 @@ body.ps-high-contrast #ps-sandrinha button:focus-visible{outline:3px solid #ffdf
                 </div>
 
                 <div class="card">
-                    <form id="form-inspecao"><fieldset class="ps-foot-map" id="ps-inspecao-guia"><legend>Inspeção guiada pela Sandrinha</legend><p id="ps-guia-texto" aria-live="polite"></p><div class="ps-access"><button type="button" class="btn-secundario" id="ps-guia-ouvir">Ouvir etapa</button><button type="button" class="btn-secundario" id="ps-guia-parar">Parar áudio</button><button type="button" class="btn-secundario" id="ps-guia-anterior">Anterior</button><button type="button" class="btn-secundario" id="ps-guia-proxima">Próxima etapa</button></div></fieldset>
+                    <form id="form-inspecao"><fieldset class="ps-foot-map" id="ps-inspecao-guia"><legend>Inspeção guiada pela Sandrinha</legend><p id="ps-guia-progresso" class="ps-guia-progresso"></p><p id="ps-guia-texto" aria-live="polite"></p><div id="ps-guia-player"></div></fieldset>
 
                         <div data-ps-etapa="Região"><h3>1. Região observada</h3>
                         <div class="form-grid">
@@ -954,14 +1005,14 @@ body.ps-high-contrast #ps-sandrinha button:focus-visible{outline:3px solid #ffdf
 <script src="js/perfil.js?rev=41"></script>
 <script src="js/inspecao.js?rev=10"></script>
 <script src="js/historico.js?rev=15"></script>
-<script src="js/orientacoes.js?rev=4"></script>
+<script src="js/narracao-auxiliar.js?rev=48"></script><script src="js/orientacoes.js?rev=48"></script>
 <script src="js/foto.js"></script>
 <script src="js/foto-interface.js?rev=12"></script>
 <script src="js/mapa-pe.js?rev=16"></script>
 
 <script src="js/calendario.js"></script>
-<script src="js/sandrinha.js?rev=helena47"></script>
-<script src="js/inspecao-guiada.js"></script>
+<script src="js/sandrinha.js?rev=helena48"></script>
+<script src="js/inspecao-guiada.js?rev=guia48"></script>
 
 <script src="js/equipe-saude.js?rev=34"></script>
 
@@ -1007,6 +1058,7 @@ document.addEventListener("DOMContentLoaded", function () {
             history.pushState({psPagina: destino}, "", "#" + destino);
             window.scrollTo(0, 0);
         }
+        document.dispatchEvent(new CustomEvent("ps:pagina",{detail:{destino,porAcao:registrar}}));
     }
     const inicial = location.hash.slice(1);
     const destinoInicial = Object.prototype.hasOwnProperty.call(nomes, inicial) ? inicial : "inicio";
@@ -1038,7 +1090,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-<script src="js/inspecao-etapas.js"></script><script src="js/inspecao-regioes-dados.js"></script>
+<script src="js/inspecao-etapas.js?rev=guia48"></script><script src="js/inspecao-regioes-dados.js"></script>
 <script src="js/inspecao-regioes-servico.js"></script>
 <script>
 // Ativação explícita para testes locais, sem liberar a todos os pacientes.

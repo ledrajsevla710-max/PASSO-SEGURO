@@ -59,7 +59,13 @@ A jornada reúne 44 orientações, 12 perguntas objetivas e feedback educativo. 
 - Seleção de alternativas sem interromper a leitura; interrupção de áudio ao sair da jornada ou navegar pelo histórico.
 - Voz do dispositivo como alternativa caso haja falha na reprodução de um MP3 e a síntese local esteja disponível.
 
-Os áudios são arquivos estáticos distribuídos com a aplicação; não é necessário consultar um serviço externo de síntese de voz nem fornecer chave de API para reproduzi-los. O primeiro carregamento depende da disponibilidade dos arquivos pela hospedagem. Verificar e documentar os termos de licença do modelo de voz para a distribuição e o uso institucional.
+### Inspeção guiada
+
+A orientação acompanha as quatro etapas reais do formulário (região, observação, fotografia opcional e revisão). A navegação do formulário é a única navegação por etapas; o reprodutor apresenta ouvir/pausar/retomar, repetir e preferência de narração automática. Ao entrar na inspeção por um botão de navegação ou avançar de etapa, a leitura é solicitada automaticamente se estiver ativada. A leitura não deve ser iniciada sem gesto em navegadores que bloqueiam reprodução automática.
+
+O material educativo completo apresenta seis cartões expansíveis. A abertura de uma orientação inicia sua leitura quando a narração automática está ativada; somente um áudio toca por vez. A preferência é compartilhada com a jornada. Quando a voz não está disponível, um aviso separado preserva o texto. As 79 gravações Helena atuais são específicas da jornada; as dez gravações complementares (quatro da inspeção e seis do material) estão previstas no arquivo `assets/audio/sandrinha/complementares-textos.json` e aguardam geração e integração. Até lá, os dois recursos usam a voz em português do dispositivo quando disponível.
+
+Os áudios da jornada educativa são arquivos estáticos distribuídos com a aplicação; não é necessário consultar um serviço externo de síntese de voz nem fornecer chave de API para reproduzi-los. O primeiro carregamento depende da disponibilidade dos arquivos pela hospedagem. Verificar e documentar os termos de licença do modelo de voz para a distribuição e o uso institucional.
 
 ## Arquitetura
 
@@ -104,7 +110,7 @@ Esses mecanismos não equivalem a certificação de segurança ou conformidade i
 
 ## Estado do desenvolvimento
 
-**Atualização do repositório: 16/12/2026 — revisão técnica 47 da Sandrinha (`helena47`).** O identificador refere-se à revisão do módulo educativo, não a uma versão clínica validada.
+**Atualização do repositório: 16/12/2026 — revisão técnica 48 de interface e narração (`helena48`).** O identificador refere-se à revisão do módulo educativo, não a uma versão clínica validada.
 
 | Verificação recente | Estado |
 |---|---|
@@ -122,9 +128,10 @@ Com Node.js disponível, na raiz do repositório:
 
 ```bash
 node tests/sandrinha-player.test.cjs
+node tests/narracao-auxiliar.test.cjs
 ```
 
-O teste exercita a lógica da interface e da reprodução com objetos simulados. Deve ser complementado pela verificação manual de áudio, navegação e acessibilidade em celulares e navegadores.
+Os testes exercitam a lógica da interface e da reprodução com objetos simulados. Devem ser complementados pela verificação manual de áudio, navegação e acessibilidade em celulares e navegadores.
 
 ### Próximas etapas
 
