@@ -6,7 +6,8 @@
 - [ ] Testar autenticação, vínculos, revogação, isolamento entre contas e impressão com dados fictícios.
 - [ ] Conferir imagens, acessibilidade e responsividade.
 - [ ] Confirmar em dispositivos reais o localizador externo, importação de evento diário, notificações e atualização sem perda de sessão.
-- [ ] Validar envio/exclusão de foto fictícia em ambos os perfis.
+- [x] Adicionar captura pela câmera e seleção da galeria durante a inspeção, com fotografias de diversas regiões.
+- [ ] Validar câmera nativa, cancelamento, formato, envio/exclusão de foto fictícia em Android/iOS e ambos os perfis.
 - [ ] Revisar políticas RLS, funções RPC e armazenamento.
 - [ ] Validar conteúdo educativo com equipe qualificada.
 

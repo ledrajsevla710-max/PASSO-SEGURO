@@ -671,6 +671,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
   <link rel="stylesheet" href="css/fotografias.css?rev=53">
   <link rel="stylesheet" href="css/atualizacoes.css?rev=54">
 <link rel="stylesheet" href="css/amputacao.css?rev=60">
+<link rel="stylesheet" href="css/foto-captura.css?rev=61">
   <script src="js/atualizacoes.js?rev=54" defer></script>
   <script src="js/lembrete-sandrinha.js?rev=56" defer></script>
   <script src="js/instalacao.js?rev=51" defer></script>
@@ -826,7 +827,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <section class="ps-amputacao" id="ps-amputacao-paciente"><h3>Histórico de amputação</h3><p>Se você salvar estas informações, os profissionais vinculados com compartilhamento de histórico ativo poderão consultá-las.</p></section>
 <div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
                     <section class="ps-amputacao"><h3>Avisos da Sandrinha</h3><p>Os lembretes programados param após uma inspeção registrada no dia. Ative os avisos neste celular.</p><div id="ps-push-controles" data-role="paciente"></div><details><summary>Alternativa: lembrete no aplicativo ou agenda</summary><section class="card ps-update-settings" id="ps-reminder-settings" aria-labelledby="ps-reminder-title"><h2 id="ps-reminder-title">Lembrete diário da Sandrinha</h2><label for="ps-reminder-time">Horário do lembrete</label><input type="time" id="ps-reminder-time" value="08:00" class="form-control"><div class="ps-update-actions"><button type="button" class="btn-primary" id="ps-reminder-calendar">Adicionar à agenda do celular</button><button type="button" class="btn-secundario" id="ps-reminder-toggle" aria-pressed="false">Ativar lembrete no app</button></div><p>Se o celular não aceitar notificações inteligentes, você pode usar a agenda. O evento da agenda não para após registrar a inspeção; remova-o se ativar os avisos inteligentes.</p><p id="ps-reminder-status" role="status" aria-live="polite"></p></section></details></section>
-<section class="ps-update-settings" data-ps-update="60" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 60</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
+<section class="ps-update-settings" data-ps-update="61" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 61</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
                 </div>
 
             </section>
@@ -860,13 +861,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
                             </div>
 
                             <div class="form-group">
-                                <label for="regiao-pe">Regiões observadas</label><p id="ps-regioes-ajuda">Selecione apenas as regiões presentes que conseguiu observar. Se você tem amputação, não marque uma região ausente nem informe que foi observada. Para registrar uma alteração ou fotografia, faça um registro específico de um pé e uma região.</p>
-                                <select id="regiao-pe" class="form-control" multiple size="5" required aria-describedby="ps-regioes-ajuda">
-                                    <option value="dedos">Dedos</option><option value="planta">Planta do pé</option>
-                                    <option value="calcanhar">Calcanhar</option>
-                                    <option value="entre_dedos">Entre os dedos</option>
-                                    <option value="dorso">Dorso do pé</option>
-                                </select>
+                                <fieldset id="regiao-pe" class="ps-regioes-check" aria-describedby="ps-regioes-ajuda"><legend>Regiões observadas</legend><p id="ps-regioes-ajuda">Marque todas as regiões presentes que conseguiu observar. Não marque regiões ausentes. Se as alterações ou a cobertura forem diferentes entre regiões, registre-as separadamente.</p><div data-regioes-lado="direito"><h4>Pé direito</h4><div class="ps-regioes-opcoes"><label><input type="checkbox" name="regiao_pe" value="dedos_direito" data-lado="direito"> Dedos</label><label><input type="checkbox" name="regiao_pe" value="planta_direita" data-lado="direito"> Planta do pé</label><label><input type="checkbox" name="regiao_pe" value="calcanhar_direito" data-lado="direito"> Calcanhar</label><label><input type="checkbox" name="regiao_pe" value="entre_dedos_direito" data-lado="direito"> Entre os dedos</label><label><input type="checkbox" name="regiao_pe" value="dorso_direito" data-lado="direito"> Dorso do pé</label></div></div><div data-regioes-lado="esquerdo" hidden><h4>Pé esquerdo</h4><div class="ps-regioes-opcoes"><label><input type="checkbox" name="regiao_pe" value="dedos_esquerdo" data-lado="esquerdo" disabled> Dedos</label><label><input type="checkbox" name="regiao_pe" value="planta_esquerda" data-lado="esquerdo" disabled> Planta do pé</label><label><input type="checkbox" name="regiao_pe" value="calcanhar_esquerdo" data-lado="esquerdo" disabled> Calcanhar</label><label><input type="checkbox" name="regiao_pe" value="entre_dedos_esquerdo" data-lado="esquerdo" disabled> Entre os dedos</label><label><input type="checkbox" name="regiao_pe" value="dorso_esquerdo" data-lado="esquerdo" disabled> Dorso do pé</label></div></div></fieldset>
                             </div>
                         </div>
 
@@ -899,8 +894,17 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
                             Se houver ferida, alteração nova importante, pé quente, vermelho ou inchado, procure avaliação profissional prontamente. Não espere a próxima inspeção.
                         </div>
 
-                        </div><div data-ps-etapa="Fotografia"><fieldset class="ps-foot-map"><legend>3. Fotografia do pé (opcional)</legend><p>Você pode inspecionar várias regiões. Indique abaixo qual foi fotografada. A imagem serve para documentação, não para diagnóstico.</p><label for="ps-alt-local">Região das alterações marcadas (se houver)</label><select id="ps-alt-local" class="form-control"></select><p>Se as alterações estiverem em regiões diferentes, registre-as separadamente.</p><label for="ps-foto-local">Região da fotografia (se anexar)</label><select id="ps-foto-local" class="form-control"></select><label for="foto-inspecao">Tirar foto ou escolher da galeria</label><input id="foto-inspecao" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" aria-describedby="ps-foto-ajuda"><p id="ps-foto-ajuda">Envie apenas fotos dos pés (até 5 MB). As imagens poderão ser vistas pelos profissionais vinculados com acesso ao histórico. Confira a prévia; se escolheu a imagem errada, toque em Remover fotografia.</p><img id="ps-foto-previa" hidden alt="Prévia da fotografia selecionada" style="max-width:100%;max-height:280px;object-fit:contain"><p id="ps-foto-status" role="status"></p><button type="button" id="ps-foto-remover" class="btn-secundario">Remover fotografia</button></fieldset>
-</div><div data-ps-etapa="Revisão"><h3>Revise seu registro</h3><p id="ps-revisao"></p><p>Se anexou uma foto, confira se é a imagem correta. Ela poderá ser vista pela sua equipe autorizada.</p><button type="submit" class="btn-primary">Registrar inspeção</button></div>
+                        </div><div data-ps-etapa="Fotografia"><fieldset class="ps-foot-map"><legend>3. Fotografia do pé (opcional)</legend><p>Adicione uma fotografia por região. A imagem serve para documentação, não para diagnóstico.</p><label for="ps-alt-local">Região das alterações marcadas (se houver)</label><select id="ps-alt-local" class="form-control"></select><p>Se as alterações estiverem em regiões diferentes, registre-as separadamente.</p><label for="ps-foto-local">Região que deseja fotografar</label><select id="ps-foto-local" class="form-control"></select>
+<details class="ps-foto-adicionar"><summary>Adicionar outra região observada</summary><p>Inclua apenas outra região que observou nas mesmas condições informadas na etapa anterior.</p><label for="ps-foto-nova-regiao">Nova região</label><select id="ps-foto-nova-regiao" class="form-control"></select><button type="button" id="ps-foto-adicionar-regiao" class="btn-secundario">Incluir região</button></details><div class="ps-foto-origem" role="group" aria-label="Anexar fotografia">
+<button type="button" id="ps-foto-tirar" class="btn-primary" aria-describedby="ps-foto-ajuda"><i class="fas fa-camera" aria-hidden="true"></i> Tirar foto</button>
+<button type="button" id="ps-foto-escolher" class="btn-secundario" aria-describedby="ps-foto-ajuda"><i class="fas fa-images" aria-hidden="true"></i> Escolher da galeria</button>
+</div>
+<input id="ps-foto-camera" class="ps-foto-nativo" type="file" accept="image/*" capture="environment" hidden aria-label="Fotografia pela câmera">
+<input id="foto-inspecao" class="ps-foto-nativo" type="file" accept="image/*" hidden aria-label="Fotografia da galeria">
+<p id="ps-foto-ajuda">A câmera abre quando você toca em Tirar foto, se o celular permitir. Confira as imagens dos pés antes de registrar. Selecione outra região para adicionar mais fotos. Fotos acima de 5 MB podem ser adaptadas no aparelho. As imagens poderão ser vistas pelos profissionais vinculados com acesso ao histórico.</p>
+<p id="ps-foto-status" role="status" aria-live="polite"></p><button type="button" id="ps-foto-cancelar" class="btn-secundario" hidden>Cancelar preparação</button>
+<div id="ps-foto-lista" class="ps-foto-lista" aria-label="Fotografias adicionadas"></div></fieldset>
+</div><div data-ps-etapa="Revisão"><h3>Revise seu registro</h3><p id="ps-revisao"></p><p>Se anexou fotos, confira as imagens e as regiões. Elas poderão ser vistas pela sua equipe autorizada.</p><button type="submit" class="btn-primary">Registrar inspeção</button></div>
                         <div id="mensagem-inspecao" class="message" role="status" aria-live="polite"></div>
 
                     </form>
@@ -1031,7 +1035,8 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <script src="js/amputacao.js?rev=60"></script>
 <script src="js/cuidador.js?rev=60"></script>
 <script src="js/push-cuidado.js?rev=56"></script>
-<script src="js/inspecao.js?rev=53"></script>
+<script src="js/foto-captura.js?rev=61"></script>
+<script src="js/inspecao.js?rev=61"></script>
 <script src="js/historico.js?rev=53"></script>
 <script src="js/narracao-auxiliar.js?rev=50"></script><script src="js/orientacoes.js?rev=48"></script>
 <script src="js/foto.js?rev=53"></script>
@@ -1101,7 +1106,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-<script src="js/inspecao-etapas.js?rev=guia48"></script><script src="js/inspecao-regioes-dados.js"></script>
+<script src="js/inspecao-etapas.js?rev=61"></script><script src="js/inspecao-regioes-dados.js"></script>
 <script src="js/inspecao-regioes-servico.js"></script>
 <script>
 // Ativação explícita para testes locais, sem liberar a todos os pacientes.

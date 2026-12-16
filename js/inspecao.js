@@ -90,13 +90,43 @@
         const formInspecao = document.getElementById("form-inspecao");
         if (formInspecao) {
             formInspecao.addEventListener("submit", registrarInspecao);
-            const input=document.getElementById("foto-inspecao"), preview=document.getElementById("ps-foto-previa"), status=document.getElementById("ps-foto-status");let url;
-            function clear(){if(url)URL.revokeObjectURL(url);url=null;preview?.removeAttribute("src");if(preview)preview.hidden=true;if(status)status.textContent="";}
-            input?.addEventListener("change",()=>{clear();const f=input.files[0];if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)||f.size>5*1024*1024||!f.size){input.value="";status.textContent="Escolha uma imagem JPEG, PNG ou WebP de até 5 MB.";return;}url=URL.createObjectURL(f);preview.src=url;preview.hidden=false;status.textContent="Fotografia selecionada. Será enviada ao registrar a inspeção.";});
-            document.getElementById("ps-foto-remover")?.addEventListener("click",()=>{input.value="";clear();});
-            const fotoLocal=document.getElementById("ps-foto-local"),altLocal=document.getElementById("ps-alt-local");
-            function atualizarLocais(){const locais=expandirPeERegioes(obterPeObservado(),obterRegioesSelecionadas()).filter(l=>l!=="outro");for(const select of [fotoLocal,altLocal]){if(!select)continue;const anterior=select.value;select.replaceChildren(new Option("Selecione a região",""));for(const local of locais)select.add(new Option(window.PassoSeguroFotos?.traduzirLocal(local)||local,local));select.value=locais.includes(anterior)?anterior:locais.length===1?locais[0]:"";}}
-            formInspecao.addEventListener("change",atualizarLocais);formInspecao.addEventListener("click",()=>queueMicrotask(atualizarLocais));formInspecao.addEventListener("reset",()=>{clear();queueMicrotask(atualizarLocais);});atualizarLocais();
+            const fotoLocal=document.getElementById("ps-foto-local"),altLocal=document.getElementById("ps-alt-local"),novaRegiao=document.getElementById("ps-foto-nova-regiao"),incluir=document.getElementById("ps-foto-adicionar-regiao"),pe=document.getElementById("pe-observado");
+            const checks=[...formInspecao.querySelectorAll('input[name="regiao_pe"]')];
+            const grupos=[...formInspecao.querySelectorAll("[data-regioes-lado]")];
+            const traduzir=local=>window.PassoSeguroFotos?.traduzirLocal(local)||local;
+            function ajustarLados(){
+                const lado=pe?.value;
+                for(const g of grupos)g.hidden=lado!=="ambos"&&g.dataset.regioesLado!==lado;
+                for(const c of checks){c.disabled=lado!=="ambos"&&c.dataset.lado!==lado;if(c.disabled)c.checked=false;}
+            }
+            function atualizarLocais(){
+                ajustarLados();
+                const locais=expandirPeERegioes(obterPeObservado(),obterRegioesSelecionadas()).filter(l=>l!=="outro");
+                for(const select of [fotoLocal,altLocal]){
+                    if(!select)continue;const anterior=select.value;
+                    select.replaceChildren(new Option("Selecione a região",""));
+                    for(const local of locais)select.add(new Option(traduzir(local),local));
+                    select.value=locais.includes(anterior)?anterior:locais.length===1?locais[0]:"";
+                }
+                if(novaRegiao){const anterior=novaRegiao.value,faltantes=checks.map(c=>c.value).filter(x=>!locais.includes(x));
+                    novaRegiao.replaceChildren(new Option("Selecione outra região",""));
+                    for(const local of faltantes)novaRegiao.add(new Option(traduzir(local),local));
+                    novaRegiao.value=faltantes.includes(anterior)?anterior:"";
+                    if(incluir)incluir.disabled=!faltantes.length;
+                }
+                window.PassoSeguroCapturaFoto?.atualizarRegioes();
+            }
+            incluir?.addEventListener("click",()=>{
+                const local=novaRegiao?.value,c=checks.find(x=>x.value===local);
+                if(!c||!pe)return;
+                if(pe.value!=="ambos"&&pe.value!==c.dataset.lado)pe.value="ambos";
+                ajustarLados();c.checked=true;atualizarLocais();
+                if(fotoLocal)fotoLocal.value=local;
+                novaRegiao.value="";window.PassoSeguroCapturaFoto?.atualizarRegioes();
+                const status=document.getElementById("ps-foto-status");if(status)status.textContent=traduzir(local)+" adicionada. Tire uma foto ou escolha da galeria.";
+            });
+            formInspecao.addEventListener("change",e=>{if(e.target===pe||e.target?.name==="regiao_pe")atualizarLocais();});
+            formInspecao.addEventListener("reset",()=>queueMicrotask(atualizarLocais));atualizarLocais();
         }
     });
 
@@ -127,9 +157,9 @@
         const checkboxes = document.querySelectorAll(
             'input[name="regiao_pe"]:checked, input[name="regiao-pe"]:checked, input[name="local_pe"]:checked, input[name="local-pe"]:checked'
         );
-        if (checkboxes.length > 0) {
+        if (document.querySelector('input[name="regiao_pe"]')) {
             return Array.from(checkboxes)
-                .map((cb) => cb.value)
+                .filter(cb=>!cb.disabled).map((cb) => cb.value)
                 .filter(Boolean);
         }
 
@@ -151,20 +181,11 @@
             }
         }
 
-        return ["outro"];
+        return [];
     }
 
     function obterArquivosFoto() {
-        const inputFoto =
-            document.getElementById("foto-inspecao") ||
-            document.getElementById("fotos-inspecao") ||
-            document.querySelector('#form-inspecao input[type="file"]');
-
-        if (!inputFoto || !inputFoto.files || inputFoto.files.length === 0) {
-            return [];
-        }
-
-        return Array.from(inputFoto.files);
+        return window.PassoSeguroCapturaFoto?.fotos()||[];
     }
 
     // -------------------------------------------------
@@ -292,6 +313,7 @@
 
         const form = event.currentTarget || document.getElementById("form-inspecao");
         const botaoSubmit = form?.querySelector('button[type="submit"]');
+        if (botaoSubmit?.disabled) return;
 
         const supabase = getSupabase();
         if (!supabase) {
@@ -299,6 +321,10 @@
             return;
         }
 
+        if (window.PassoSeguroCapturaFoto?.preparando()) {
+            mostrarMensagemInspecao("Aguarde a preparação da fotografia antes de registrar.", "erro");
+            return;
+        }
         if (botaoSubmit) botaoSubmit.disabled = true;
 
         try {
@@ -318,6 +344,7 @@
             const peObservado = obterPeObservado();
             if (!["direito","esquerdo","ambos"].includes(peObservado)) throw new Error("Selecione o pé observado.");
             const regioesSelecionadas = obterRegioesSelecionadas();
+            if(!regioesSelecionadas.length)throw new Error("Marque pelo menos uma região observada.");
             const locaisExpandidos = expandirPeERegioes(peObservado, regioesSelecionadas);
 
             const observacaoOriginal =
@@ -333,8 +360,7 @@
                 .filter(Boolean);
 
             const fotosSelecionadas = obterArquivosFoto();
-            const localFotoEscolhido=document.getElementById("ps-foto-local")?.value || (locaisExpandidos.length===1?locaisExpandidos[0]:"");
-            if(fotosSelecionadas.length && (!locaisExpandidos.includes(localFotoEscolhido)||localFotoEscolhido==="outro")) throw new Error("Volte à etapa Fotografia e indique a região fotografada.");
+            if(fotosSelecionadas.some(f=>!locaisExpandidos.includes(f.local_pe)||f.local_pe==="outro")) throw new Error("Volte à etapa Fotografia e inclua as regiões das imagens ou remova as fotografias correspondentes.");
             if(fotosSelecionadas.length && !window.PassoSeguroFotos?.enviar) throw new Error("Envio de fotografias indisponível. Tente novamente ou remova a foto.");
             const identificouAlteracao = alteracoesSelecionadas.length > 0;
             const localAlteracao=document.getElementById("ps-alt-local")?.value || (locaisExpandidos.length===1?locaisExpandidos[0]:"");
@@ -344,15 +370,8 @@
             if (cobertura === "nao_observada" && identificouAlteracao) throw new Error("Selecione observação parcial se percebeu alguma alteração.");
             const observacoes = ["Cobertura declarada: "+({observada:"região observada",parcial:"observação parcial; avaliação incompleta",nao_observada:"região não observada; condição desconhecida"}[cobertura]), "Região selecionada: "+locaisExpandidos.join(", "), observacaoOriginal].filter(Boolean).join("\n");
 
-            const peDireitoInspecionado =
-                peObservado === "direito" ||
-                peObservado === "ambos" ||
-                locaisExpandidos.some((l) => l.includes("direit"));
-
-            const peEsquerdoInspecionado =
-                peObservado === "esquerdo" ||
-                peObservado === "ambos" ||
-                locaisExpandidos.some((l) => l.includes("esquerd"));
+            const peDireitoInspecionado = locaisExpandidos.some((l) => l.includes("direit"));
+            const peEsquerdoInspecionado = locaisExpandidos.some((l) => l.includes("esquerd"));
 
             mostrarMensagemInspecao("Registrando inspeção...", "sucesso");
 
@@ -412,30 +431,26 @@
             }
 
             // Enviar fotografias vinculadas à inspeção e região (se houver)
-            const arquivosFoto = obterArquivosFoto();
-            let avisoFoto = "";
-
+            const arquivosFoto = fotosSelecionadas;
+            const falhasFoto=[];
             if (arquivosFoto.length > 0 && window.PassoSeguroFotos?.enviar) {
-                const localFoto = localFotoEscolhido;
-
-                for (const arquivo of arquivosFoto) {
+                for (const {arquivo,local_pe} of arquivosFoto) {
                     try {
-                        await window.PassoSeguroFotos.enviar(arquivo, inspecaoId, localFoto, { compartilharEquipe: true });
+                        await window.PassoSeguroFotos.enviar(arquivo, inspecaoId, local_pe, { compartilharEquipe: true });
                     } catch (erroFoto) {
                         console.error("Erro ao enviar foto da inspeção:", erroFoto);
-                        avisoFoto = " (inspeção salva, mas houve falha ao enviar uma fotografia: " + (erroFoto.message || "verifique o arquivo") + ")";
+                        falhasFoto.push(window.PassoSeguroFotos.traduzirLocal?.(local_pe)||local_pe);
                     }
                 }
             }
-
+            // A inspeção já existe. Não repetir a inserção se uma fotografia falhar.
+            form?.reset();
             mostrarMensagemInspecao(
-                avisoFoto
-                    ? "Inspeção registrada!" + avisoFoto
-                    : "Inspeção registrada com sucesso!",
-                avisoFoto ? "erro" : "sucesso"
+                falhasFoto.length
+                    ? "Inspeção salva. Não foi possível confirmar "+falhasFoto.length+" fotografia(s): "+falhasFoto.join(", ")+". Confira o histórico antes de registrar novamente."
+                    : "Inspeção registrada com sucesso!"+(arquivosFoto.length?" "+arquivosFoto.length+" fotografia(s) anexada(s).":""),
+                falhasFoto.length ? "erro" : "sucesso"
             );
-
-            if(!avisoFoto) form?.reset();
 
             if (typeof window.carregarHistorico === "function") {
                 setTimeout(() => window.carregarHistorico(), 400);

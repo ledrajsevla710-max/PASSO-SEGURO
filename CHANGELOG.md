@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-16 — Câmera e fotografias de várias regiões (revisão 61)
+- Botões distintos para tirar foto pela câmera traseira e escolher uma fotografia da galeria.
+- Prévia, substituição e remoção antes de registrar; preparação local de imagens grandes/HEIC quando suportada, mantendo a restrição de 5 MB.
+- Seleção acessível de várias regiões por pé e inclusão de outra região durante a etapa de fotografia.
+- Uma foto por região, prévias e remoção individuais; o resumo indica as regiões fotografadas e o envio mantém o vínculo individual.
+
 ## 2026-12-16 — Equipe de cuidadores e atendimento clínico (revisão 60)
 - Separa primeiro acesso e login na área do cuidador; corrige a dimensão do checkbox de termos, inclui mostrar senha e retorno de confirmação de e-mail.
 - Até três cuidadores ou convites vigentes por paciente, aceite e revogação individuais e validação no banco contra duplicidades.

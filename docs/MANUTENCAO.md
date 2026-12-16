@@ -64,3 +64,9 @@ Revisar erros, dependências, permissões, backups e limites do plano. Não há 
 - Validar com `teste-amputacao-equipe-cuidadores.sql`, além dos testes de revogação anteriores. Os lembretes do Cron já selecionam os vínculos ativos independentemente e revalidam o registro do dia. Monitorar tamanho de lote e quotas antes de ampliar escala.
 - A restrição de nível de amputação foi ampliada sem migrar o significado de avaliações anteriores. Não inferir diagnóstico ou nível técnico a partir de texto livre do paciente.
 - Não contratar ou ligar WhatsApp automático sem aprovação, avaliação de custos e opt-in específico. Não enviar dados sensíveis no texto da mensagem.
+
+## Captura de fotografia (revisão 61)
+- Testar com fotos fictícias em Android e iOS, instalados e no navegador: câmera traseira, cancelamento, galeria, várias regiões, inclusão durante a etapa de fotografia, substituição individual, alteração de região, preparação local de imagem de mais de 5 MB e inspeção sem foto.
+- A captura usa seletor nativo de arquivo; não abre vídeo em segundo plano. O navegador pode oferecer uma interface de escolha em vez de abrir diretamente a câmera.
+- A preparação de imagens ocorre no dispositivo; os arquivos suportados de até 5 MB permanecem originais. A prévia de JPEG adaptado deve ser conferida pelo paciente. Cada foto permanece vinculada à região capturada; uma nova foto da mesma região substitui apenas a anterior no rascunho.
+- O upload continua usando as políticas e o bucket privado existentes. Não há migração de banco nesta revisão.
