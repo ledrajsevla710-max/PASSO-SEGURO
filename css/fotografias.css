@@ -1,0 +1,12 @@
+/* Controles grandes e contraste alto no celular; sem ações de exclusão no painel profissional. */
+.ps-foto-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;width:100%;align-items:start}
+.ps-foto-card{margin:0;min-width:0;padding:12px;border:1px solid #c6d9d4;border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:10px;color:#173e36;overflow-wrap:anywhere}
+.ps-foto-card figcaption{font-weight:600;font-size:1rem;line-height:1.5}
+.ps-foto-previa{min-height:56px;display:grid;place-items:center;text-align:center;background:#f3f7f5;border-radius:8px;overflow:hidden}
+.ps-foto-previa img{display:block;width:100%;max-height:360px;object-fit:contain}
+.ps-foto-excluir{display:block;width:100%;min-height:48px;border-radius:8px;border:1px solid #a02626;background:#fff;color:#962323;font:inherit;font-weight:700;padding:10px;cursor:pointer}
+.ps-foto-excluir:hover{background:#fff1f0}.ps-foto-excluir:disabled{opacity:.65;cursor:wait}
+.ps-foto-controles{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;align-items:center}.ps-foto-controles button{min-height:48px;flex:1 1 110px}
+.ps-foto-excluir:focus-visible,.ps-foto-controles button:focus-visible{outline:3px solid #174d45;outline-offset:3px}
+.ps-fotos-profissional{width:100%;flex-basis:100%;min-width:0}.ps-fotos-profissional[hidden]{display:none!important}
+@media print{.ps-fotos-profissional,.ps-foto-excluir,.ps-foto-controles{display:none!important}}

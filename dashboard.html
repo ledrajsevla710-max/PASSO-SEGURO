@@ -668,6 +668,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
   <meta name="apple-mobile-web-app-title" content="Passo Seguro">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="css/instalacao.css?rev=51">
+  <link rel="stylesheet" href="css/fotografias.css?rev=53">
   <script src="js/instalacao.js?rev=51" defer></script>
 </head>
 
@@ -813,6 +814,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
                         <button type="submit" class="btn-primary">Salvar alterações</button>
                         <div id="mensagem-perfil" class="message" role="status" aria-live="polite"></div>
                     </form>
+                    <div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
                 </div>
 
             </section>
@@ -885,8 +887,8 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
                             Se houver ferida, alteração nova importante, pé quente, vermelho ou inchado, procure avaliação profissional prontamente. Não espere a próxima inspeção.
                         </div>
 
-                        </div><div data-ps-etapa="Fotografia"><fieldset class="ps-foot-map"><legend>3. Fotografia do pé (opcional)</legend><p>Você pode inspecionar várias regiões. Indique abaixo qual foi fotografada. A imagem serve para documentação, não para diagnóstico.</p><label for="ps-alt-local">Região das alterações marcadas (se houver)</label><select id="ps-alt-local" class="form-control"></select><p>Se as alterações estiverem em regiões diferentes, registre-as separadamente.</p><label for="ps-foto-local">Região da fotografia (se anexar)</label><select id="ps-foto-local" class="form-control"></select><label for="foto-inspecao">Tirar foto ou escolher da galeria</label><input id="foto-inspecao" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" aria-describedby="ps-foto-ajuda"><p id="ps-foto-ajuda">No celular, escolha a câmera ou galeria se o aparelho oferecer essa opção. Até 5 MB.</p><img id="ps-foto-previa" hidden alt="Prévia da fotografia selecionada" style="max-width:100%;max-height:280px;object-fit:contain"><p id="ps-foto-status" role="status"></p><button type="button" id="ps-foto-remover" class="btn-secundario">Remover fotografia</button></fieldset>
-</div><div data-ps-etapa="Revisão"><h3>Revise seu registro</h3><p id="ps-revisao"></p><button type="submit" class="btn-primary">Registrar inspeção</button></div>
+                        </div><div data-ps-etapa="Fotografia"><fieldset class="ps-foot-map"><legend>3. Fotografia do pé (opcional)</legend><p>Você pode inspecionar várias regiões. Indique abaixo qual foi fotografada. A imagem serve para documentação, não para diagnóstico.</p><label for="ps-alt-local">Região das alterações marcadas (se houver)</label><select id="ps-alt-local" class="form-control"></select><p>Se as alterações estiverem em regiões diferentes, registre-as separadamente.</p><label for="ps-foto-local">Região da fotografia (se anexar)</label><select id="ps-foto-local" class="form-control"></select><label for="foto-inspecao">Tirar foto ou escolher da galeria</label><input id="foto-inspecao" type="file" class="form-control" accept="image/jpeg,image/png,image/webp" aria-describedby="ps-foto-ajuda"><p id="ps-foto-ajuda">Envie apenas fotos dos pés (até 5 MB). As imagens poderão ser vistas pelos profissionais vinculados com acesso ao histórico. Confira a prévia; se escolheu a imagem errada, toque em Remover fotografia.</p><img id="ps-foto-previa" hidden alt="Prévia da fotografia selecionada" style="max-width:100%;max-height:280px;object-fit:contain"><p id="ps-foto-status" role="status"></p><button type="button" id="ps-foto-remover" class="btn-secundario">Remover fotografia</button></fieldset>
+</div><div data-ps-etapa="Revisão"><h3>Revise seu registro</h3><p id="ps-revisao"></p><p>Se anexou uma foto, confira se é a imagem correta. Ela poderá ser vista pela sua equipe autorizada.</p><button type="submit" class="btn-primary">Registrar inspeção</button></div>
                         <div id="mensagem-inspecao" class="message" role="status" aria-live="polite"></div>
 
                     </form>
@@ -907,7 +909,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 
                 
 <div class="card">
-                    <h3>Registros anteriores</h3>
+                    <h3>Registros anteriores</h3><button type="button" class="btn-secundario" data-page="fotos">Gerenciar fotografias</button>
                     <div id="notificacao-historico" class="notificacao" style="display: none;"></div>
                     <div id="historico-loader" style="display: none;">Carregando histórico...</div>
                     <div id="historico-vazio" style="display: none;">
@@ -965,7 +967,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
             <!-- =================================
                  FOTOGRAFIAS
             ================================== -->
-            <section class="page" id="page-fotos"><div class="page-heading"><h1>Galeria de fotografias</h1></div><div class="card"><div id="galeria-fotos-paciente" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px" aria-live="polite"></div></div></section>
+            <section class="page" id="page-fotos"><div class="page-heading"><h1>Galeria de fotografias</h1></div><div class="card"><p>Você pode excluir uma foto sem apagar a inspeção.</p><div class="ps-foto-controles"><button type="button" id="ps-galeria-atualizar" class="btn-secundario">Atualizar galeria</button><button type="button" class="btn-secundario" data-page="profissional">Minha equipe de saúde</button></div><p id="ps-galeria-status" role="status" aria-live="polite"></p><div id="galeria-fotos-paciente" class="ps-foto-grid"></div><div class="ps-foto-controles"><button type="button" id="ps-galeria-anterior" class="btn-secundario" disabled>Anterior</button><button type="button" id="ps-galeria-proxima" class="btn-secundario" disabled>Próximas fotos</button></div></div></section>
 <!-- =================================
  ACOMPANHAMENTO PROFISSIONAL
             ================================== -->
@@ -1013,18 +1015,18 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/perfil.js?rev=41"></script>
-<script src="js/inspecao.js?rev=10"></script>
-<script src="js/historico.js?rev=15"></script>
+<script src="js/inspecao.js?rev=53"></script>
+<script src="js/historico.js?rev=53"></script>
 <script src="js/narracao-auxiliar.js?rev=50"></script><script src="js/orientacoes.js?rev=48"></script>
-<script src="js/foto.js"></script>
-<script src="js/foto-interface.js?rev=12"></script>
+<script src="js/foto.js?rev=53"></script>
+<script src="js/foto-interface.js?rev=53"></script>
 <script src="js/mapa-pe.js?rev=16"></script>
 
 <script src="js/calendario.js"></script>
 <script src="js/sandrinha.js?rev=helena50"></script>
 <script src="js/inspecao-guiada.js?rev=guia48"></script>
 
-<script src="js/equipe-saude.js?rev=34"></script>
+<script src="js/equipe-saude.js?rev=53"></script>
 
 <!-- CONTROLE DE NAVEGAÇÃO E SESSÃO DA TELA -->
 <script>

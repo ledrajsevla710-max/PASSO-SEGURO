@@ -209,7 +209,7 @@
   // 8. ENVIAR FOTOGRAFIA VINCULADA À INSPEÇÃO E REGIÃO
   // ---------------------------------------------------
 
-  async function enviar(arquivo, inspecaoId, localPe) {
+  async function enviar(arquivo, inspecaoId, localPe, opcoes = {}) {
     const supabase = obterCliente();
     const bucket = obterBucket();
     const tabelaFotos = obterTabelaFotos();
@@ -228,7 +228,7 @@
       .from(bucket)
       .upload(caminhoArquivo, arquivo, {
         contentType: arquivo.type,
-        cacheControl: "3600",
+        cacheControl: "0",
         upsert: false
       });
 
@@ -245,7 +245,8 @@
       caminho_arquivo: caminhoArquivo,
       tipo_mime: arquivo.type,
       tamanho_bytes: arquivo.size,
-      local_pe: localNormalizado
+      local_pe: localNormalizado,
+      compartilhavel_equipe: opcoes.compartilharEquipe === true
     };
 
     const { data, error } = await supabase
@@ -415,28 +416,38 @@
       usuario.id
     );
 
-    const { error: erroStorage } = await supabase
-      .storage
-      .from(bucket)
-      .remove([foto.caminho_arquivo]);
-
+    // Nunca manipular arquivos de outro paciente ou de outra inspeção.
+    const parts = String(foto.caminho_arquivo || "").split("/");
+    if (parts.length !== 3 || parts[0] !== usuario.id ||
+        parts[1] !== String(foto.inspecao_id) || !parts[2]) {
+      throw new Error("O caminho da fotografia não é válido. Procure o suporte.");
+    }
+    const arquivos = supabase.storage.from(bucket);
+    const { data: removidos, error: erroStorage } = await arquivos.remove([foto.caminho_arquivo]);
     if (erroStorage) {
-      throw new Error(
-        "Não foi possível excluir o arquivo: " +
-        erroStorage.message
-      );
+      throw new Error("Não foi possível excluir o arquivo. Tente novamente.");
     }
 
-    const { error: erroBanco } = await supabase
+    // Permite concluir uma exclusão interrompida após a remoção do arquivo.
+    // Se o Storage não confirma nenhuma remoção, verifica a pasta do próprio paciente.
+    if (!Array.isArray(removidos) || !removidos.length) {
+      const { data: restantes, error: erroLista } = await arquivos.list(parts.slice(0,2).join("/"), {
+        search: parts[2], limit: 100
+      });
+      if (erroLista || !Array.isArray(restantes) || restantes.some(r => r.name === parts[2])) {
+        throw new Error("Não foi possível confirmar a remoção do arquivo. Tente novamente.");
+      }
+    }
+
+    const { data: apagado, error: erroBanco } = await supabase
       .from(tabelaFotos)
       .delete()
-      .eq("id", fotografiaId);
+      .eq("id", fotografiaId)
+      .select("id")
+      .maybeSingle();
 
-    if (erroBanco) {
-      throw new Error(
-        "Arquivo removido, mas houve erro ao excluir " +
-        "seu registro: " + erroBanco.message
-      );
+    if (erroBanco || !apagado) {
+      throw new Error("Arquivo removido, mas seu registro não pôde ser confirmado. Atualize a galeria e tente novamente.");
     }
 
     return {

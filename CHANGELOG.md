@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 2026-12-16 — Fotografias no acompanhamento (revisão 53)
+- Galeria privada no perfil do paciente com exclusão confirmada do arquivo e metadado, mantendo a inspeção.
+- Visualização por inspeção no painel profissional, com acesso autenticado para profissional validado, vínculo ativo e histórico autorizado.
+- Sem uma segunda autorização para novos envios; fotografias antigas continuam privadas até atualização do compartilhamento existente, pois o texto anterior excluía imagens.
+- Revalidação de acesso e limpeza de imagens ao trocar de paciente; impressão do paciente não reutiliza fotos excluídas.
+- Migrações e teste SQL com dados fictícios revertidos em docs/sql; testes automatizados de exclusão e acesso.
+
 ## 2026-12-16 — Identidade visual do aplicativo (revisão 52)
 - Renovado o ícone do PASSO SEGURO: pé, escudo e sinal de confirmação com alto contraste.
 - Novos arquivos PNG em 180, 192 e 512 px, incluindo uma versão maskable, com referências atualizadas no manifesto e nas páginas de instalação.

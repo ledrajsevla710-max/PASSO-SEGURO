@@ -420,7 +420,7 @@
 
                 for (const arquivo of arquivosFoto) {
                     try {
-                        await window.PassoSeguroFotos.enviar(arquivo, inspecaoId, localFoto);
+                        await window.PassoSeguroFotos.enviar(arquivo, inspecaoId, localFoto, { compartilharEquipe: true });
                     } catch (erroFoto) {
                         console.error("Erro ao enviar foto da inspeção:", erroFoto);
                         avisoFoto = " (inspeção salva, mas houve falha ao enviar uma fotografia: " + (erroFoto.message || "verifique o arquivo") + ")";

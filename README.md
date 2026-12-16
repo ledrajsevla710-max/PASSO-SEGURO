@@ -4,6 +4,13 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
+## Fotografias e acompanhamento profissional
+
+- **Paciente:** em Meu perfil → Minhas fotografias (ou Galeria de fotografias), use **Excluir foto**. A ação confirma a remoção do arquivo privado e de seu metadado, sem apagar a inspeção. Se a exclusão falhar, atualize a galeria e tente de novo.
+- **Profissional:** em Registros, selecione o paciente e use **Ver fotografias** na inspeção correspondente. A leitura exige profissional ativo e vínculo com histórico compartilhado. O arquivo fica no bucket privado; a visualização usa download autenticado, sem links públicos.
+- **Compartilhamento:** um único controle na área Minha equipe de saúde. Novos envios informam a possibilidade de compartilhamento; a autorização antiga que dizia “sem fotografias” não é ampliada retroativamente. Para fotos antigas, o botão transitório **Incluir fotos antigas no histórico** atualiza a autorização existente. Parar de compartilhar o histórico retira também o acesso às fotos.
+- Imagens excluídas deixam de estar disponíveis para novas consultas. Uma visualização profissional aberta revalida a lista a cada 30 segundos e limpa as imagens ao navegar. Cópias externas, relatórios já impressos, screenshots e backups não são revogados pela aplicação. O fluxo ainda requer teste integrado com contas e uma imagem fictícia.
+
 ## Instalação no celular (Android e iOS)
 
 O PASSO SEGURO foi preparado como aplicativo web instalável (PWA). O ícone oficial combina um pé, um escudo e um símbolo de confirmação em tons de verde, com versões para Android, iOS e navegadores. Ícones de instalações anteriores podem levar algum tempo para atualizar. Na página inicial, no login ou no painel, toque em **Instalar aplicativo**.
@@ -116,7 +123,7 @@ O manifesto associa cada fala exata ao respectivo arquivo MP3. Ao atualizar o co
 
 ## Privacidade e segurança
 
-O projeto utiliza autenticação, políticas de segurança em nível de linha (RLS), funções de acesso restrito, validação profissional e autorização de compartilhamento. A consulta profissional deve respeitar o vínculo ativo e a autorização aplicável. Fotografias não integram o compartilhamento de histórico implementado atualmente.
+O projeto utiliza autenticação, políticas de segurança em nível de linha (RLS), funções de acesso restrito, validação profissional e autorização de compartilhamento. A consulta profissional deve respeitar o vínculo ativo e a autorização aplicável. As novas fotografias enviadas pelo fluxo informado integram o histórico compartilhado com profissionais ativos, validados e vinculados; não há uma segunda autorização. Fotografias anteriores à revisão 53, cuja autorização excluía imagens, permanecem privadas até o paciente incluir as fotos antigas no compartilhamento já existente.
 
 Esses mecanismos não equivalem a certificação de segurança ou conformidade integral com a LGPD. Antes do uso institucional, são necessárias revisão de segurança, governança de dados, validação clínica e definição de responsabilidades.
 

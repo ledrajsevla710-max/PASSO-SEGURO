@@ -7,7 +7,35 @@ document.addEventListener("DOMContentLoaded",()=>{
  try{if(!db)throw Error();const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user)throw Error();const {data,error}=await db.from("vinculos_profissionais").select("id,status,created_at,profissional_id,iniciador_id").eq("paciente_id",user.id).order("created_at",{ascending:false}).limit(100);if(error)throw error;if(v!==version)return;
  for(const item of data||[]){const li=document.createElement("li"),title=document.createElement("strong"),p=document.createElement("p");title.textContent=labels[item.status]||"Situação não reconhecida";p.textContent="Solicitação registrada em "+new Date(item.created_at).toLocaleDateString("pt-BR");li.append(title,p);
  const actions=[];if(item.status==="pendente"&&item.iniciador_id&&item.iniciador_id!==user.id)actions.push(["aceitar","Aceitar"],["recusar","Recusar"]);if(["pendente","ativo"].includes(item.status))actions.push(["encerrar",item.status==="ativo"?"Encerrar vínculo":"Cancelar solicitação"]);
- for(const [acao,label] of actions){const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",async()=>{if(!window.confirm(acao==="aceitar"?"Aceitar o vínculo e autorizar este profissional a consultar seu histórico de inspeções, alterações e observações, sem fotografias? Você poderá revogar o compartilhamento depois.":label+"?"))return;for(const x of li.querySelectorAll("button"))x.disabled=true;try{const {error}=await db.rpc("responder_vinculo",{p_id:item.id,p_acao:acao});if(error)throw error;if(acao==="aceitar"){const {error:shareError}=await db.rpc("autorizar_inspecoes",{p_id:item.id,p_autorizar:true});if(shareError){await load();status.textContent="Vínculo aceito. Confirme o compartilhamento pelo botão abaixo.";return;}}await load();}catch{status.textContent="Não foi possível alterar o vínculo.";for(const x of li.querySelectorAll("button"))x.disabled=false;}});li.append(b);}if(item.status==='ativo'){const share=document.createElement('button');share.type='button';share.disabled=true;share.textContent='Consultando autorização…';const info=document.createElement('p');li.append(info,share);let allowed=false;db.rpc('status_autorizacao_inspecoes',{p_id:item.id}).then(({data,error})=>{if(error){share.textContent='Autorização indisponível';return;}allowed=data===true;info.textContent=allowed?'Histórico compartilhado com este profissional.':'Histórico ainda não compartilhado. Autorize para que o profissional possa consultar suas inspeções.';share.textContent=allowed?'Parar de compartilhar inspeções':'Compartilhar histórico de inspeções';share.disabled=false;});share.onclick=async()=>{if(!allowed&&!confirm('Autorizar este profissional a consultar seu histórico de inspeções, alterações e observações, sem fotografias?'))return;share.disabled=true;const {error}=await db.rpc('autorizar_inspecoes',{p_id:item.id,p_autorizar:!allowed});if(error){status.textContent='Não foi possível alterar a autorização.';share.disabled=false;return;}load();};}list.append(li);}
+ for(const [acao,label] of actions){const b=document.createElement("button");b.type="button";b.textContent=label;b.addEventListener("click",async()=>{if(!window.confirm(acao==="aceitar"?"Aceitar o vínculo e autorizar este profissional a consultar seu histórico de inspeções, alterações, observações e fotografias? Você poderá revogar o compartilhamento depois.":label+"?"))return;for(const x of li.querySelectorAll("button"))x.disabled=true;try{const {error}=await db.rpc("responder_vinculo",{p_id:item.id,p_acao:acao});if(error)throw error;if(acao==="aceitar"){const {error:shareError}=await db.rpc("autorizar_historico_e_fotos",{p_id:item.id,p_autorizar:true});if(shareError){await load();status.textContent="Vínculo aceito. Confirme o compartilhamento pelo botão abaixo.";return;}}await load();}catch{status.textContent="Não foi possível alterar o vínculo.";for(const x of li.querySelectorAll("button"))x.disabled=false;}});li.append(b);}if(item.status==='ativo'){
+   const share=document.createElement("button"),info=document.createElement("p"),legacy=document.createElement("button");
+   share.type=legacy.type="button";share.disabled=true;legacy.hidden=true;
+   share.textContent="Consultando compartilhamento…";legacy.textContent="Incluir fotos antigas no histórico";
+   li.append(info,share,legacy);
+   let estado=null;
+   db.rpc("estado_fotos_vinculo",{p_id:item.id}).then(({data,error})=>{
+     if(v!==version)return;
+     if(error||!data){share.textContent="Compartilhamento indisponível";return;}
+     estado=data;title.textContent=data.nome||title.textContent;
+     info.textContent=data.historico?(data.autorizado?"Histórico e fotografias compartilhados.":"Histórico compartilhado. Novas fotos enviadas também serão disponibilizadas."):"Histórico e fotos não compartilhados.";
+     share.textContent=data.historico?"Parar de compartilhar histórico":"Compartilhar histórico e fotos";
+     share.disabled=!data.historico&&!data.disponivel;
+     legacy.hidden=!(data.historico&&!data.autorizado&&data.disponivel);
+   }).catch(()=>{share.textContent="Compartilhamento indisponível";});
+   async function alterar(autorizar){
+     if(!estado)return;
+     const pergunta=autorizar?"Compartilhar o histórico e as fotografias com "+(estado.nome||"este profissional")+"? Você pode interromper quando desejar.":"Parar de compartilhar o histórico e as fotografias com este profissional?";
+     if(!window.confirm(pergunta))return;
+     share.disabled=legacy.disabled=true;
+     try{
+       const {error}=await db.rpc("autorizar_historico_e_fotos",{p_id:item.id,p_autorizar:autorizar});
+       if(error)throw error;
+       await load();
+     }catch{status.textContent="Não foi possível alterar o compartilhamento. Tente novamente.";share.disabled=legacy.disabled=false;}
+   }
+   share.onclick=()=>alterar(!estado?.historico);
+   legacy.onclick=()=>alterar(true);
+ }list.append(li);}
  status.textContent=data?.length?"Vínculos registrados. Consulte as ações disponíveis.":"Você ainda não possui vínculos registrados.";
  }catch{if(v===version)status.textContent="Não foi possível consultar seus vínculos. Tente novamente.";}finally{if(v===version)refresh.disabled=false;}}
  const field=root.querySelector("#ps-prof-escolha");
@@ -18,7 +46,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  const consent=document.createElement("button"),consentStatus=document.createElement("p");consent.type="button";consent.textContent="Autorizar minha inclusão no catálogo de pacientes";consentStatus.setAttribute("role","status");root.append(consent,consentStatus);
  let publicado=false;async function consultarConsentimento(){consent.disabled=true;try{const {data,error}=await db.rpc("visibilidade_paciente");if(error)throw error;publicado=data===true;consent.textContent=publicado?"Retirar meu perfil do catálogo":"Autorizar minha inclusão no catálogo de pacientes";consentStatus.textContent=publicado?"Seu nome e cidade podem ser encontrados por profissionais aprovados.":"Seu perfil não está publicado.";consent.disabled=false;}catch{consentStatus.textContent="Catálogo indisponível.";}}
  consent.addEventListener("click",async()=>{consent.disabled=true;try{const {error}=await db.rpc("publicar_paciente",{p_publicar:!publicado});if(error)throw error;await consultarConsentimento();}catch{consentStatus.textContent="Não foi possível alterar a autorização.";consent.disabled=false;}});
- document.querySelectorAll('[data-page="profissional"]').forEach(b=>b.addEventListener("click",consultarConsentimento));
+ 
  let entries=[],catalogVersion=0,ready=false;
  const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR");
  function render(){if(!ready)return;catalog.replaceChildren();const terms=normalize(search.value).trim().split(/\s+/).filter(Boolean);
@@ -33,6 +61,6 @@ document.addEventListener("DOMContentLoaded",()=>{
  if(v!==catalogVersion)return;entries=rows;ready=true;render();
  }catch{if(v===catalogVersion)message.textContent="Catálogo indisponível. Nenhuma solicitação foi enviada.";}finally{if(v===catalogVersion)btn.disabled=false;}}
  search.addEventListener("input",render);btn.addEventListener("click",loadCatalog);
- document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.page==="profissional")loadCatalog();else{catalogVersion++;ready=false;entries=[];catalog.replaceChildren();message.textContent="";btn.disabled=false;}}));
- refresh.addEventListener("click",load);document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.page==="profissional")load();else{version++;list.replaceChildren();refresh.disabled=false;status.textContent="";}}));
+ 
+ refresh.addEventListener("click",load);document.addEventListener("ps:pagina",e=>{if(e.detail.destino==="profissional"){consultarConsentimento();loadCatalog();load();}else{catalogVersion++;ready=false;entries=[];catalog.replaceChildren();message.textContent="";btn.disabled=false;version++;list.replaceChildren();refresh.disabled=false;status.textContent="";}});
 });

@@ -6,7 +6,9 @@
 
 const HistoricoModule = {
     inspecoes: [],
-    inspecaoSelecionada: null
+    inspecaoSelecionada: null,
+    versao: 0,
+    detalheVersao: 0
 };
 
 function getSupabase() {
@@ -37,23 +39,26 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    const botoesHistorico = document.querySelectorAll('[data-page="historico"]');
-    botoesHistorico.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            carregarHistorico();
-        });
+    document.addEventListener("ps:pagina", e => {
+        if (e.detail.destino === "historico") carregarHistorico();
+        else fecharModalDetalhes();
     });
-
-    const pageHistorico = document.getElementById("page-historico");
-    if (pageHistorico && pageHistorico.classList.contains("active")) {
-        carregarHistorico();
-    }
+    document.addEventListener("ps-foto-excluida", e => {
+        HistoricoModule.versao++;
+        HistoricoModule.inspecoes = HistoricoModule.inspecoes.map(item => {
+            const fotos = (item.fotos || []).filter(f => f.id !== e.detail.id);
+            return {...item, fotos, qtd_fotos: fotos.length};
+        });
+        document.getElementById("lista-historico")?.replaceChildren();
+        fecharModalDetalhes();
+    });
 });
 
 // -----------------------------------------------------
 // CARREGAR HISTÓRICO
 // -----------------------------------------------------
 async function carregarHistorico() {
+    const versao = ++HistoricoModule.versao;
     const container = document.getElementById("lista-historico");
     const loader = document.getElementById("historico-loader");
     const mensagemVazia = document.getElementById("historico-vazio");
@@ -88,7 +93,9 @@ async function carregarHistorico() {
             .order("data_inspecao", { ascending: false });
 
         if (!resView.error && Array.isArray(resView.data)) {
-            HistoricoModule.inspecoes = await enriquecerRegistros(resView.data, userId);
+            const atualizados = await enriquecerRegistros(resView.data, userId);
+            if (versao !== HistoricoModule.versao) return;
+            HistoricoModule.inspecoes = atualizados;
 
             if (loader) loader.style.display = "none";
 
@@ -102,8 +109,9 @@ async function carregarHistorico() {
         }
 
         console.warn("View de histórico indisponível ou sem permissão, usando consulta direta:", resView.error?.message);
-        await carregarHistoricoFallback(userId);
+        await carregarHistoricoFallback(userId, versao);
     } catch (error) {
+        if (versao !== HistoricoModule.versao) return;
         console.error("Erro ao carregar histórico:", error);
         if (loader) loader.style.display = "none";
         mostrarNotificacaoHistorico(error.message || "Erro ao carregar seu histórico.", "erro");
@@ -126,7 +134,8 @@ async function buscarFotosPorInspecoes(ids) {
         .in("inspecao_id", ids)
         .order("created_at", { ascending: false });
 
-    if (error || !Array.isArray(fotosRows) || fotosRows.length === 0) {
+    if (error) throw new Error("Não foi possível consultar as fotografias.");
+    if (!Array.isArray(fotosRows) || fotosRows.length === 0) {
         return {};
     }
 
@@ -221,7 +230,7 @@ async function enriquecerRegistros(lista, userId) {
         const baseInsp = mapaInspecoes[idReg] || {};
         const combinado = { ...baseInsp, ...item, regioes: mapaRegioes[idReg] || [] };
         const alts = Array.isArray(item.alteracoes) ? item.alteracoes : (mapaAlteracoes[idReg] || []);
-        const fotos = Array.isArray(item.fotos) && item.fotos.length > 0 ? item.fotos : (mapaFotos[idReg] || []);
+        const fotos = mapaFotos[idReg] || [];
         const qtdAlt = item.qtd_alteracoes ?? alts.length;
         const peResolvido = resolverPeAvaliado(combinado, alts);
 
@@ -243,7 +252,7 @@ async function enriquecerRegistros(lista, userId) {
 // -----------------------------------------------------
 // FALLBACK (consulta direta na tabela inspecoes + alteracoes + fotos)
 // -----------------------------------------------------
-async function carregarHistoricoFallback(userId) {
+async function carregarHistoricoFallback(userId, versao) {
     const supabase = getSupabase();
     const loader = document.getElementById("historico-loader");
     const mensagemVazia = document.getElementById("historico-vazio");
@@ -284,6 +293,7 @@ async function carregarHistoricoFallback(userId) {
     }
 
     const mapaRegioes = await buscarRegioesPorInspecoes(ids);
+    if (versao !== HistoricoModule.versao) return;
     HistoricoModule.inspecoes = listaInspecoes.map((item) => {
         item = {...item, regioes: mapaRegioes[item.id] || []};
         const alts = alteracoesPorInspecao[item.id] || [];
@@ -414,6 +424,7 @@ function renderizarListaHistorico(lista) {
 // ABRIR DETALHES
 // -----------------------------------------------------
 async function abrirDetalhesInspecao(inspecaoId) {
+    const versao = ++HistoricoModule.detalheVersao;
     const modal = document.getElementById("modal-detalhes-inspecao");
     const conteudoModal = document.getElementById("detalhes-inspecao-conteudo");
 
@@ -437,10 +448,10 @@ async function abrirDetalhesInspecao(inspecaoId) {
         const alteracoes = resAlteracoes.data || [];
         const fotos = fotosMapa[inspecaoId] || [];
 
-        renderizarModalDetalhes(inspecao, alteracoes, fotos);
+        if (versao === HistoricoModule.detalheVersao) renderizarModalDetalhes(inspecao, alteracoes, fotos);
     } catch (error) {
         console.error("Erro ao abrir detalhes:", error);
-        if (conteudoModal) {
+        if (versao === HistoricoModule.detalheVersao && conteudoModal) {
             conteudoModal.innerHTML = "<p class='notificacao notificacao-erro'>Não foi possível carregar os detalhes desta inspeção.</p>";
         }
     }
@@ -524,6 +535,8 @@ function renderizarModalDetalhes(inspecao, alteracoes, fotos = []) {
 // FECHAR MODAL
 // -----------------------------------------------------
 function fecharModalDetalhes() {
+    HistoricoModule.detalheVersao++;
+    document.getElementById("detalhes-inspecao-conteudo")?.replaceChildren();
     const modal = document.getElementById("modal-detalhes-inspecao");
     if (modal) modal.style.display = "none";
 }
@@ -834,7 +847,7 @@ async function imprimirHistorico(selecionados) {
         const idReg = item.inspecao_id || item.id;
         const data = formatarDataHora(item.data_inspecao);
         const alts = Array.isArray(item.alteracoes) ? item.alteracoes : [];
-        const fotos = fotosAtualizadas[idReg] || item.fotos || [];
+        const fotos = fotosAtualizadas[idReg] || [];
         const pe = traduzirPeAvaliado(resolverPeAvaliado(item, alts));
         const qtdAlt = item.qtd_alteracoes ?? alts.length;
         const oQueFazer = item.o_que_fazer || gerarOrientacaoOQueFazer(item, alts, qtdAlt, pe);
