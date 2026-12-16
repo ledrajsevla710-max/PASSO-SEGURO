@@ -23,14 +23,43 @@ A proposta não reivindica ineditismo de funcionalidades isoladas. Seu diferenci
 
 | Área | Recursos implementados no código |
 |---|---|
-| Paciente | Cadastro, autenticação, perfil, inspeção guiada por regiões, registros, fotografias opcionais, histórico e calendário |
-| Educação | Jornada do Cuidado com a Sandrinha, seis módulos, doze perguntas, feedback, poses individuais, narração e progresso local por conta |
+| Paciente | Cadastro, autenticação, perfil, boas-vindas com a Sandrinha, inspeção, registros, fotografias opcionais, histórico e calendário. A inspeção regional está condicionada ao ambiente local para validação |
+| Educação | Jornada do Cuidado com a Sandrinha, seis módulos, 44 orientações, 12 perguntas, feedback, poses individuais, 79 gravações MP3 com a voz Helena e progresso local por conta |
 | Profissional | Cadastro, validação administrativa, catálogo consentido, busca de pacientes, solicitações de vínculo e acompanhamento |
 | Compartilhamento | Vínculos bidirecionais, autorização e revogação do compartilhamento de inspeções |
 | Relatórios | Filtros por paciente e período, seleção de inspeções e impressão individual em A4 |
 | Comunicação | Orientações profissionais vinculadas ao acompanhamento |
 | Administração | Validação e gestão do status profissional |
-| Acessibilidade | Texto ampliado, alto contraste, narração quando suportada e redução de movimento |
+| Acessibilidade | Texto ampliado, alto contraste, leitura automática configurável, reprodutor compacto, controles identificados para leitores de tela, áreas de toque ampliadas e redução de movimento |
+
+## Jornada do Cuidado com a Sandrinha
+
+A Sandrinha é a personagem educativa do PASSO SEGURO. Sua imagem de boas-vindas integra o painel inicial do paciente, com acesso à jornada de aprendizagem.
+
+### Conteúdo educativo
+
+| Módulo | Tema |
+|---|---|
+| 1 | Inspeção diária |
+| 2 | Higiene e pele |
+| 3 | Calçados e proteção |
+| 4 | Unhas e calos |
+| 5 | Quando procurar ajuda |
+| 6 | Acompanhamento e acessibilidade |
+
+A jornada reúne 44 orientações, 12 perguntas objetivas e feedback educativo. Os módulos podem ser revisados livremente e o progresso é armazenado no navegador por conta de usuário.
+
+### Narração padronizada e acessibilidade
+
+- **79 arquivos MP3** para 79 falas distintas, cobrindo orientações, questões, alternativas, respostas e encerramentos.
+- Voz Helena, conforme o pacote fornecido pelo desenvolvedor: as 49 gravações anteriores foram substituídas e as 30 pendências concluídas.
+- Narração automática ao iniciar ou avançar nas etapas, quando ativada.
+- Reprodutor compacto com botão único para ouvir, pausar e retomar, botão de repetição e chave de narração automática com preferência salva no dispositivo.
+- Botão principal de continuação destacado, melhor contraste das perguntas e adaptação dos cartões a telas menores.
+- Seleção de alternativas sem interromper a leitura; interrupção de áudio ao sair da jornada ou navegar pelo histórico.
+- Voz do dispositivo como alternativa caso haja falha na reprodução de um MP3 e a síntese local esteja disponível.
+
+Os áudios são arquivos estáticos distribuídos com a aplicação; não é necessário consultar um serviço externo de síntese de voz nem fornecer chave de API para reproduzi-los. O primeiro carregamento depende da disponibilidade dos arquivos pela hospedagem. Verificar e documentar os termos de licença do modelo de voz para a distribuição e o uso institucional.
 
 ## Arquitetura
 
@@ -50,12 +79,22 @@ PASSO-SEGURO/
   profissional.html
   css/
   js/
+    sandrinha.js
   assets/
+    audio/
+      sandrinha/
+        manifesto.json
+        modulo-01/ ... modulo-06/
   docs/
+  tests/
   README.md
+  CHANGELOG.md
+  ROADMAP.md
 ```
 
-As imagens individuais da Sandrinha são referenciadas diretamente em `assets/`. A jornada educativa é mantida em `js/sandrinha.js`.
+As imagens individuais da Sandrinha são referenciadas diretamente em `assets/`. A jornada educativa é mantida em `js/sandrinha.js`, com o catálogo de narrações em `assets/audio/sandrinha/manifesto.json`.
+
+O manifesto associa cada fala exata ao respectivo arquivo MP3. Ao atualizar o conteúdo ou a voz, manter o manifesto e o mapa `recordings` de `js/sandrinha.js` sincronizados, preservar os caminhos correspondentes e atualizar a revisão de áudio e do script para evitar arquivos antigos em cache.
 
 ## Privacidade e segurança
 
@@ -65,13 +104,32 @@ Esses mecanismos não equivalem a certificação de segurança ou conformidade i
 
 ## Estado do desenvolvimento
 
-Revisão de interface 40 — 15/12/2026.
+**Atualização do repositório: 16/12/2026 — revisão técnica 47 da Sandrinha (`helena47`).** O identificador refere-se à revisão do módulo educativo, não a uma versão clínica validada.
 
-O código das funcionalidades acima foi desenvolvido e publicado no repositório. Parte dos fluxos foi exercitada durante testes do protótipo; não há validação integral documentada de todos os recursos, navegadores e dispositivos.
+| Verificação recente | Estado |
+|---|---|
+| 79 narrações MP3 e manifesto correspondente | Completo no repositório; arquivos verificados e decodificados sem erro |
+| Lógica do reprodutor, preferência de áudio, perguntas, feedback e voz alternativa | Testes automatizados com simulações aprovados |
+| Navegação interna do painel e retorno pelo histórico do navegador | Ajustes no código; validação de sessão e comportamento em dispositivos reais pendente |
+| Publicação no GitHub Pages e reprodução no celular | Conferência após atualização pendente |
+| Validação clínica, privacidade e uso institucional | Pendentes de revisão e avaliação formal |
+
+O código das funcionalidades descritas está no repositório. Os resultados dos testes técnicos não constituem validação integral dos fluxos, da acessibilidade em dispositivos reais ou da eficácia clínica.
+
+### Teste automatizado da Sandrinha
+
+Com Node.js disponível, na raiz do repositório:
+
+```bash
+node tests/sandrinha-player.test.cjs
+```
+
+O teste exercita a lógica da interface e da reprodução com objetos simulados. Deve ser complementado pela verificação manual de áudio, navegação e acessibilidade em celulares e navegadores.
 
 ### Próximas etapas
 
-- Testes de regressão, acessibilidade, impressão e responsividade.
+- Testes de regressão de autenticação e sessão no celular, navegação, acessibilidade, impressão e responsividade.
+- Conferência da publicação e reprodução dos 79 MP3 em dispositivos reais; documentação da licença da voz.
 - Conferência dos arquivos de imagem e das animações.
 - Sincronização do progresso educativo com o Supabase.
 - Revisão pedagógica e clínica dos conteúdos.
