@@ -67,31 +67,146 @@ const recordings=Object.freeze({
   "Procure orientação se notar alterações nas unhas ou na pele ao redor.": "assets/audio/sandrinha/modulo-04/b6d3ef836d5b799c8b10.mp3",
   "Como retirar calos?. Alternativa 1: Com lâmina. Alternativa 2: Buscar orientação profissional": "assets/audio/sandrinha/modulo-04/9260419fda4d0f1416fb.mp3"
 });
-let activeRecording=null;
+let activeRecording=null,playerView=null,playbackState="idle";
 const speech=window.speechSynthesis;let topic=0,step=0,answer=-1,checked=false,correct=0,mode="map",done=new Set(),key=null,version=0;
 const db=window.supabaseClient||window.PASSO_SEGURO?.supabaseClient;
 const el=(tag,t)=>{const n=document.createElement(tag);if(t)n.textContent=t;return n;};
+let autoAudio=true;
+try{autoAudio=localStorage.getItem("ps-sandrinha-auto-audio")!=="0";}catch{}
 function animateSpeech(on){root.querySelector(".ps-mascote-animado")?.classList.toggle("ps-falando",on);}
+function syncPlayer(){
+  if(!playerView)return;
+  const {toggle,label,automatic,status}=playerView;
+  const action=playbackState==="playing"||playbackState==="loading"?"pause":playbackState==="paused"?"resume":"play";
+  const title=action==="pause"?"Pausar":action==="resume"?"Retomar":"Ouvir";
+  toggle.dataset.action=action;label.textContent=title;toggle.setAttribute("aria-label",title+" áudio");
+  automatic.setAttribute("aria-checked",String(autoAudio));
+  status.hidden=playbackState!=="unavailable";
+  status.textContent=status.hidden?"":"Áudio indisponível. Você pode tentar ouvir novamente.";
+}
+function setPlayback(state){playbackState=state;syncPlayer();}
 function disposeRecording(){const r=activeRecording;if(!r)return;activeRecording=null;const a=r.audio;a.onplaying=a.onpause=a.onended=a.onerror=null;a.pause();a.removeAttribute("src");a.load();}
-function stop(){version++;disposeRecording();speech?.cancel();animateSpeech(false);}
-function pauseAudio(){const r=activeRecording;if(r){r.paused=true;r.attempt++;r.audio.pause();}else speech?.pause();animateSpeech(false);}
-function resumeAudio(){const r=activeRecording;if(r){r.paused=false;if(r.failed)fallbackRecording(r);else playRecording(r);}else speech?.resume();}
+function stop(){version++;disposeRecording();speech?.cancel();animateSpeech(false);setPlayback("idle");}
+function pauseAudio(){
+  if(playbackState!=="playing"&&playbackState!=="loading")return;
+  const r=activeRecording;setPlayback("paused");
+  if(r){r.paused=true;r.attempt++;r.audio.pause();}else speech?.pause();
+  animateSpeech(false);
+}
+function resumeAudio(){
+  if(playbackState!=="paused")return;
+  const r=activeRecording;
+  if(r){r.paused=false;if(r.failed)fallbackRecording(r);else playRecording(r);}
+  else{setPlayback("playing");speech?.resume();}
+}
 function button(t,fn){const b=el("button",t);b.type="button";b.className="btn-secundario";b.onclick=fn;return b;}
-function speakDevice(t,v){if(v!==version||!speech||!window.SpeechSynthesisUtterance)return;const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";psVozSandrinha(u);u.onstart=u.onresume=()=>{if(v===version)animateSpeech(true);};u.onpause=u.onend=u.onerror=()=>{if(v===version)animateSpeech(false);};speech.resume();speech.speak(u);}
+function primaryButton(t,fn){const b=button(t,fn);b.className="btn-primary ps-jornada-next";return b;}
+function speakDevice(t,v){
+  if(v!==version)return;
+  if(!speech||!window.SpeechSynthesisUtterance){setPlayback("unavailable");return;}
+  setPlayback("loading");
+  try{
+    const u=new SpeechSynthesisUtterance(t);u.lang="pt-BR";psVozSandrinha(u);
+    u.onstart=u.onresume=()=>{if(v!==version)return;if(playbackState==="paused"){speech.pause();return;}setPlayback("playing");animateSpeech(true);};
+    u.onpause=()=>{if(v===version){setPlayback("paused");animateSpeech(false);}};
+    u.onend=()=>{if(v===version){setPlayback("idle");animateSpeech(false);}};
+    u.onerror=()=>{if(v===version){setPlayback("unavailable");animateSpeech(false);}};
+    speech.resume();speech.speak(u);
+  }catch{setPlayback("unavailable");animateSpeech(false);}
+}
 function fallbackRecording(r){if(activeRecording!==r||r.version!==version)return;disposeRecording();animateSpeech(false);speakDevice(r.text,r.version);}
-function playRecording(r){if(activeRecording!==r||r.paused)return;const attempt=++r.attempt;try{const p=r.audio.play();if(p&&typeof p.catch==="function")p.catch(()=>{if(activeRecording===r&&r.attempt===attempt&&!r.paused)fallbackRecording(r);});}catch{if(activeRecording===r&&r.attempt===attempt&&!r.paused)fallbackRecording(r);}}
-function speak(t){stop();const v=version;const src=Object.prototype.hasOwnProperty.call(recordings,t)?recordings[t]:null;if(!src||!window.Audio){speakDevice(t,v);return;}let a;try{a=new Audio(src);}catch{speakDevice(t,v);return;}const r={audio:a,text:t,version:v,attempt:0,paused:false,failed:false};activeRecording=r;a.preload="auto";a.onplaying=()=>{if(activeRecording===r&&!r.paused)animateSpeech(true);};a.onpause=()=>{if(activeRecording===r)animateSpeech(false);};a.onended=()=>{if(activeRecording===r){disposeRecording();animateSpeech(false);}};a.onerror=()=>{if(activeRecording!==r)return;r.failed=true;if(!r.paused)fallbackRecording(r);};playRecording(r);}
+function playRecording(r){
+  if(activeRecording!==r||r.paused)return;
+  setPlayback("loading");
+  const attempt=++r.attempt;
+  try{const p=r.audio.play();if(p&&typeof p.catch==="function")p.catch(()=>{if(activeRecording===r&&r.attempt===attempt&&!r.paused)fallbackRecording(r);});}catch{if(activeRecording===r&&r.attempt===attempt&&!r.paused)fallbackRecording(r);}
+}
+function speak(t){
+  stop();const v=version;const src=Object.prototype.hasOwnProperty.call(recordings,t)?recordings[t]:null;
+  if(!src||!window.Audio){speakDevice(t,v);return;}
+  let a;try{a=new Audio(src);}catch{speakDevice(t,v);return;}
+  const r={audio:a,text:t,version:v,attempt:0,paused:false,failed:false};activeRecording=r;a.preload="auto";
+  a.onplaying=()=>{if(activeRecording===r&&!r.paused){setPlayback("playing");animateSpeech(true);}};
+  a.onpause=()=>{if(activeRecording===r)animateSpeech(false);};
+  a.onended=()=>{if(activeRecording===r){disposeRecording();animateSpeech(false);setPlayback("idle");}};
+  a.onerror=()=>{if(activeRecording!==r)return;r.failed=true;if(!r.paused)fallbackRecording(r);};
+  playRecording(r);
+}
+function audioPlayer(narration){
+  const box=el("div");box.className="ps-audio-player";box.setAttribute("role","group");box.setAttribute("aria-label","Controles de narração");
+  const automatic=button("",()=>{
+    autoAudio=!autoAudio;try{localStorage.setItem("ps-sandrinha-auto-audio",autoAudio?"1":"0");}catch{}
+    syncPlayer();if(autoAudio)speak(narration);else stop();
+  });
+  automatic.className="ps-audio-switch";automatic.setAttribute("role","switch");automatic.setAttribute("aria-label","Narração automática");
+  const switchLabel=el("span","Narração automática"),track=el("span");switchLabel.className="ps-audio-switch-label";track.className="ps-audio-switch-track";track.setAttribute("aria-hidden","true");automatic.append(switchLabel,track);
+  const row=el("div");row.className="ps-audio-actions";
+  const toggle=button("",()=>{if(playbackState==="playing"||playbackState==="loading")pauseAudio();else if(playbackState==="paused")resumeAudio();else speak(narration);});
+  toggle.className="ps-audio-action ps-audio-main";
+  const icon=el("span"),label=el("span");icon.className="ps-audio-symbol";icon.setAttribute("aria-hidden","true");label.className="ps-audio-action-label";toggle.append(icon,label);
+  const repeat=button("",()=>speak(narration));repeat.className="ps-audio-action ps-audio-repeat";repeat.setAttribute("aria-label","Repetir áudio");
+  const repeatIcon=el("span","↻");repeatIcon.className="ps-audio-repeat-symbol";repeatIcon.setAttribute("aria-hidden","true");repeat.append(repeatIcon,el("span","Repetir"));
+  row.append(toggle,repeat);
+  const status=el("div");status.className="ps-audio-status";status.setAttribute("role","status");status.hidden=true;
+  box.append(automatic,row,status);playerView={toggle,label,automatic,status};syncPlayer();return box;
+}
 function portrait(p){const wrap=el("div");wrap.className="ps-mascote-animado";const img=el("img");img.className="ps-jornada-pose";img.alt="Sandrinha";img.onerror=()=>{img.onerror=null;img.src="assets/sandrinha-oficial.png";};img.src="assets/sandrinha-"+(p.includes("-")&&/^(expressoes|gestos|interacoes)-/.test(p)?p:"expressoes-"+p)+".png";wrap.append(img);return wrap;}
 function save(){if(key)try{localStorage.setItem(key,JSON.stringify([...done]));}catch{}}
-let autoAudio=true;function render(narrate=false){stop();root.replaceChildren();const title=el("h2","Jornada do Cuidado com a Sandrinha");title.id="ps-sandrinha-title";root.append(title,el("p","Aprenda no seu ritmo. As orientações não substituem a equipe de saúde."));
-if(mode==="map"){const top=el("div");top.className="ps-jornada-layout";const info=el("div");info.append(el("h3",done.size+" de "+names.length+" módulos concluídos"));const bar=el("progress");bar.max=names.length;bar.value=done.size;bar.setAttribute("aria-label","Progresso educativo");info.append(bar,el("p","Escolha qualquer módulo para aprender ou revisar. Progresso salvo neste navegador."));top.append(portrait("boas-vindas"),info);root.append(top);const nav=el("div");nav.className="ps-jornada-trilha";names.forEach((n,i)=>{const b=button((done.has(i)?"✓ ":"")+(i+1)+". "+n,()=>{topic=i;step=0;answer=-1;checked=false;correct=0;mode="lesson";render(true);});nav.append(b);});root.append(nav);return;}
-root.append(button("Voltar à jornada",()=>{mode="map";render();}));
-const lessons=groups[names[topic]],qs=quizzes[topic],total=lessons.length+qs.length;
-if(mode==="finish"){root.append(portrait("comemoracao"),el("h3","Módulo concluído!"),el("p",correct+" de "+qs.length+" respostas corretas. Você pode revisar quando quiser."),button("Voltar à jornada",()=>{mode="map";render();}));if(narrate&&autoAudio)speak("Parabéns! Módulo concluído. Você acertou "+correct+" de "+qs.length+" perguntas.");return;}
-const bar=el("progress");bar.max=total;bar.value=step+1;bar.setAttribute("aria-label","Progresso da lição");root.append(el("p",names[topic]+" — "+(step+1)+" de "+total),bar);
-const layout=el("div");layout.className="ps-jornada-layout";const panel=el("div");panel.className="ps-jornada-card";const isQuiz=step>=lessons.length;const q=qs[step-lessons.length];const phrase=isQuiz?q[0]:lessons[step];const narration=isQuiz?(checked?(answer===q[2]?"Muito bem! ":"Vamos revisar. ")+"Resposta correta: "+q[1][q[2]]:phrase+". "+q[1].map((t,i)=>"Alternativa "+(i+1)+": "+t).join(". ")):phrase;layout.append(portrait(isQuiz?(checked?(answer===q[2]?"positivo":"dica"):"duvida"):poses[topic][step%poses[topic].length]),panel);panel.append(el("h3",isQuiz?"Vamos praticar?":"Aprenda com a Sandrinha"),el("p",phrase),button("Repetir áudio",()=>speak(narration)),button("Pausar áudio",pauseAudio),button("Retomar áudio",resumeAudio),button(autoAudio?"Silenciar narração automática":"Ativar narração automática",()=>{autoAudio=!autoAudio;render(autoAudio);}));root.append(layout);if(narrate&&autoAudio)speak(narration);
-if(isQuiz){const opts=el("div");opts.className="ps-jornada-opcoes";q[1].forEach((t,i)=>{const b=button(t,()=>{answer=i;render();});b.setAttribute("aria-pressed",String(answer===i));b.disabled=checked;opts.append(b);});panel.append(opts);if(!checked){const verify=button("Verificar resposta",()=>{checked=true;if(answer===q[2])correct++;render(true);});verify.disabled=answer<0;panel.append(verify);return;}const feedback=el("p",(answer===q[2]?"Muito bem! ":"Vamos revisar. ")+"Resposta correta: "+q[1][q[2]]+".");feedback.setAttribute("role","status");panel.append(feedback);}
-panel.append(button("Continuar",()=>{step++;answer=-1;checked=false;if(step>=total){done.add(topic);save();mode="finish";}render(true);}));}
+function reveal(elm){elm.tabIndex=-1;elm.focus({preventScroll:true});elm.scrollIntoView({block:"nearest"});}
+function render(narrate=false,moveFocus=false){
+  stop();playerView=null;root.replaceChildren();
+  const title=el("h2","Jornada do Cuidado com a Sandrinha");title.id="ps-sandrinha-title";root.append(title);
+  if(mode==="map"){
+    root.append(el("p","Aprenda no seu ritmo. As orientações não substituem a equipe de saúde."));
+    const top=el("div");top.className="ps-jornada-layout";const info=el("div");
+    info.append(el("h3",done.size+" de "+names.length+" módulos concluídos"));
+    const bar=el("progress");bar.max=names.length;bar.value=done.size;bar.setAttribute("aria-label","Progresso educativo");
+    info.append(bar,el("p","Escolha qualquer módulo para aprender ou revisar. Progresso salvo neste navegador."));
+    top.append(portrait("boas-vindas"),info);root.append(top);
+    const nav=el("div");nav.className="ps-jornada-trilha";
+    names.forEach((n,i)=>{const b=button((done.has(i)?"✓ ":"")+(i+1)+". "+n,()=>{topic=i;step=0;answer=-1;checked=false;correct=0;mode="lesson";render(true,true);});nav.append(b);});
+    root.append(nav);if(moveFocus)reveal(title);return;
+  }
+  if(mode==="finish"){
+    const heading=el("h3","Módulo concluído!");
+    const narration="Parabéns! Módulo concluído. Você acertou "+correct+" de "+quizzes[topic].length+" perguntas.";
+    const panel=el("div");panel.className="ps-jornada-card ps-jornada-finish";
+    panel.append(heading,el("p",correct+" de "+quizzes[topic].length+" respostas corretas. Você pode revisar quando quiser."),audioPlayer(narration),primaryButton("Voltar à jornada",()=>{mode="map";render(false,true);}));
+    const layout=el("div");layout.className="ps-jornada-layout";layout.append(portrait("comemoracao"),panel);root.append(layout);
+    if(moveFocus)reveal(heading);if(narrate&&autoAudio)speak(narration);return;
+  }
+  const lessons=groups[names[topic]],qs=quizzes[topic],total=lessons.length+qs.length;
+  const back=button("← Voltar à jornada",()=>{mode="map";render(false,true);});back.className="ps-jornada-back";root.append(back);
+  const progressText=el("p",names[topic]+" · "+(step+1)+" de "+total);progressText.className="ps-jornada-progress";
+  const bar=el("progress");bar.max=total;bar.value=step+1;bar.setAttribute("aria-label","Progresso da lição");root.append(progressText,bar);
+  const layout=el("div");layout.className="ps-jornada-layout";
+  const panel=el("div");panel.className="ps-jornada-card";
+  const isQuiz=step>=lessons.length,q=qs[step-lessons.length],phrase=isQuiz?q[0]:lessons[step];
+  const narration=isQuiz?(checked?(answer===q[2]?"Muito bem! ":"Vamos revisar. ")+"Resposta correta: "+q[1][q[2]]:phrase+". "+q[1].map((t,i)=>"Alternativa "+(i+1)+": "+t).join(". ")):phrase;
+  const heading=el("h3",isQuiz?"Vamos praticar?":"Aprenda com a Sandrinha");
+  const lessonText=el("p",phrase);lessonText.className="ps-jornada-phrase";
+  layout.append(portrait(isQuiz?(checked?(answer===q[2]?"positivo":"dica"):"duvida"):poses[topic][step%poses[topic].length]),panel);
+  panel.append(heading,lessonText);root.append(layout);
+  let feedback=null;
+  if(isQuiz){
+    const opts=el("div");opts.className="ps-jornada-opcoes";opts.setAttribute("role","group");opts.setAttribute("aria-label","Alternativas");
+    const verify=primaryButton("Verificar resposta",()=>{checked=true;if(answer===q[2])correct++;render(true,true);});
+    const choices=q[1].map((t,i)=>{
+      const b=button(t,()=>{answer=i;choices.forEach((choice,j)=>choice.setAttribute("aria-pressed",String(i===j)));verify.disabled=false;});
+      b.setAttribute("aria-pressed",String(answer===i));b.disabled=checked;return b;
+    });
+    opts.append(...choices);panel.append(opts);
+    if(!checked){
+      panel.append(audioPlayer(narration));verify.disabled=answer<0;panel.append(verify);
+      if(moveFocus)reveal(heading);if(narrate&&autoAudio)speak(narration);return;
+    }
+    feedback=el("p",(answer===q[2]?"Muito bem! ":"Vamos revisar. ")+"Resposta correta: "+q[1][q[2]]+".");
+    feedback.className="ps-jornada-feedback";feedback.setAttribute("role","status");panel.append(feedback);
+  }
+  panel.append(audioPlayer(narration));
+  panel.append(primaryButton("Continuar",()=>{step++;answer=-1;checked=false;if(step>=total){done.add(topic);save();mode="finish";}render(true,true);}));
+  if(moveFocus)reveal(feedback||heading);if(narrate&&autoAudio)speak(narration);
+}
 document.querySelectorAll("[data-page],#btn-sair").forEach(b=>b.addEventListener("click",stop));window.addEventListener("pagehide",stop);window.addEventListener("popstate",stop);window.addEventListener("hashchange",stop);
 for(const [id,cls] of [["ps-contrast","ps-high-contrast"],["ps-large","ps-large-text"]]){const b=document.getElementById(id);if(!b)continue;let enabled=false;try{enabled=localStorage.getItem(cls)==="1";}catch{}const apply=()=>{document.body.classList.toggle(cls,enabled);b.setAttribute("aria-pressed",String(enabled));};apply();b.onclick=()=>{enabled=!enabled;apply();try{localStorage.setItem(cls,enabled?"1":"0");}catch{}};}
 render();if(db)db.auth.getUser().then(({data})=>{if(!data?.user)return;key="ps-jornada-v1-"+data.user.id;try{done=new Set(JSON.parse(localStorage.getItem(key)||"[]").filter(i=>Number.isInteger(i)&&i>=0&&i<names.length));}catch{}if(mode==="map")render();}).catch(()=>{});

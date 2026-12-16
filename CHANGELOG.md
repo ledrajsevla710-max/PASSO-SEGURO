@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-16 — Player compacto da Sandrinha
+- Controles de reprodução unificados: ouvir, pausar e retomar em um botão, além de repetir e uma chave de narração automática com preferência local.
+- Cartões educativos adaptados a telas pequenas, com ações principais em destaque, texto legível, alto contraste e modo de texto ampliado.
+- Seleção de alternativas sem recriar o cartão ou interromper a narração; foco acompanhado nas trocas de etapa.
+- Mantidas as gravações existentes, a voz alternativa do dispositivo e a leitura automática conforme a preferência escolhida.
+
 ## 2026-12-16 — Narração gravada da Sandrinha
 - Inclusão de 49 gravações MP3 do conteúdo educativo, com índice em `assets/audio/sandrinha/manifesto.json`.
 - Reprodução automática das gravações disponíveis; voz do dispositivo como alternativa para as 30 falas restantes ou em caso de falha de reprodução.
