@@ -659,7 +659,17 @@ body.ps-high-contrast .ps-aux-switch[aria-checked=true] .ps-aux-track{background
 body.ps-high-contrast .ps-aux-switch[aria-checked=true] .ps-aux-track::after{background:#000}
 body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .ps-material-summary:focus-visible{outline-color:#ffdf00}
 @media(max-width:380px){body.ps-large-text .ps-aux-actions{grid-template-columns:1fr}}
-</style></head>
+</style>  <meta name="theme-color" content="#14675f">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icones/passo-seguro-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icones/passo-seguro-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Passo Seguro">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="css/instalacao.css?rev=51">
+  <script src="js/instalacao.js?rev=51" defer></script>
+</head>
 
 <body>
 
@@ -747,7 +757,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <p>Cuide dos seus pés após a cicatrização da úlcera. Registre suas observações e acompanhe seu histórico.</p>
 <button class="btn-primary" type="button" data-page="inspecao"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Iniciar inspeção</button>
 </div>
-<section class="card ps-welcome-sandrinha" aria-labelledby="ps-welcome-sandrinha-title"><img src="assets/sandrinha-expressoes-boas-vindas.png?rev=39" alt="Sandrinha acenando" onerror="this.onerror=null;this.src='assets/sandrinha-oficial.png'"><div class="ps-welcome-sandrinha-copy"><h3 id="ps-welcome-sandrinha-title">Olá! Seja bem-vindo(a)!</h3><p>Sou a Sandrinha, sua guia educativa. Vamos aprender juntos a cuidar dos seus pés?</p><button class="btn-primary" type="button" data-page="orientacoes">Aprenda com a Sandrinha</button></div></section><section class="card" id="ps-calendario" aria-labelledby="ps-calendar-title"><h2 id="ps-calendar-title">Calendário de autocuidado</h2><p>Veja os dias com inspeção registrada. Dias sem registro não indicam ausência de cuidados.</p><div class="ps-calendar-header"><button class="btn-secundario" type="button" data-month="-1" aria-label="Mês anterior">‹</button><h3></h3><button class="btn-secundario" type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="ps-calendar-grid"></div><p role="status" aria-live="polite"></p><p>✓ Dia com registro de inspeção</p><button class="btn-primary" type="button" data-page="inspecao">Registrar inspeção</button></section>
+<section class="card ps-welcome-sandrinha" aria-labelledby="ps-welcome-sandrinha-title"><img src="assets/sandrinha-expressoes-boas-vindas.png?rev=39" alt="Sandrinha acenando" onerror="this.onerror=null;this.src='assets/sandrinha-oficial.png'"><div class="ps-welcome-sandrinha-copy"><h3 id="ps-welcome-sandrinha-title">Olá! Seja bem-vindo(a)!</h3><p>Sou a Sandrinha, sua guia educativa. Vamos aprender juntos a cuidar dos seus pés?</p><button class="btn-primary" type="button" data-page="orientacoes">Aprenda com a Sandrinha</button><div data-ps-install hidden></div></div></section><section class="card" id="ps-calendario" aria-labelledby="ps-calendar-title"><h2 id="ps-calendar-title">Calendário de autocuidado</h2><p>Veja os dias com inspeção registrada. Dias sem registro não indicam ausência de cuidados.</p><div class="ps-calendar-header"><button class="btn-secundario" type="button" data-month="-1" aria-label="Mês anterior">‹</button><h3></h3><button class="btn-secundario" type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="ps-calendar-grid"></div><p role="status" aria-live="polite"></p><p>✓ Dia com registro de inspeção</p><button class="btn-primary" type="button" data-page="inspecao">Registrar inspeção</button></section>
 <h2 class="ps-section-title">Acompanhe seus cuidados</h2>
 <div class="grid-cards">
 <article class="card"><span class="ps-icon"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span><h3>Histórico</h3><p>Consulte suas inspeções anteriores.</p><button class="btn-secundario" type="button" data-page="historico">Ver registros</button></article>

@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## Instalação mobile — PWA (revisão 51)
+- Manifesto, ícones próprios, modo standalone e configuração para Android e iOS.
+- Botão de instalação e instruções adaptadas ao navegador; oculto em modo aplicativo.
+- Service worker restrito a uma página genérica de ausência de conexão, sem cache de conteúdo clínico.
+- Nenhuma alteração nas regras de autenticação, nos áudios ou nas funcionalidades existentes.
+
 ## 2026-12-16 — Revisão 50: ritmo natural e imagens móveis da Sandrinha
 - Restabelecida a reprodução dos MP3 Helena à velocidade original (1×), preservando a cadência da gravação e evitando o processamento temporal que podia produzir som artificial.
 - Voz alternativa do dispositivo em 0,95×; mesma configuração para os áudios complementares quando integrados.

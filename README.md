@@ -4,6 +4,17 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
+## Instalação no celular (Android e iOS)
+
+O PASSO SEGURO foi preparado como aplicativo web instalável (PWA). Na página inicial, no login ou no painel, toque em **Instalar aplicativo**.
+
+- **Android:** o Chrome pode apresentar a confirmação de instalação. Se não apresentar, utilize o menu do navegador e a opção Instalar aplicativo ou Adicionar à tela inicial.
+- **iPhone/iPad:** abra no Safari, toque em Compartilhar e selecione Adicionar à Tela de Início; ative Abrir como App da Web se disponível.
+
+A instalação usa a hospedagem HTTPS do GitHub Pages, não exige APK/IPA nem publicação nas lojas. O ícone abre o aplicativo em uma janela própria quando o navegador oferece suporte. O login continua sujeito à sessão e às permissões existentes. A consulta e o registro de dados dependem de internet. O service worker guarda somente uma página pública genérica para falta de conexão; não armazena respostas clínicas, fotografias, credenciais ou dados de pacientes em Cache Storage. Este recurso não altera os mecanismos de armazenamento de sessão que já existem.
+
+A instalação real em Android e iOS deve ser confirmada após a publicação.
+
 ## Desenvolvimento e suporte
 
 - **Desenvolvedor responsável:** Jardel Alves Vieira.
@@ -111,7 +122,7 @@ Esses mecanismos não equivalem a certificação de segurança ou conformidade i
 
 ## Estado do desenvolvimento
 
-**Atualização do repositório: 16/12/2026 — revisão técnica 50 de interface e narração (`helena50`).** O identificador refere-se à revisão do módulo educativo, não a uma versão clínica validada.
+**Atualização do repositório: 16/12/2026 — revisão técnica 51 (instalação mobile).** A jornada educativa mantém a revisão de interface e narração `helena50`. As revisões técnicas não equivalem a uma versão clínica validada.
 
 | Verificação recente | Estado |
 |---|---|
@@ -130,6 +141,7 @@ Com Node.js disponível, na raiz do repositório:
 ```bash
 node tests/sandrinha-player.test.cjs
 node tests/narracao-auxiliar.test.cjs
+node tests/instalacao-pwa.test.cjs
 ```
 
 Os testes exercitam a lógica da interface e da reprodução com objetos simulados. Devem ser complementados pela verificação manual de áudio, navegação e acessibilidade em celulares e navegadores.

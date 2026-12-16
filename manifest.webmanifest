@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "PASSO SEGURO",
+  "short_name": "Passo Seguro",
+  "description": "Apoio ao autocuidado e continuidade do acompanhamento.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef6f3",
+  "theme_color": "#14675f",
+  "icons": [
+    {
+      "src": "assets/icones/passo-seguro-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icones/passo-seguro-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icones/passo-seguro-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
