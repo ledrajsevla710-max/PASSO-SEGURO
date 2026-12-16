@@ -935,38 +935,24 @@ document.addEventListener("DOMContentLoaded", function () {
         profissional: "Minha equipe de saúde"
     };
 
-    botoes.forEach((botao) => {
-        botao.addEventListener("click", function () {
-            const destino = this.dataset.page;
-            if (!destino) return;
-
-            paginas.forEach((pagina) => {
-                pagina.classList.remove("active");
-            });
-
-            const paginaSelecionada = document.getElementById("page-" + destino);
-            if (paginaSelecionada) {
-                paginaSelecionada.classList.add("active");
-            }
-
-            botoes.forEach((b) => {
-                if (b.dataset.page === destino) {
-                    b.classList.add("active");
-                } else {
-                    b.classList.remove("active");
-                }
-            });
-
-            if (titulo && nomes[destino]) {
-                titulo.textContent = nomes[destino];
-            }
-
-            if (sidebar) {
-                sidebar.classList.remove("open");
-                document.getElementById("mobile-toggle")?.setAttribute("aria-expanded","false");
-            }
-        });
-    });
+    function navegar(destino, registrar = false) {
+        if (!Object.prototype.hasOwnProperty.call(nomes, destino) || !document.getElementById("page-" + destino)) destino = "inicio";
+        paginas.forEach(p => p.classList.toggle("active", p.id === "page-" + destino));
+        botoes.forEach(b => b.classList.toggle("active", b.dataset.page === destino));
+        if (titulo) titulo.textContent = nomes[destino];
+        if (sidebar) sidebar.classList.remove("open");
+        document.getElementById("mobile-toggle")?.setAttribute("aria-expanded", "false");
+        if (registrar && history.state?.psPagina !== destino) {
+            history.pushState({psPagina: destino}, "", "#" + destino);
+            window.scrollTo(0, 0);
+        }
+    }
+    const inicial = location.hash.slice(1);
+    const destinoInicial = Object.prototype.hasOwnProperty.call(nomes, inicial) ? inicial : "inicio";
+    history.replaceState({psPagina: destinoInicial}, "", "#" + destinoInicial);
+    navegar(destinoInicial);
+    botoes.forEach(botao => botao.addEventListener("click", () => navegar(botao.dataset.page, true)));
+    window.addEventListener("popstate", () => navegar(location.hash.slice(1)));
 
     const mobileToggle = document.getElementById("mobile-toggle");
     if (mobileToggle && sidebar) {
