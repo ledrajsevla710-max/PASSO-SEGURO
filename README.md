@@ -162,3 +162,8 @@ O responsável pelo projeto mantém a decisão final sobre alterações, publica
 - [Manutenção](docs/MANUTENCAO.md)
 - [Preparação INPI](docs/REGISTRO-INPI.md)
 - [Sobre e suporte](https://ledrajsevla710-max.github.io/PASSO-SEGURO/sobre.html)
+
+### Acesso administrativo direto
+- O botão Administração está disponível na página inicial e na tela de login, com [entrada administrativa própria](https://ledrajsevla710-max.github.io/PASSO-SEGURO/admin.html).
+- A autenticação é verificada pelo Supabase e somente contas autorizadas em `ps_administradores` acessam a validação de profissionais e a auditoria; as políticas RLS existentes permanecem inalteradas. O botão não concede permissões.
+
