@@ -6,7 +6,7 @@
 
 ## Instalação no celular (Android e iOS)
 
-O PASSO SEGURO foi preparado como aplicativo web instalável (PWA). Na página inicial, no login ou no painel, toque em **Instalar aplicativo**.
+O PASSO SEGURO foi preparado como aplicativo web instalável (PWA). O ícone oficial combina um pé, um escudo e um símbolo de confirmação em tons de verde, com versões para Android, iOS e navegadores. Ícones de instalações anteriores podem levar algum tempo para atualizar. Na página inicial, no login ou no painel, toque em **Instalar aplicativo**.
 
 - **Android:** o Chrome pode apresentar a confirmação de instalação. Se não apresentar, utilize o menu do navegador e a opção Instalar aplicativo ou Adicionar à tela inicial.
 - **iPhone/iPad:** abra no Safari, toque em Compartilhar e selecione Adicionar à Tela de Início; ative Abrir como App da Web se disponível.

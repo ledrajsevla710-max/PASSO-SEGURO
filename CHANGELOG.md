@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 2026-12-16 — Identidade visual do aplicativo (revisão 52)
+- Renovado o ícone do PASSO SEGURO: pé, escudo e sinal de confirmação com alto contraste.
+- Novos arquivos PNG em 180, 192 e 512 px, incluindo uma versão maskable, com referências atualizadas no manifesto e nas páginas de instalação.
+- Mantidos os ícones anteriores para compatibilidade; nenhuma mudança no acesso ou no armazenamento de dados.
+
 ## Acesso administrativo discreto
 - Reduzido o destaque visual do acesso à administração na página inicial e no login, mantendo o destino, a área de toque e as permissões existentes.
 
