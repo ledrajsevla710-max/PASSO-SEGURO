@@ -4,6 +4,12 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
+## Acompanhamento de pacientes com histórico de amputação
+
+No **Meu perfil**, o paciente confirma se possui histórico de amputação, informa o lado e a localização em palavras simples, se souber. Relatos antigos do cadastro podem ser recuperados para confirmação, mas não são automaticamente expostos. O relato salvo é consultável pelo profissional validado, com vínculo ativo e compartilhamento de histórico vigente. Sem autorização, não há leitura nem registro clínico. Não há nova etapa de consentimento.
+No painel profissional, **Pacientes > Acompanhar paciente** permite consultar o relato separadamente e registrar a avaliação de cada atendimento: condição, lado, nível, detalhes, observações/plano e data sugerida de retorno. O histórico mantém avaliações com data e autoria; selecionar outro paciente limpa os campos. O aplicativo não calcula risco, não diagnostica e não substitui o exame profissional. O registro é limitado aos 50 atendimentos mais recentes na tela.
+A migração e o teste SQL de segurança estão em `docs/sql/acompanhamento-amputacao.sql` e `docs/sql/teste-acompanhamento-amputacao.sql`.
+
 ## Fotografias e acompanhamento profissional
 
 - **Paciente:** em Meu perfil → Minhas fotografias (ou Galeria de fotografias), use **Excluir foto**. A ação confirma a remoção do arquivo privado e de seu metadado, sem apagar a inspeção. Se a exclusão falhar, atualize a galeria e tente de novo.

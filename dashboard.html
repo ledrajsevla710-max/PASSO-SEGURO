@@ -670,6 +670,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
   <link rel="stylesheet" href="css/instalacao.css?rev=51">
   <link rel="stylesheet" href="css/fotografias.css?rev=53">
   <link rel="stylesheet" href="css/atualizacoes.css?rev=54">
+<link rel="stylesheet" href="css/amputacao.css?rev=55">
   <script src="js/atualizacoes.js?rev=54" defer></script>
   <script src="js/lembrete-sandrinha.js?rev=54" defer></script>
   <script src="js/instalacao.js?rev=51" defer></script>
@@ -821,8 +822,9 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
                         <button type="submit" class="btn-primary">Salvar alterações</button>
                         <div id="mensagem-perfil" class="message" role="status" aria-live="polite"></div>
                     </form>
-                    <div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
-                    <section class="ps-update-settings" data-ps-update="54" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 54</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
+                    <section class="ps-amputacao" id="ps-amputacao-paciente"><h3>Histórico de amputação</h3><p>Se você salvar estas informações, os profissionais vinculados com compartilhamento de histórico ativo poderão consultá-las.</p></section>
+<div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
+                    <section class="ps-update-settings" data-ps-update="55" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 55</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
                 </div>
 
             </section>
@@ -1023,6 +1025,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/perfil.js?rev=41"></script>
+<script src="js/amputacao.js?rev=55"></script>
 <script src="js/inspecao.js?rev=53"></script>
 <script src="js/historico.js?rev=53"></script>
 <script src="js/narracao-auxiliar.js?rev=50"></script><script src="js/orientacoes.js?rev=48"></script>
@@ -1034,7 +1037,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <script src="js/sandrinha.js?rev=helena50"></script>
 <script src="js/inspecao-guiada.js?rev=guia48"></script>
 
-<script src="js/equipe-saude.js?rev=53"></script>
+<script src="js/equipe-saude.js?rev=55"></script>
 
 <!-- CONTROLE DE NAVEGAÇÃO E SESSÃO DA TELA -->
 <script>

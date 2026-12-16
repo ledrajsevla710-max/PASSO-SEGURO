@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-16 — Histórico de amputação e acompanhamento clínico (revisão 55)
+- Relato editável no perfil do paciente, com confirmação de dados antigos e compartilhamento restrito.
+- Avaliações de atendimento separadas e datadas, com lateralidade, nível, detalhes, observações e retorno opcional.
+- Controle de acesso por profissional validado, vínculo ativo e histórico compartilhado; sem nova autorização.
+- Migração e teste sintético de acesso; nenhum cálculo automático de risco.
+
 ## 2026-12-16 — Localizador, lembretes e preparação institucional (revisão 54)
 - Adicionada página pública Encontrar atendimento, acessível sem login e a partir do painel do paciente, com pesquisa externa de UBS/UPA, busca manual por região, CNES e telefone SAMU 192. Sem coleta de GPS no app.
 - Lembrete diário da Sandrinha com horário configurável: aviso durante o uso e evento ICS recorrente para a agenda, cuja importação/alerta depende do celular.

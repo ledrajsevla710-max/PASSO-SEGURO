@@ -25,3 +25,9 @@
 - [ ] Formalizar piloto institucional e planejamento de interoperabilidade conforme [PRONTIDAO-SUS](docs/PRONTIDAO-SUS.md).
 
 Prioridades propostas, sem datas prometidas. Não contratar serviços pagos sem autorização.
+
+## Evolução do acompanhamento clínico
+- [x] Histórico de amputação autorrelatado e avaliação profissional separada.
+- [ ] Validar usabilidade e terminologia com enfermagem, pacientes e cuidadores.
+- [ ] Avaliar campo de mobilidade, necessidade de auxílio, calçados, data da próxima consulta e inspeção adaptada às regiões anatômicas presentes.
+- [ ] Avaliar estratificação clínica de risco conforme protocolo validado, sem inferir alto risco apenas pelo relato; só após avaliação da equipe responsável.

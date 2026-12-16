@@ -1,0 +1,61 @@
+-- Dados inteiramente fictícios, revertidos ao final.
+do $$
+declare paciente uuid:=gen_random_uuid(); prof uuid:=gen_random_uuid(); terceiro uuid:=gen_random_uuid(); admin uuid:=gen_random_uuid();
+ v uuid:=gen_random_uuid(); resultado jsonb; novo uuid; bloqueado boolean;
+begin
+ begin
+  insert into auth.users(id) values(paciente),(prof),(terceiro),(admin);
+  insert into public.ps_administradores(id) values(admin);
+  insert into public.perfis_usuarios(id,nome_completo,tipo,historico_amputacao,local_amputacao) values(paciente,'TESTE SINTETICO','paciente',true,'Dedo esquerdo');
+  insert into public.profissionais(id,nome_completo,status) values(prof,'TESTE SINTETICO','ativo'),(terceiro,'TESTE SINTETICO','ativo');
+  insert into public.vinculos_profissionais(id,paciente_id,profissional_id,iniciador_id,status) values(v,paciente,prof,paciente,'pendente');
+  perform set_config('request.jwt.claim.sub',prof::text,true);
+  update public.vinculos_profissionais set status='ativo' where id=v;
+  execute 'set local role authenticated';
+  if (public.acompanhamento_amputacao(paciente)->>'autorizado')::boolean then raise exception 'sem compartilhamento';end if;
+  perform set_config('request.jwt.claim.sub',paciente::text,true);
+  resultado:=public.meu_relato_amputacao();
+  if resultado->>'situacao'<>'sim' or resultado->>'atualizado_em' is not null then raise exception 'legado';end if;
+  perform public.autorizar_inspecoes(v,true);
+  perform set_config('request.jwt.claim.sub',prof::text,true);
+  if public.acompanhamento_amputacao(paciente)->>'relato' is not null then raise exception 'legado não confirmado exposto';end if;
+  perform set_config('request.jwt.claim.sub',paciente::text,true);
+  perform public.salvar_relato_amputacao('sim','esquerdo','Segundo dedo');
+  perform set_config('request.jwt.claim.sub',prof::text,true);
+  resultado:=public.acompanhamento_amputacao(paciente);
+  if resultado#>>'{relato,localizacao}'<>'Segundo dedo' then raise exception 'relato não sincronizado';end if;
+  novo:=public.registrar_avaliacao_amputacao(paciente,'sim','esquerdo','dedos','Segundo dedo','Teste de retorno',current_date+30);
+  if novo is null then raise exception 'registro';end if;
+  resultado:=public.acompanhamento_amputacao(paciente);
+  if jsonb_array_length(resultado->'avaliacoes')<>1 then raise exception 'avaliação';end if;
+  perform set_config('request.jwt.claim.sub',terceiro::text,true);
+  if (public.acompanhamento_amputacao(paciente)->>'autorizado')::boolean then raise exception 'terceiro';end if;
+  bloqueado:=false;
+  begin
+   perform public.registrar_avaliacao_amputacao(paciente,'nao',null,null,null,null,null);
+  exception when insufficient_privilege then bloqueado:=true;
+  end;
+  if not bloqueado then raise exception 'terceiro registrou';end if;
+  perform set_config('request.jwt.claim.sub',paciente::text,true);
+  perform public.salvar_relato_amputacao('nao',null,null);
+  perform set_config('request.jwt.claim.sub',prof::text,true);
+  resultado:=public.acompanhamento_amputacao(paciente);
+  if resultado#>>'{relato,situacao}'<>'nao' or jsonb_array_length(resultado->'avaliacoes')<>1 then raise exception 'relato sobrescreveu avaliação';end if;
+  perform set_config('request.jwt.claim.sub',paciente::text,true);
+  perform public.autorizar_inspecoes(v,false);
+  perform set_config('request.jwt.claim.sub',prof::text,true);
+  if (public.acompanhamento_amputacao(paciente)->>'autorizado')::boolean then raise exception 'revogação';end if;
+  perform set_config('request.jwt.claim.sub',paciente::text,true);
+  perform public.autorizar_inspecoes(v,true);
+  execute 'reset role';
+  perform set_config('request.jwt.claim.sub',admin::text,true);
+  update public.profissionais set status='suspenso' where id=prof;
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claim.sub',prof::text,true);
+  if (public.acompanhamento_amputacao(paciente)->>'autorizado')::boolean then raise exception 'suspensão';end if;
+  execute 'reset role';
+  raise exception 'rollback fixtures' using errcode='PZ001';
+ exception when sqlstate 'PZ001' then null;
+ end;
+end $$;
+select 'PASS: legado privado, relato confirmado, avaliação independente, terceiro, revogação e suspensão; fixtures revertidas' as resultado;

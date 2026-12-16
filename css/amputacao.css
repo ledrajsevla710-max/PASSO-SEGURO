@@ -1,0 +1,10 @@
+.ps-amputacao {margin:1.2rem 0;padding:1rem;border:1px solid #c9ddd6;border-radius:12px;color:#173d36;background:white}
+.ps-amputacao h2,.ps-amputacao h3{color:#164f45;margin:0 0 .75rem}
+.ps-amputacao label{display:block;font-weight:600;margin-top:.8rem}
+.ps-amputacao select,.ps-amputacao input,.ps-amputacao textarea{display:block;width:100%;box-sizing:border-box;min-height:44px;padding:.65rem;margin:.35rem 0 .8rem;font:inherit;color:#173d36;background:#fff;border:1px solid #9bb9b1;border-radius:8px}
+.ps-amputacao textarea{min-height:90px;resize:vertical}
+.ps-amputacao button{min-height:44px;margin:.5rem 0;max-width:100%}
+.ps-amputacao [hidden]{display:none!important}
+.ps-amputacao p{line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.ps-amputacao .ps-avaliacao-item{border-top:1px solid #c9ddd6;padding:.8rem 0}
+.ps-amputacao :focus-visible{outline:3px solid #007d6c;outline-offset:2px}

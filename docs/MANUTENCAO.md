@@ -28,3 +28,10 @@ Revisar erros, dependências, permissões, backups e limites do plano. Não há 
 - Verificar em dispositivos reais: permissão para notificações, atualização voluntária, abertura de lembrete, geração e importação do ICS, confirmação de alerta diário e cancelamento na agenda. O app não consegue remover um evento externo já importado.
 - Conferir periodicamente a busca externa de UBS/UPA e a consulta CNES. O mapa é um serviço externo e não garante cadastro, horário, rota ou disponibilidade. Em futura integração direta, registrar origem, competência, filtro SUS, validação de coordenadas e periodicidade.
 - Preservar a documentação técnica e o pacote do registro fora do GitHub, sem informações de pacientes ou segredos.
+
+### Acompanhamento de amputação (revisão 55)
+
+- Aplicar `docs/sql/acompanhamento-amputacao.sql` e executar `docs/sql/teste-acompanhamento-amputacao.sql` em ambiente de teste. O teste insere somente dados fictícios e os reverte.
+- Os dados estão em `ps_privado.relatos_amputacao` e `ps_privado.avaliacoes_amputacao`, com RLS em bloqueio por padrão e sem permissões diretas de leitura/escrita aos clientes. Não conceder acesso direto nem desabilitar RLS para solucionar falhas.
+- O relato confirmado no perfil é a fonte usada pelo módulo; campos antigos do cadastro são recuperados apenas para confirmação individual. Avaliações são registros datados, não substituídos pelo autorrelato.
+- Validar com duas contas de teste que a troca de paciente não mantém observações de outro paciente, e que a revogação do compartilhamento impede novas consultas e gravações.
