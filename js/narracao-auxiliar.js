@@ -1,7 +1,8 @@
 // Player auxiliar para a inspeção e o material educativo. Sem API remota.
 (function(){
   const KEY="ps-sandrinha-auto-audio";
-  const RITMO=0.88; // Mais pausado, mantendo o timbre original das gravações.
+  const RITMO=1; // Ritmo natural dos MP3 Helena (Piper), sem alteração temporal.
+  const RITMO_DISPOSITIVO=0.95; // Síntese alternativa levemente mais pausada.
   const speech=window.speechSynthesis;
   const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
   const preferencia=()=>{try{return localStorage.getItem(KEY)!=="0";}catch{return true;}};
@@ -13,7 +14,7 @@
     return audio;
   }
   function voz(u,s=speech){
-    if(!s)return false;u.lang="pt-BR";u.rate=RITMO;u.pitch=1;
+    if(!s)return false;u.lang="pt-BR";u.rate=RITMO_DISPOSITIVO;u.pitch=1;
     const voices=typeof s.getVoices==="function"?s.getVoices():[];
     const br=v=>/^pt[-_]br$/i.test(v.lang),pt=v=>/^pt(?:[-_]|$)/i.test(v.lang);
     const preferred=v=>/\b(helena|francisca|maria|luciana|helo[ií]sa|fernanda|vit[oó]ria|camila|let[ií]cia|raquel|female|feminina)\b/i.test(v.name);

@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-16 — Revisão 50: ritmo natural e imagens móveis da Sandrinha
+- Restabelecida a reprodução dos MP3 Helena à velocidade original (1×), preservando a cadência da gravação e evitando o processamento temporal que podia produzir som artificial.
+- Voz alternativa do dispositivo em 0,95×; mesma configuração para os áudios complementares quando integrados.
+- Ampliadas as imagens da jornada educativa no celular: limite responsivo de 175–210 px, em vez de 132 px, mantendo proporções, controles compactos e redução de movimento.
+- Os 79 MP3 existentes permanecem inalterados.
+
 ## 2026-12-16 — Revisão 49: ritmo da voz da Sandrinha
 - Reprodução dos MP3 a 0,88× da velocidade original, com preservação de timbre nos navegadores que suportam esse recurso.
 - Ritmo aplicado à jornada e aos players da inspeção e do material educativo; voz alternativa do dispositivo ajustada para 0,88.

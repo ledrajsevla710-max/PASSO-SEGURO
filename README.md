@@ -54,9 +54,9 @@ A jornada reúne 44 orientações, 12 perguntas objetivas e feedback educativo. 
 - **79 arquivos MP3** para 79 falas distintas, cobrindo orientações, questões, alternativas, respostas e encerramentos.
 - Voz Helena, conforme o pacote fornecido pelo desenvolvedor: as 49 gravações anteriores foram substituídas e as 30 pendências concluídas.
 - Narração automática ao iniciar ou avançar nas etapas, quando ativada.
-- Reprodução em ritmo mais pausado (0,88×) em todos os players, com preservação de timbre onde o navegador oferece suporte, sem regravar os MP3.
+- Reprodução dos MP3 Helena em ritmo natural (1×), respeitando a cadência mais calma da síntese original, sem esticar o áudio. A voz alternativa do dispositivo utiliza ritmo de 0,95×.
 - Reprodutor compacto com botão único para ouvir, pausar e retomar, botão de repetição e chave de narração automática com preferência salva no dispositivo.
-- Botão principal de continuação destacado, melhor contraste das perguntas e adaptação dos cartões a telas menores.
+- Botão principal de continuação destacado, melhor contraste das perguntas, imagens educativas maiores no celular e adaptação dos cartões a telas menores.
 - Seleção de alternativas sem interromper a leitura; interrupção de áudio ao sair da jornada ou navegar pelo histórico.
 - Voz do dispositivo como alternativa caso haja falha na reprodução de um MP3 e a síntese local esteja disponível.
 
@@ -111,7 +111,7 @@ Esses mecanismos não equivalem a certificação de segurança ou conformidade i
 
 ## Estado do desenvolvimento
 
-**Atualização do repositório: 16/12/2026 — revisão técnica 49 de interface e narração (`helena49`).** O identificador refere-se à revisão do módulo educativo, não a uma versão clínica validada.
+**Atualização do repositório: 16/12/2026 — revisão técnica 50 de interface e narração (`helena50`).** O identificador refere-se à revisão do módulo educativo, não a uma versão clínica validada.
 
 | Verificação recente | Estado |
 |---|---|
