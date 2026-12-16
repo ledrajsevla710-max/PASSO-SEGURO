@@ -1,0 +1,19 @@
+.marca-profissional .logo{display:flex!important;align-items:center;gap:10px;text-decoration:none;flex-wrap:nowrap}
+.marca-profissional .logo-texto{font-size:clamp(.95rem,1.2vw,1.15rem)!important;line-height:1.2!important;letter-spacing:.02em!important;font-weight:800!important;white-space:nowrap;color:inherit}
+.ps-prof-logo{width:42px;height:42px;flex:0 0 42px;border-radius:10px;object-fit:contain}
+.ps-prof-logo-gate{width:66px;height:66px;object-fit:contain;border-radius:14px}
+.boas-vindas-profissional{padding:1.15rem!important;min-height:unset!important}
+.boas-vindas-profissional h1{margin:0 0 .35rem!important;font-size:clamp(1.35rem,3vw,1.85rem)!important}
+.boas-vindas-profissional p{margin:0!important}
+#ps-solicitacoes ul{padding:0;margin:.5rem 0;list-style:none}
+#ps-solicitacoes .ps-vinculo-card{gap:.45rem;padding:.8rem;margin:.5rem 0}
+#ps-solicitacoes .ps-vinculo-card p{font-size:.9rem}
+#ps-solicitacoes summary{cursor:pointer;min-height:44px;display:list-item;padding:.75rem 0;color:#17685c;font-weight:600}
+#ps-solicitacoes details .ps-vinculo-card{border-color:#e2e8e5}
+.ps-vinculo-secundario{color:#854a4a;background:transparent;border:1px solid #d8b9b9;border-radius:8px;padding:.45rem .75rem;min-height:44px;font-size:.85rem;width:auto!important;flex:0 1 auto;font-weight:500}
+#ps-solicitacoes #ps-atualizar-solicitacoes{width:auto!important;font-size:.9rem;min-height:44px;padding:.5rem .85rem}
+#ps-solicitacoes .ps-vinculo-card .ps-vinculo-acoes{flex:1 0 100%}
+#ps-solicitacoes [role=status]:empty{display:none}
+@media(max-width:600px){.topbar-profissional .texto-superior{display:none}.identificacao-profissional small{display:none}.indicadores-profissional{gap:.6rem!important}.indicador-card{padding:.8rem!important}.atalhos-profissional{gap:.6rem!important}}
+
+#lista-pacientes .ps-vinculo-secundario{color:#17685c;border-color:#c9ddd6;margin:.35rem 0 .35rem .5rem}

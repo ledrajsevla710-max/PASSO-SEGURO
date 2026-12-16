@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/fotografias.css?rev=53">
   <script src="js/instalacao.js?rev=51" defer></script>
 <link rel="stylesheet" href="css/amputacao.css?rev=55">
+<link rel="stylesheet" href="css/profissional-compacto.css?rev=56">
 </head>
 
 <body class="pagina-profissional">
@@ -38,7 +39,7 @@
 
         <div class="verificacao-card">
 
-            <div class="logo-icone">👣</div>
+            <img class="ps-prof-logo-gate" src="assets/icones/passo-seguro-v2-192.png" alt="">
 
             <h1>Passo Seguro</h1>
 
@@ -66,10 +67,10 @@
 
                 <a href="index.html" class="logo">
 
-                    <span class="logo-icone">👣</span>
+                    <img class="ps-prof-logo" src="assets/icones/passo-seguro-v2-192.png" alt="">
 
                     <span class="logo-texto">
-                        Passo<span>Seguro</span>
+                        PASSO SEGURO
                     </span>
 
                 </a>
@@ -112,19 +113,12 @@
                     data-secao="registros">
 
                     <span>📋</span>
-                    Registros de inspeção
+                    Inspeções e relatórios
 
                 </button>
 
 
-                <button type="button"
-                    class="item-menu-profissional"
-                    data-secao="alertas">
-
-                    <span>🔔</span>
-                    Alterações relatadas
-
-                </button>
+                
 
 
                 <button type="button"
@@ -132,7 +126,7 @@
                     data-secao="acompanhamento">
 
                     <span>🩺</span>
-                    Acompanhamento
+                    Atendimentos e orientações
 
                 </button>
 
@@ -238,26 +232,15 @@
 
                         <div>
 
-                            <span class="etiqueta-profissional">
-                                AMBIENTE PROFISSIONAL
-                            </span>
+                            
 
-                            <h1>
-                                Bem-vindo ao Passo Seguro.
-                            </h1>
+                            <h1>Visão geral</h1>
 
-                            <p>
-                                Espaço destinado ao acompanhamento
-                                autorizado de pessoas com diabetes
-                                que tiveram úlcera nos pés e estão
-                                na fase após a cicatrização.
-                            </p>
+                            <p>Consulte seus pacientes e os registros compartilhados.</p>
 
                         </div>
 
-                        <div class="icone-boas-vindas">
-                            🩺
-                        </div>
+                        
 
                     </div>
 
@@ -321,14 +304,12 @@
 
                     <!-- ACESSOS RÁPIDOS -->
 
-                    <section class="card-profissional" id="ps-solicitacoes"><h2>Solicitações de acompanhamento</h2><p>Consulte e gerencie suas solicitações de acompanhamento.</p><button type="button" class="botao-profissional" id="ps-atualizar-solicitacoes">Atualizar solicitações</button><p role="status" aria-live="polite" id="ps-status-solicitacoes"></p><ul id="ps-lista-solicitacoes"></ul></section>
+                    
 <div class="titulo-conteudo-profissional">
 
                         <h2>Acesso rápido</h2>
 
-                        <p>
-                            Consulte as funcionalidades do painel.
-                        </p>
+                        
 
                     </div>
 
@@ -366,7 +347,7 @@
 
 
                         <button type="button"
-                            data-secao="alertas"
+                            data-secao="registros" data-alertas="true"
                             class="atalho-card">
 
                             <span>🔔</span>
@@ -382,15 +363,7 @@
                     </div>
 
 
-                    <div class="aviso-profissional">
-
-                        <strong>ℹ️ Atenção</strong>
-
-                        <p>
-                            Os indicadores mostram os registros compartilhados pelos pacientes com vínculo ativo.
-                        </p>
-
-                    </div>
+                    
 
                 </section>
 
@@ -406,7 +379,7 @@
 
                         <div>
 
-                            <h1>👥 Pacientes</h1>
+                            <h1>Meus pacientes</h1>
 
                             <p>
                                 Consulte os pacientes vinculados
@@ -473,7 +446,8 @@
 
                     </div>
 
-                <section id="ps-amputacao-profissional" class="ps-amputacao"><h2>Acompanhamento clínico</h2></section>
+                <section class="card-profissional" id="ps-solicitacoes"><h2>Solicitações e vínculos</h2><button type="button" class="botao-profissional" id="ps-atualizar-solicitacoes">Atualizar</button><p role="status" aria-live="polite" id="ps-status-solicitacoes"></p><ul id="ps-lista-solicitacoes"></ul><details id="ps-vinculos-ativos"><summary>Gerenciar vínculos ativos</summary><ul id="ps-lista-vinculos-ativos"></ul></details></section>
+<section id="ps-amputacao-profissional" class="ps-amputacao"><h2>Acompanhamento clínico</h2></section>
 </section>
 
 
@@ -488,7 +462,7 @@
 
                         <div>
 
-                            <h1>📋 Registros de inspeção</h1>
+                            <h1>Inspeções e relatórios</h1>
 
                             <p>
                                 Consulte as observações registradas
@@ -585,78 +559,15 @@
 
                     </div>
 
-                </section>
+                <details class="card-profissional" id="ps-alertas-detalhes"><summary>Alterações relatadas</summary><p>Este painel não monitora urgências em tempo real.</p><div id="lista-alertas"></div></details>
+</section>
 
 
                 <!-- =================================
                      SEÇÃO: ALTERAÇÕES RELATADAS
                 ================================== -->
 
-                <section class="secao-profissional"
-                    id="secao-alertas">
-
-                    <div class="cabecalho-secao">
-
-                        <div>
-
-                            <h1>🔔 Alterações relatadas</h1>
-
-                            <p>
-                                Consulte alterações informadas pelos
-                                pacientes durante a inspeção dos pés.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="aviso-profissional aviso-atencao">
-
-                        <strong>⚠️ Importante</strong>
-
-                        <p>
-                            Este painel não representa um serviço
-                            de atendimento de urgência e não garante
-                            monitoramento em tempo real.
-                        </p>
-
-                        <p>
-                            O paciente deve receber orientações claras
-                            para procurar avaliação profissional
-                            prontamente diante de alterações preocupantes.
-                        </p>
-
-                    </div>
-
-
-                    <div class="card-profissional">
-
-                        <h2>Alterações registradas</h2>
-
-                        <div id="lista-alertas">
-
-                            <div class="estado-vazio">
-
-                                <span>🔔</span>
-
-                                <p>
-                                    Nenhuma alteração carregada.
-                                </p>
-
-                                <small>
-                                    A consulta depende da autorização do paciente e da integração
-                                    com os registros do Supabase e das
-                                    permissões do profissional.
-                                </small>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </section>
+                
 
 
                 <!-- =================================
@@ -682,94 +593,7 @@
                     </div>
 
 
-                    <div class="card-profissional">
-
-                        <h2>Continuidade do cuidado</h2>
-
-                        <p>
-                            Esta área permite organizar
-                            informações de acompanhamento, contatos
-                            e encaminhamentos realizados.
-                        </p>
-
-                        <div class="lista-etapas">
-
-                            <div class="etapa-acompanhamento">
-
-                                <span>01</span>
-
-                                <div>
-                                    <strong>Identificação</strong>
-
-                                    <p>
-                                        Identificar o paciente e
-                                        consultar os dados autorizados.
-                                    </p>
-                                </div>
-
-                            </div>
-
-
-                            <div class="etapa-acompanhamento">
-
-                                <span>02</span>
-
-                                <div>
-                                    <strong>Consulta dos registros</strong>
-
-                                    <p>
-                                        Observar as informações
-                                        registradas durante o
-                                        acompanhamento.
-                                    </p>
-                                </div>
-
-                            </div>
-
-
-                            <div class="etapa-acompanhamento">
-
-                                <span>03</span>
-
-                                <div>
-                                    <strong>Orientação e encaminhamento</strong>
-
-                                    <p>
-                                        Registrar as orientações e
-                                        os encaminhamentos realizados,
-                                        conforme os protocolos do serviço.
-                                    </p>
-                                </div>
-
-                            </div>
-
-
-                            <div class="etapa-acompanhamento">
-
-                                <span>04</span>
-
-                                <div>
-                                    <strong>Continuidade</strong>
-
-                                    <p>
-                                        Registrar a continuidade do
-                                        acompanhamento quando houver
-                                        pactuação com o serviço de saúde.
-                                    </p>
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="aviso-profissional">
-                        <strong>Orientações registradas</strong><p>Use o formulário abaixo para registrar orientações aos pacientes vinculados. Não é um canal de urgência.</p>
-                    </div>
-
-                </section>
+                    </section>
 
 
                 <!-- =================================
@@ -837,23 +661,10 @@
                             </div>
 
 
-                            <div class="campo-profissional">
-
-                                <label for="prof-instituicao">
-                                    Instituição ou serviço de saúde
-                                </label>
-
-                                <input type="text"
-                                    id="prof-instituicao"
-                                    disabled>
-
-                            </div>
+                            
 
 
-                            <p class="texto-ajuda">
-                                Os dados serão carregados a partir
-                                do cadastro profissional autorizado.
-                            </p>
+                            
 
                         </form>
 
@@ -904,8 +715,8 @@
 
     <script src="js/fotos-profissional.js?rev=53"></script>
     <script src="js/amputacao.js?rev=55"></script>
-<script src="js/profissional.js?rev=55"></script>
-<script src="js/solicitacoes-profissional.js?rev=28"></script>
+<script src="js/profissional.js?rev=56"></script>
+<script src="js/solicitacoes-profissional.js?rev=56"></script>
 
 <script src="js/acompanhamento.js?rev=30"></script>
 <script src="js/relatorios-profissional.js?rev=36"></script><div class="ps-suporte-links" style="text-align:center;padding:12px;overflow-wrap:anywhere"><a href="sobre.html" style="color:inherit;text-decoration:underline">Sobre o PASSO SEGURO</a> · <a href="mailto:jardelalves@id.uff.br" style="color:inherit;text-decoration:underline">Suporte técnico</a></div></body>

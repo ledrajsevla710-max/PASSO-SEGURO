@@ -35,3 +35,11 @@ Revisar erros, dependências, permissões, backups e limites do plano. Não há 
 - Os dados estão em `ps_privado.relatos_amputacao` e `ps_privado.avaliacoes_amputacao`, com RLS em bloqueio por padrão e sem permissões diretas de leitura/escrita aos clientes. Não conceder acesso direto nem desabilitar RLS para solucionar falhas.
 - O relato confirmado no perfil é a fonte usada pelo módulo; campos antigos do cadastro são recuperados apenas para confirmação individual. Avaliações são registros datados, não substituídos pelo autorrelato.
 - Validar com duas contas de teste que a troca de paciente não mantém observações de outro paciente, e que a revogação do compartilhamento impede novas consultas e gravações.
+
+
+### Modo cuidador e lembretes inteligentes (revisão 56)
+- Migrações `docs/sql/cuidador-e-lembretes.sql`, `docs/sql/push-cuidado.sql`, publicação de `supabase/functions/ps-cuidado-push/index.ts` e agendamento `docs/sql/push-cuidado-agenda.sql` na ordem indicada.
+- Executar `docs/sql/teste-cuidador-push.sql` com fixtures revertidas. Verificar Cron ativo e código HTTP da função sem imprimir o token, chaves VAPID, endpoints nem payload de autenticação.
+- A função usa token aleatório do Vault e apenas o papel de serviço pode acessar as chaves privadas/gerenciar a fila. O endpoint retorna somente contadores. Nunca colocar chaves privadas no cliente ou em commits.
+- Suspender a programação via painel Cron (job `ps-cuidado-push-10min`) se houver problema ou aproximação de quota. Não apagar dados nem desativar RLS. Revisar limites do plano, saúde do projeto e entrega real em Android/iOS.
+- Para testar: usar contas fictícias, confirmar e-mail do cuidador, aceitar convite e ativar avisos em dois aparelhos; alterar horários para janela próxima, registrar inspeção e conferir que próximos envios não são gerados. Revogar e confirmar o bloqueio. Não usar dados de pacientes reais no teste. O Cron pode atrasar até a próxima janela, o sistema pode silenciar notificações e envios em trânsito não são revogáveis.

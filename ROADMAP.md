@@ -12,9 +12,11 @@
 - [ ] Sincronizar progresso educativo com Supabase, com acesso individual.
 - [ ] Exercícios visuais e melhorias de animação sem punições.
 - [ ] Validar inspeção regional, atualmente condicionada a ambiente local.
-- [ ] Avaliar modo cuidador e encaminhamentos mediante pactuação.
+- [x] Convite e vínculo de cuidador com acesso mínimo ao registro diário.
+- [ ] Testar fluxo completo de convite, confirmação por e-mail, notificações e revogação em aparelhos reais.
 - [ ] Evoluir o localizador com base oficial CNES atualizada e verificada pela gestão municipal, sem rastreamento pessoal.
-- [ ] Avaliar push diário com aplicativo fechado somente com infraestrutura, permissões, privacidade e custo previamente aprovados.
+- [x] Implantar Web Push diário com revalidação da inspeção e do vínculo.
+- [ ] Verificar entrega/atraso e som em Android/iOS, consumo de quotas e funcionamento em instâncias pausadas.
 
 ## Prioridade 3 — Pesquisa e governança
 - [ ] Documentar migrações e testar restauração.

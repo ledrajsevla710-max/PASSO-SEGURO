@@ -125,6 +125,11 @@
  if(pe)throw pe;window.location.replace("profissional.html");return true;
  }return false;
  }
+ async function encaminharCuidador(db,user) {
+ const {data,error}=await db.rpc("ps_destino_cuidador");
+ if(error)throw error;
+ if(data===true||user.user_metadata?.cadastro_solicitado==="cuidador"){window.location.replace("cuidador.html");return true;}return false;
+ }
  async function verificarSessaoExistente() {
         const supabase = getSupabase();
         if (!supabase) return;
@@ -135,6 +140,7 @@
 
             if (data.session && !new URLSearchParams(location.search).has("saiu")) {
                 if(await encaminharProfissional(supabase,data.session.user))return;
+                if(await encaminharCuidador(supabase,data.session.user))return;
                 window.location.replace("dashboard.html");
             }
         } catch (error) {
@@ -291,6 +297,7 @@
             }
 
             if(await encaminharProfissional(supabase,data.user))return;
+            if(await encaminharCuidador(supabase,data.user))return;
             const perfil = await garantirPerfil(supabase, data.user);
             salvarNomeLocal(perfil.nome_completo);
 

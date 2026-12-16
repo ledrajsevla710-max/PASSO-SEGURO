@@ -25,3 +25,4 @@ footer{font-size:.95rem;color:#34534c}
 :focus-visible{outline:3px solid #1e6256;outline-offset:4px}
 .ps-local-header a:focus-visible{outline-color:#fff}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.ps-local-upa{background:#a34d0d!important;color:#fff!important;border-color:#a34d0d!important}

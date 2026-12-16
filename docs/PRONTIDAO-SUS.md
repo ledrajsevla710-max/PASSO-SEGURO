@@ -68,3 +68,5 @@ Dados de saúde são sensíveis segundo a Lei 13.709/2018. Antes de usar dados r
 A referência a políticas públicas e padrões oficiais orienta o planejamento; não significa adesão, certificação ou aprovação do projeto.
 
 O acompanhamento de amputação mantém o autorrelato separado da avaliação profissional datada, com compartilhamento restrito. Terminologia, periodicidade, eventual estratificação e adaptação de inspeções devem ser validadas pela equipe assistencial antes da adoção institucional.
+
+O cuidador possui conta própria por convite, com acesso mínimo ao status diário, sem fotografias ou histórico clínico. A governança institucional deverá definir retenção, responsabilidades e validação de notificações, incluindo limites de infraestrutura.

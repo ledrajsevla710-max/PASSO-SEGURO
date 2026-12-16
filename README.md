@@ -19,13 +19,18 @@ A migração e o teste SQL de segurança estão em `docs/sql/acompanhamento-ampu
 
 ## Encontrar atendimento — UBS e UPA
 
-O acesso **Encontrar atendimento** está disponível na página inicial, sem login, e no painel do paciente. A busca abre o Google Maps por categoria perto da localização usada pelo mapa; também permite informar uma cidade/bairro. É possível consultar o cadastro oficial CNES para confirmar atendimento pelo SUS. O PASSO SEGURO não coleta nem armazena GPS ou envia registros clínicos ao mapa. O resultado externo não é uma lista oficial validada de unidades, não garante proximidade, disponibilidade, horário ou atendimento pelo SUS. A página inclui o telefone do SAMU 192 para situações de emergência.
+O acesso **Encontrar atendimento** está disponível somente na página pública inicial, sem login. A busca abre o Google Maps por categoria perto da localização usada pelo mapa; também permite informar uma cidade/bairro. É possível consultar o cadastro oficial CNES para confirmar atendimento pelo SUS. O PASSO SEGURO não coleta nem armazena GPS ou envia registros clínicos ao mapa. O resultado externo não é uma lista oficial validada de unidades, não garante proximidade, disponibilidade, horário ou atendimento pelo SUS. A página coloca SAMU 192 em destaque, UPA como primeira busca no mapa e UBS por último.
 
 ## Lembretes e avisos de atualização
 
-- **Lembrete diário da Sandrinha:** o paciente escolhe o horário na tela inicial. Pode ativar aviso enquanto abre/usa o aplicativo ou gerar um evento recorrente de calendário (arquivo ICS) para importar na agenda e confirmar o alerta diário. A agenda é o caminho para notificações com o app fechado, sujeito à confirmação e às permissões do celular. Para evitar duplicidade, use uma opção ou ajuste a agenda existente. Não há push remoto nesta versão.
+- **Lembretes inteligentes:** ativação em Meu perfil > Avisos da Sandrinha. Horários padrão 08h e 12h para o paciente, 15h e 18h para o cuidador, personalizáveis. A função Edge é acionada pelo Cron a cada dez minutos, consulta a inspeção gravada no dia no fuso escolhido e revalida vínculo e condição antes de enviar Web Push. Sem registro não significa ausência de cuidado. Notificações já entregues ou em trânsito não podem ser retiradas retroativamente. A alternativa de agenda local não é sincronizada e deve ser removida se houver aviso inteligente.
+- **Meu cuidador:** convite iniciado no perfil pelo e-mail, válido por sete dias, aceito com conta própria e e-mail confirmado na página `cuidador.html`. O paciente pode cancelar ou desvincular. Não há acesso às fotografias, diagnóstico, avaliações ou dados clínicos de outros pacientes. A área exibe apenas nome do paciente convidante e situação do registro diário. O paciente compartilha o link manualmente; não há disparo de e-mails pelo aplicativo além da confirmação do Supabase Auth.
 - **Atualizações do aplicativo:** em Meu perfil, o paciente pode verificar a versão e ativar avisos do sistema, quando suportados pelo dispositivo. Uma consulta periódica enquanto o aplicativo está em uso compara a revisão da página com `versao-app.json`. O novo conteúdo só é carregado quando o usuário escolhe atualizar e confirma; não reinicia inspeções automaticamente. Nenhum dado de saúde aparece nas notificações.
-- Notificações de sistema exigem HTTPS, suporte do navegador e permissão explícita. No iOS, instale na Tela de Início e valide a versão do sistema. A preferência de lembretes e atualização fica no dispositivo; nenhuma assinatura push, conta extra ou cobrança foi criada.
+- Notificações de sistema exigem HTTPS, suporte do navegador e permissão explícita. No iOS, instale na Tela de Início e valide a versão do sistema. O som segue as permissões, configurações e modos de silêncio do celular. A assinatura push é privada, associada à conta/dispositivo, sem informação clínica no payload. Não foi contratado serviço pago adicional; respeitar a quota e monitorar o plano gratuito vigente.
+
+## Painel profissional compacto
+
+Cinco opções no menu: visão geral, pacientes, inspeções/relatórios, atendimentos/orientações e perfil. O painel de vínculos fica em Pacientes; operações de encerramento exigem abrir Opções do vínculo e confirmar. A lista de inspeções e alterações respeita o paciente selecionado.
 
 ## Instalação no celular (Android e iOS)
 

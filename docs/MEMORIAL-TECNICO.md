@@ -1,5 +1,5 @@
 # Memorial técnico — PASSO SEGURO
-**Revisão 55 · 16/12/2026 · versão preparatória**
+**Revisão 56 · 16/12/2026 · versão preparatória**
 
 ## 1. Identificação e objetivo
 Nome: PASSO SEGURO. Desenvolvedor responsável informado: Jardel Alves Vieira. Suporte técnico: jardelalves@id.uff.br. Aplicativo web progressivo para apoiar pessoas com diabetes e histórico de úlcera cicatrizada nos pés na fase de remissão. Não constitui ferramenta diagnóstica, prontuário institucional homologado ou mecanismo de triagem.
@@ -31,3 +31,5 @@ Protótipo de pesquisa acadêmica. Acesso ao backend, navegação, reprodução 
 [Registro INPI](REGISTRO-INPI.md) · [Prontidão SUS](PRONTIDAO-SUS.md) · [Manutenção](MANUTENCAO.md) · [Histórico de atualizações](../CHANGELOG.md).
 
 A revisão 55 inclui registro autorrelatado de amputação e avaliações profissionais datadas, com tabelas em esquema privado e RPCs autorizadas por vínculo ativo, validação profissional e compartilhamento de histórico.
+
+Revisão 56: convite de cuidador com e-mail confirmado e status diário mínimo, Web Push autenticado por segredo de agendamento no Vault, assinaturas privadas e revalidação imediatamente antes do envio.

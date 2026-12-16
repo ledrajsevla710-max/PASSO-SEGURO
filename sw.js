@@ -40,3 +40,23 @@ self.addEventListener("notificationclick",event=>{
     return self.clients.openWindow(new URL("index.html",base).href);
   })());
 });
+
+// Web Push de autocuidado: payload limitado a tipo de destinatário, sem identificação ou informação clínica.
+self.addEventListener("push",event=>{
+ let kind="";try{kind=event.data?.json()?.kind;}catch{}
+ if(!["paciente","cuidador"].includes(kind))return;
+ const title="PASSO SEGURO — Sandrinha";
+ // O som padrão é escolhido pelo sistema/dispositivo. Sem dados clínicos na tela bloqueada.
+ event.waitUntil(self.registration.showNotification(title,{body:kind==="cuidador"?"Confira os lembretes de autocuidado no aplicativo.":"Hora de conferir seu autocuidado.",icon:new URL("assets/icones/passo-seguro-v2-192.png",self.registration.scope).href,tag:"ps-cuidado-"+kind,renotify:true,data:{kind}}));
+});
+self.addEventListener("notificationclick",event=>{
+ const kind=event.notification.data?.kind;
+ if(!["paciente","cuidador"].includes(kind)||event.notification.tag!=="ps-cuidado-"+kind)return;
+ event.notification.close();
+ event.waitUntil((async()=>{
+ const target=new URL(kind==="cuidador"?"cuidador.html":"dashboard.html#inspecao",self.registration.scope);
+ const pages=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+ for(const c of pages){if(new URL(c.url).pathname===target.pathname){await c.navigate(target.href);return c.focus();}}
+ return self.clients.openWindow(target.href);
+ })());
+});

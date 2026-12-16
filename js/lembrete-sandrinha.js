@@ -40,6 +40,13 @@
  };
  async function check(){
    if(!active||document.hidden)return;
+   // O lembrete local é uma alternativa. Se há aviso inteligente ou inspeção registrada, não notificar novamente.
+   try{
+    if(await window.PassoSeguroPush?.isOn()){banner.hidden=true;return;}
+    const db=window.supabaseClient||window.PASSO_SEGURO?.supabaseClient;
+    if(db){const {data,error}=await db.rpc("ps_meu_cuidador");if(error||!data||data.registrada){banner.hidden=true;return;}}
+   }catch{return;}
+   if(!active||document.hidden)return;
    const now=new Date(),v=valid(time.value)?time.value:"08:00",current=pad(now.getHours())+":"+pad(now.getMinutes()),today=day(now);
    if(current<v||get(keys.seen)===today)return;
    // Um aviso por dia no dispositivo, mesmo quando se alternam as abas.
@@ -69,6 +76,7 @@
  };
  time.addEventListener("change",saveTime);
  document.getElementById("ps-reminder-dismiss").onclick=()=>{banner.hidden=true;};
+ document.addEventListener("ps-push-ativado",()=>{active=false;put(keys.enabled,"0");banner.hidden=true;sync();status.textContent="O aviso inteligente está ativo. Remova eventual lembrete repetido da agenda."});
  sync();if(active)status.textContent="Lembrete no app: "+time.value+".";
  check();
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(lastBannerDay&&lastBannerDay!==day(new Date()))banner.hidden=true;check();}});

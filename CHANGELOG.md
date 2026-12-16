@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 2026-12-16 — Cuidador e painel profissional simplificado (revisão 56)
+- Marca profissional padronizada com ícone oficial, cinco áreas de navegação e gestão de vínculos recolhida.
+- Busca pública de atendimento com SAMU, UPA e UBS nesta ordem; cartão e link interno removidos.
+- Convite de cuidador pelo paciente, aceitação com e-mail verificado, revogação e acompanhamento apenas do estado diário.
+- Web Push com horários configuráveis, Cron a cada dez minutos, verificação do registro do dia e revalidação do vínculo antes dos envios. Som padrão do celular; entrega real a validar.
+- Orientação de seleção das regiões anatômicas presentes na inspeção; não há ocultação automática por amputação.
+
 ## 2026-12-16 — Histórico de amputação e acompanhamento clínico (revisão 55)
 - Relato editável no perfil do paciente, com confirmação de dados antigos e compartilhamento restrito.
 - Avaliações de atendimento separadas e datadas, com lateralidade, nível, detalhes, observações e retorno opcional.

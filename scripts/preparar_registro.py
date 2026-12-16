@@ -28,6 +28,8 @@ def permitted(name: str) -> bool:
         return p.suffix == ".css"
     if parts[0] == "docs":
         return p.suffix == ".md" or (len(parts) >= 2 and parts[1] == "sql" and p.suffix == ".sql")
+    if parts[0] == "supabase" and len(parts)>=3 and parts[1]=="functions":
+        return p.suffix in {".ts", ".js"}
     if parts[0] == "tests":
         return p.suffix == ".cjs"
     return False

@@ -672,7 +672,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
   <link rel="stylesheet" href="css/atualizacoes.css?rev=54">
 <link rel="stylesheet" href="css/amputacao.css?rev=55">
   <script src="js/atualizacoes.js?rev=54" defer></script>
-  <script src="js/lembrete-sandrinha.js?rev=54" defer></script>
+  <script src="js/lembrete-sandrinha.js?rev=56" defer></script>
   <script src="js/instalacao.js?rev=51" defer></script>
 </head>
 
@@ -719,7 +719,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
             <button data-page="profissional">
                 <i class="fas fa-user-md"></i> Acompanhamento profissional
             </button>
-            <a class="ps-menu-atendimento" href="unidades.html?origem=paciente"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Encontrar atendimento</a>
+            
 
         </nav>
 
@@ -765,8 +765,8 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 </div>
 <section class="card ps-welcome-sandrinha" aria-labelledby="ps-welcome-sandrinha-title"><img src="assets/sandrinha-expressoes-boas-vindas.png?rev=39" alt="Sandrinha acenando" onerror="this.onerror=null;this.src='assets/sandrinha-oficial.png'"><div class="ps-welcome-sandrinha-copy"><h3 id="ps-welcome-sandrinha-title">Olá! Seja bem-vindo(a)!</h3><p>Sou a Sandrinha, sua guia educativa. Vamos aprender juntos a cuidar dos seus pés?</p><button class="btn-primary" type="button" data-page="orientacoes">Aprenda com a Sandrinha</button><div data-ps-install hidden></div></div></section><section class="card" id="ps-calendario" aria-labelledby="ps-calendar-title"><h2 id="ps-calendar-title">Calendário de autocuidado</h2><p>Veja os dias com inspeção registrada. Dias sem registro não indicam ausência de cuidados.</p><div class="ps-calendar-header"><button class="btn-secundario" type="button" data-month="-1" aria-label="Mês anterior">‹</button><h3></h3><button class="btn-secundario" type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="ps-calendar-grid"></div><p role="status" aria-live="polite"></p><p>✓ Dia com registro de inspeção</p><button class="btn-primary" type="button" data-page="inspecao">Registrar inspeção</button></section>
 <section id="ps-reminder-banner" class="card ps-reminder-banner" hidden aria-live="polite"><h2>Sandrinha: já inspecionou seus pés hoje?</h2><div class="ps-update-actions"><button type="button" class="btn-primary" data-page="inspecao">Inspecionar meus pés</button><button type="button" class="btn-secundario" id="ps-reminder-dismiss">Fechar lembrete</button></div></section>
-<section class="card ps-update-settings" id="ps-reminder-settings" aria-labelledby="ps-reminder-title"><h2 id="ps-reminder-title">Lembrete diário da Sandrinha</h2><label for="ps-reminder-time">Horário do lembrete</label><input type="time" id="ps-reminder-time" value="08:00" class="form-control"><div class="ps-update-actions"><button type="button" class="btn-primary" id="ps-reminder-calendar">Adicionar à agenda do celular</button><button type="button" class="btn-secundario" id="ps-reminder-toggle" aria-pressed="false">Ativar lembrete no app</button></div><p>Para receber o aviso mesmo com o aplicativo fechado, adicione à agenda e confirme a repetição diária.</p><p id="ps-reminder-status" role="status" aria-live="polite"></p></section>
-<section class="card" aria-labelledby="ps-atendimento-title"><h2 id="ps-atendimento-title">Precisa de atendimento?</h2><p>Localize uma UBS ou UPA perto de você.</p><a class="btn-primary ps-atendimento-link" href="unidades.html?origem=paciente">Encontrar atendimento</a></section>
+
+
 <h2 class="ps-section-title">Acompanhe seus cuidados</h2>
 <div class="grid-cards">
 <article class="card"><span class="ps-icon"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span><h3>Histórico</h3><p>Consulte suas inspeções anteriores.</p><button class="btn-secundario" type="button" data-page="historico">Ver registros</button></article>
@@ -822,9 +822,11 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
                         <button type="submit" class="btn-primary">Salvar alterações</button>
                         <div id="mensagem-perfil" class="message" role="status" aria-live="polite"></div>
                     </form>
-                    <section class="ps-amputacao" id="ps-amputacao-paciente"><h3>Histórico de amputação</h3><p>Se você salvar estas informações, os profissionais vinculados com compartilhamento de histórico ativo poderão consultá-las.</p></section>
+                    <section class="ps-amputacao" id="ps-cuidador-paciente"><h3>Meu cuidador</h3><p>Convide uma pessoa de confiança para acompanhar apenas se você registrou a inspeção do dia.</p></section>
+<section class="ps-amputacao" id="ps-amputacao-paciente"><h3>Histórico de amputação</h3><p>Se você salvar estas informações, os profissionais vinculados com compartilhamento de histórico ativo poderão consultá-las.</p></section>
 <div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
-                    <section class="ps-update-settings" data-ps-update="55" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 55</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
+                    <section class="ps-amputacao"><h3>Avisos da Sandrinha</h3><p>Os lembretes programados param após uma inspeção registrada no dia. Ative os avisos neste celular.</p><div id="ps-push-controles" data-role="paciente"></div><details><summary>Alternativa: lembrete no aplicativo ou agenda</summary><section class="card ps-update-settings" id="ps-reminder-settings" aria-labelledby="ps-reminder-title"><h2 id="ps-reminder-title">Lembrete diário da Sandrinha</h2><label for="ps-reminder-time">Horário do lembrete</label><input type="time" id="ps-reminder-time" value="08:00" class="form-control"><div class="ps-update-actions"><button type="button" class="btn-primary" id="ps-reminder-calendar">Adicionar à agenda do celular</button><button type="button" class="btn-secundario" id="ps-reminder-toggle" aria-pressed="false">Ativar lembrete no app</button></div><p>Se o celular não aceitar notificações inteligentes, você pode usar a agenda. O evento da agenda não para após registrar a inspeção; remova-o se ativar os avisos inteligentes.</p><p id="ps-reminder-status" role="status" aria-live="polite"></p></section></details></section>
+<section class="ps-update-settings" data-ps-update="56" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 56</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
                 </div>
 
             </section>
@@ -858,7 +860,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
                             </div>
 
                             <div class="form-group">
-                                <label for="regiao-pe">Regiões observadas</label><p id="ps-regioes-ajuda">Selecione uma ou mais regiões. Para registrar uma alteração ou fotografia, faça um registro específico de um pé e uma região.</p>
+                                <label for="regiao-pe">Regiões observadas</label><p id="ps-regioes-ajuda">Selecione apenas as regiões presentes que conseguiu observar. Se você tem amputação, não marque uma região ausente nem informe que foi observada. Para registrar uma alteração ou fotografia, faça um registro específico de um pé e uma região.</p>
                                 <select id="regiao-pe" class="form-control" multiple size="5" required aria-describedby="ps-regioes-ajuda">
                                     <option value="dedos">Dedos</option><option value="planta">Planta do pé</option>
                                     <option value="calcanhar">Calcanhar</option>
@@ -1026,6 +1028,8 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <script src="js/config.js"></script>
 <script src="js/perfil.js?rev=41"></script>
 <script src="js/amputacao.js?rev=55"></script>
+<script src="js/cuidador.js?rev=56"></script>
+<script src="js/push-cuidado.js?rev=56"></script>
 <script src="js/inspecao.js?rev=53"></script>
 <script src="js/historico.js?rev=53"></script>
 <script src="js/narracao-auxiliar.js?rev=50"></script><script src="js/orientacoes.js?rev=48"></script>
@@ -1103,6 +1107,7 @@ document.addEventListener("DOMContentLoaded", function () {
         btnSair.addEventListener("click", async function () {
             const supabase = window.supabaseClient || window.PASSO_SEGURO?.supabaseClient;
             if (supabase?.auth) {
+                try{await window.PassoSeguroPush?.remover();}catch{}
                 const {error}=await supabase.auth.signOut();
                 if(error){alert("Não foi possível sair. Verifique a conexão e tente novamente.");return;}
             }
