@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-16 — Equipe de cuidadores e atendimento clínico (revisão 60)
+- Separa primeiro acesso e login na área do cuidador; corrige a dimensão do checkbox de termos, inclui mostrar senha e retorno de confirmação de e-mail.
+- Até três cuidadores ou convites vigentes por paciente, aceite e revogação individuais e validação no banco contra duplicidades.
+- Relato de amputação em destaque, classificação técnica mais detalhada e reutilização manual da classificação anterior; relato afirmativo registrado no novo cadastro sem duplicação.
+- Web Push existente alcança os cuidadores vinculados com avisos ativados; envio automático via WhatsApp não habilitado.
+
 ## 2026-12-16 — Catálogos automáticos, convites e privacidade (revisão 59)
 - Profissionais aprovados aparecem automaticamente para pacientes autenticados; suspensão/rejeição retira a visibilidade.
 - Pesquisa de pacientes por profissionais aprovados com divulgação mínima e escolha do paciente, sem alteração de opt-ins existentes ou permissões clínicas.

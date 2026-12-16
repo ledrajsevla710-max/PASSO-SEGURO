@@ -4,6 +4,14 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
+## Avaliação clínica e equipe de cuidadores (revisão 60)
+- O relato confirmado do paciente aparece em destaque no atendimento, separado da avaliação clínica. Novos cadastros com relato afirmativo e lado informado registram a informação uma vez; relatos antigos não confirmados continuam exigindo conferência pelo paciente.
+- A avaliação profissional pode registrar nível anatômico específico, incluindo pododáctilos, amputação de raio, transmetatarsiana, desarticulações de Lisfranc e Chopart, Syme, transtibial, desarticulação de joelho, transfemoral, desarticulação de quadril, múltiplos níveis e níveis não especificados. A última classificação pode ser reutilizada após revisão manual, sem copiar observações ou criar novo registro automaticamente.
+- Em Meus cuidadores, o paciente pode cadastrar até três cuidadores ou convites vigentes. Cada pessoa aceita com a sua própria conta e o seu e-mail convidado. A revogação de um vínculo não afeta os demais.
+- A tela de cuidador separa “Já tenho conta” e “Primeiro acesso”; o aceite dos termos fica visível somente no cadastro. A senha é escolhida pelo cuidador e nunca é enviada ao paciente.
+- Os avisos Web Push são direcionados individualmente aos cuidadores vinculados que ativaram notificações e deixam de ser elegíveis após a inspeção. O envio pelo WhatsApp permanece manual para convites. Avisos automáticos por WhatsApp exigem serviço oficial, autorização do destinatário e avaliação de custos; não foram habilitados.
+- Migração: `docs/sql/amputacao-equipe-cuidadores.sql`; testes: `docs/sql/teste-amputacao-equipe-cuidadores.sql`.
+
 ## Catálogos, convite do cuidador e privacidade (revisão 59)
 
 - **Profissionais:** aprovação administrativa publica automaticamente nome, especialidade, cidade e UF na pesquisa autenticada dos pacientes. Suspensão/rejeição retira a publicação. A solicitação de vínculo segue para aceitação pela outra parte.

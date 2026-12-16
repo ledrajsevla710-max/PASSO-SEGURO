@@ -13,7 +13,7 @@ Não é pedido protocolado, certificado, registro de marca, autorização sanit�
 | Finalidade | Apoio ao autocuidado e à continuidade do acompanhamento de pessoas com diabetes e histórico de úlcera nos pés cicatrizada |
 | Linguagens | HTML, CSS, JavaScript e SQL (PostgreSQL) |
 | Ambiente | Aplicação web progressiva (PWA), GitHub Pages, Supabase Auth/PostgreSQL/Storage |
-| Versão | Revisão 59; o commit definitivo a registrar deve ser indicado no dossiê |
+| Versão | Revisão 60; o commit definitivo a registrar deve ser indicado no dossiê |
 | Data de criação e publicação | A confirmar pela documentação e histórico verificável do projeto |
 | Ferramentas | Desenvolvimento com auxílio de ferramentas de inteligência artificial; identificar contribuições humanas e direitos aplicáveis |
 

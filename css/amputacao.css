@@ -15,3 +15,8 @@
 .ps-cuidador-link.btn-primary{color:white;background:#14675f;border-color:#14675f}
 .ps-cuidador-acoes button{flex:1 1 10rem}
 .ps-cuidador-link:focus-visible{outline:3px solid #14675f;outline-offset:3px}
+
+.ps-relato-clinico{background:#edf7f3;border:1px solid #c9e2d7;border-radius:12px;padding:1rem;margin:.75rem 0}
+.ps-relato-clinico p{margin:.4rem 0;overflow-wrap:anywhere;color:#173d36}
+.ps-cuidador-card{border:1px solid #d1e4db;border-radius:12px;padding:1rem;margin:.6rem 0;overflow-wrap:anywhere;background:#f9fcfa}
+.ps-cuidador-card p{margin:.4rem 0}

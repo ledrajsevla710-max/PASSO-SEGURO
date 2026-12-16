@@ -374,6 +374,8 @@
             data_cicatrizacao: dataCicatrizacao,
             historico_amputacao: historicoAmputacao,
             local_amputacao: localAmputacao,
+            relato_amputacao_cadastro: historicoAmputacao === "sim",
+            lado_amputacao_cadastro: obterValor("lado-amputacao-cadastro") || "nao_sei",
             catalogo_paciente: document.getElementById("catalogo-paciente")?.checked === true,
             termos_versao: "2026-12-16-r59"
         };

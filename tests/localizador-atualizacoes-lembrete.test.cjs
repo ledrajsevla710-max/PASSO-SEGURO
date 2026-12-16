@@ -17,8 +17,8 @@ test("localizador usa categorias, consulta manual codificada e retorno ao painel
  for(const a of manual){const u=new URL(a.href);assert.equal(u.hostname,"www.google.com");assert.match(u.searchParams.get("query"),/Cidade & bairro <teste>/);assert.equal([...u.searchParams.keys()].length,2);}
  assert.match(read("unidades.html"),/href="tel:192"/);assert.match(read("unidades.html"),/estabelecimentos\.saude\.gov\.br/);assert.doesNotMatch(read("js/unidades.js"),/geolocation|localStorage|fetch\(/);
 });
-function updates({revision=60,permission="default",optin=false}={}){
- const settings=el({psUpdate:"59"}),map=Object.fromEntries(["ps-update-banner","ps-update-message","ps-update-apply","ps-update-status","ps-update-permission","ps-update-check","ps-update-toggle"].map(k=>[k,el()]));
+function updates({revision=61,permission="default",optin=false}={}){
+ const settings=el({psUpdate:"60"}),map=Object.fromEntries(["ps-update-banner","ps-update-message","ps-update-apply","ps-update-status","ps-update-permission","ps-update-check","ps-update-toggle"].map(k=>[k,el()]));
  const notifications=[],fetches=[],replaced=[],ls=storage();let permCalls=0,confirmed=false;
  if(optin)ls.setItem("ps-app-update-notify-v1","1");
  const notification={permission,async requestPermission(){permCalls++;this.permission="granted";return "granted"}};
@@ -34,7 +34,7 @@ test("verifica atualização sem recarregar ou pedir permissão automaticamente"
  const x=updates();await tick();assert.equal(x.count(),0);assert.equal(x.notifications.length,0);assert.equal(x.map["ps-update-banner"].hidden,false);
  assert.equal(x.fetches[0][0],"https://example.test/PASSO-SEGURO/versao-app.json");assert.equal(x.fetches[0][1].cache,"no-store");
  x.map["ps-update-apply"].onclick();assert.equal(x.replaced.length,0);
- x.confirm();x.map["ps-update-apply"].onclick();assert.equal(new URL(x.replaced[0]).hash,"#inspecao");assert.equal(new URL(x.replaced[0]).searchParams.get("atualizacao"),"60");
+ x.confirm();x.map["ps-update-apply"].onclick();assert.equal(new URL(x.replaced[0]).hash,"#inspecao");assert.equal(new URL(x.replaced[0]).searchParams.get("atualizacao"),"61");
 });
 test("avisos de atualização opt-in, sem repetição e sem dados de saúde",async()=>{
  const x=updates();await tick();await x.map["ps-update-toggle"].onclick();
@@ -42,7 +42,7 @@ test("avisos de atualização opt-in, sem repetição e sem dados de saúde",asy
  await x.map["ps-update-check"].onclick();assert.equal(x.notifications.length,1);
  await x.map["ps-update-toggle"].onclick();assert.equal(x.ls.getItem("ps-app-update-notify-v1"),"0");
 });
-test("versão atual não exibe botão de atualização",async()=>{const x=updates({revision:59});await tick();assert.equal(x.map["ps-update-banner"].hidden,true);assert.match(x.map["ps-update-status"].textContent,/atualizado/);});
+test("versão atual não exibe botão de atualização",async()=>{const x=updates({revision:60});await tick();assert.equal(x.map["ps-update-banner"].hidden,true);assert.match(x.map["ps-update-status"].textContent,/atualizado/);});
 function reminder(){
  const ids=["ps-reminder-settings","ps-reminder-time","ps-reminder-toggle","ps-reminder-calendar","ps-reminder-status","ps-reminder-banner","ps-reminder-dismiss"];
  const map=Object.fromEntries(ids.map(k=>[k,el()])),ls=storage(),alerts=[],downloads=[],ics=[];
@@ -71,6 +71,6 @@ test("agenda gera ICS privado, recorrência diária e alarme sem dados pessoais"
 });
 test("dashboard e página pública expõem localizador e lembrete; a revisão é consistente",()=>{
  const dash=read("dashboard.html"),home=read("index.html"),release=JSON.parse(read("versao-app.json"));
- assert.equal(release.revisao,59);assert.match(dash,/data-ps-update="59"/);assert.match(dash,/id="ps-reminder-settings"/);assert.doesNotMatch(dash,/href="unidades.html/);assert.match(home,/href="unidades.html"/);
+ assert.equal(release.revisao,60);assert.match(dash,/data-ps-update="60"/);assert.match(dash,/id="ps-reminder-settings"/);assert.doesNotMatch(dash,/href="unidades.html/);assert.match(home,/href="unidades.html"/);
  assert.match(read("sw.js"),/\["ps-atualizacao-app","ps-lembrete-sandrinha"\]/);
 });

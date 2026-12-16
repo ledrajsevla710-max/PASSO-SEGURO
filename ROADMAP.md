@@ -17,6 +17,8 @@
 - [x] Convite e vínculo de cuidador com acesso mínimo ao registro diário.
 - [x] Catálogo automático para profissionais aprovados e opção de descoberta de pacientes.
 - [x] Compartilhar, corrigir e renovar convites do cuidador.
+- [x] Permitir até três cuidadores e separar primeiro acesso de login.
+- [ ] Avaliar integração oficial WhatsApp Business com opt-in, templates e orçamento; manter Web Push gratuito como padrão.
 - [ ] Configurar serviço transacional de e-mail e testar entrega sem contratar plano pago.
 - [ ] Testar fluxo completo de convite, confirmação por e-mail, notificações e revogação em aparelhos reais.
 - [ ] Evoluir o localizador com base oficial CNES atualizada e verificada pela gestão municipal, sem rastreamento pessoal.
@@ -36,6 +38,7 @@ Prioridades propostas, sem datas prometidas. Não contratar serviços pagos sem 
 
 ## Evolução do acompanhamento clínico
 - [x] Histórico de amputação autorrelatado e avaliação profissional separada.
+- [x] Classificação anatômica técnica e destaque do relato confirmado.
 - [ ] Validar usabilidade e terminologia com enfermagem, pacientes e cuidadores.
 - [ ] Avaliar campo de mobilidade, necessidade de auxílio, calçados, data da próxima consulta e inspeção adaptada às regiões anatômicas presentes.
 - [ ] Avaliar estratificação clínica de risco conforme protocolo validado, sem inferir alto risco apenas pelo relato; só após avaliação da equipe responsável.

@@ -58,3 +58,9 @@ Revisar erros, dependências, permissões, backups e limites do plano. Não há 
 - O convite compartilhado abre a área do cuidador, sem segredo ou dados clínicos na URL. O e-mail deve corresponder à conta verificada; correções e renovações são exclusivas do paciente enquanto pendente.
 - E-mail automático depende de provedor transacional; a opção atual abre o cliente de e-mail para envio pelo usuário. Não desativar verificação de e-mail para contornar problemas de entrega.
 - A tabela privada de aceites armazena o identificador da conta, versão e horário do servidor quando a versão é informada no cadastro. Não liberar acesso direto pelo cliente. Se atualizar os termos, arquivar a versão anterior, criar identificador novo e atualizar o cadastro e o gatilho. Cadastros externos que não informem versão exigem revisão.
+
+## Equipe de cuidadores e classificação anatômica (revisão 60)
+- Aplicar `docs/sql/amputacao-equipe-cuidadores.sql` antes de publicar a revisão. O índice único de paciente foi substituído por índices por e-mail vigente e conta ativa. Convites e renovações são serializados por paciente e limitados a três.
+- Validar com `teste-amputacao-equipe-cuidadores.sql`, além dos testes de revogação anteriores. Os lembretes do Cron já selecionam os vínculos ativos independentemente e revalidam o registro do dia. Monitorar tamanho de lote e quotas antes de ampliar escala.
+- A restrição de nível de amputação foi ampliada sem migrar o significado de avaliações anteriores. Não inferir diagnóstico ou nível técnico a partir de texto livre do paciente.
+- Não contratar ou ligar WhatsApp automático sem aprovação, avaliação de custos e opt-in específico. Não enviar dados sensíveis no texto da mensagem.

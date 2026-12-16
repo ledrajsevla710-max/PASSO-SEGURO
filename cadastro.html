@@ -169,10 +169,12 @@
                 </div>
 
                 <div class="form-grupo" id="grupo-local-amputacao" hidden>
+                    <label for="lado-amputacao-cadastro">Qual lado?</label>
+                    <select id="lado-amputacao-cadastro"><option value="nao_sei">Não sei</option><option value="direito">Direito</option><option value="esquerdo">Esquerdo</option><option value="bilateral">Ambos os lados</option></select>
                     <label for="local-amputacao">Local da amputação</label>
                     <input type="text" id="local-amputacao"
                            name="local-amputacao" maxlength="500" placeholder="Ex.: dedo do pé esquerdo">
-                    <small>Você poderá atualizar e compartilhar esta informação no seu perfil.</small>
+                    <small>Você pode atualizar no perfil. Este relato será mostrado apenas ao profissional vinculado quando você compartilhar o histórico.</small>
                 </div>
 
                 <div class="form-grupo">
@@ -235,7 +237,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/sessao.js?rev=57"></script>
-<script src="js/auth.js?rev=59"></script>
+<script src="js/auth.js?rev=60"></script>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {

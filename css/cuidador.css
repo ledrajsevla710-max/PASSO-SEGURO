@@ -1,1 +1,12 @@
 *{box-sizing:border-box}body{margin:0;background:#edf5f2;color:#173d36;font:1.05rem/1.55 system-ui,sans-serif}header{background:#14675f;padding:1rem;color:white}header a{display:flex;align-items:center;gap:.7rem;color:white;font-weight:800;text-decoration:none;font-size:1.15rem}header img{width:42px;height:42px;border-radius:10px}main{max-width:680px;padding:1.25rem;margin:auto}h1,h2,h3{line-height:1.25}a{color:#14675f}button{font:inherit;min-height:44px;border-radius:9px;padding:.65rem 1rem;cursor:pointer;margin:.3rem .2rem .3rem 0}button:disabled{opacity:.6;cursor:wait}.btn-primary{background:#14675f;color:white;border:1px solid #14675f}.btn-secundario{background:white;color:#14675f;border:1px solid #96b5ad}.ps-note{font-size:.92rem}.ps-cuidado-ok{color:#17685c;font-weight:700}.ps-cuidado-pendente{color:#805300;font-weight:700}[hidden]{display:none!important}summary{cursor:pointer;padding:.65rem 0;min-height:44px}
+
+.ps-cuidador-modos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.ps-cuidador-modos button{margin:0;padding:.65rem .45rem;line-height:1.35;font-weight:700}
+.ps-cuidador-modos button[aria-pressed="true"]{background:#14675f;color:white;border:1px solid #14675f}
+.ps-cuidador-modos button[aria-pressed="false"]{background:#fff;color:#14675f;border:1px solid #96b5ad}
+.ps-amputacao label.ps-cuidador-aceite{display:flex;gap:.7rem;align-items:flex-start;min-height:44px;font-weight:500;margin:.9rem 0}
+.ps-amputacao .ps-cuidador-aceite input[type="checkbox"]{appearance:auto;flex:0 0 1.35rem;width:1.35rem;height:1.35rem;min-height:0;padding:0;margin:.2rem 0 0;accent-color:#14675f}
+.ps-cuidador-aceite span{min-width:0;overflow-wrap:anywhere}
+.ps-cuidador-enviar{width:100%;font-weight:700}
+.ps-amputacao .ps-ver-senha{font-size:.95rem;margin:0 0 .7rem;padding:.45rem .7rem}
+@media(max-width:320px){.ps-cuidador-modos{grid-template-columns:1fr}}

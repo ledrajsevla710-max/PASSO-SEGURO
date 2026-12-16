@@ -34,5 +34,18 @@ test('troca de paciente elimina campos e bloqueia avaliação de vínculo sem au
 });
 test('interface mantém módulos separados e revisão de scripts',()=>{
  const d=fs.readFileSync('dashboard.html','utf8'),p=fs.readFileSync('profissional.html','utf8'),j=fs.readFileSync('js/profissional.js','utf8');
- assert.match(d,/id="ps-amputacao-paciente"/);assert.match(p,/id="ps-amputacao-profissional"/);assert.match(j,/ps-acompanhar-paciente/);assert.match(d,/amputacao.js\?rev=55/);assert.match(p,/amputacao.js\?rev=55/);
+ assert.match(d,/id="ps-amputacao-paciente"/);assert.match(p,/id="ps-amputacao-profissional"/);assert.match(j,/ps-acompanhar-paciente/);assert.match(d,/amputacao.js\?rev=60/);assert.match(p,/amputacao.js\?rev=60/);
+});
+test('relato em destaque e reutilização da classificação anterior exigem ação profissional',async()=>{
+ const paciente={situacao:'sim',lado:'direito',localizacao:'Parte do pé direito'};
+ const anterior={situacao:'sim',lado:'direito',nivel:'transmetatarsiana',localizacao:'Nível confirmado',observacoes:'Nota antiga',registrado_em:'2026-12-16T12:00:00Z',profissional:'Teste'};
+ const x=setup('profissional',n=>n==='pacientes_vinculados'?{data:[{id:'a',nome:'A'}]}:n==='acompanhamento_amputacao'?{data:{autorizado:true,relato:paciente,avaliacoes:[anterior]}}:{error:null});
+ x.events['ps-acompanhar-paciente']({detail:{id:'a'}});await tick();
+ const form=walk(x.root,'form')[0],selects=walk(form,'select'),texts=walk(form,'textarea');
+ assert.equal(selects[0].value,'nao_sei');
+ assert.ok(walk(x.root,'p').some(p=>p.textContent.includes('Parte do pé direito')));
+ const reuse=walk(form,'button').find(b=>b.textContent.includes('Usar classificação'));
+ assert.equal(reuse.hidden,false);reuse.onclick();
+ assert.equal(selects[2].value,'transmetatarsiana');assert.equal(texts[0].value,'Nível confirmado');assert.equal(texts[1].value,'');
+ assert.equal(x.calls.some(c=>c[0]==='registrar_avaliacao_amputacao'),false);
 });
