@@ -1,6 +1,8 @@
 # Planejamento
 
 ## Prioridade 1 — Estabilização
+- [x] Confirmação de saída, retomada de sessão e navegação interna (testes simulados).
+- [ ] Validar retomada e botão Voltar em Android/iOS reais após instalação.
 - [ ] Testar autenticação, vínculos, revogação, isolamento entre contas e impressão com dados fictícios.
 - [ ] Conferir imagens, acessibilidade e responsividade.
 - [ ] Confirmar em dispositivos reais o localizador externo, importação de evento diário, notificações e atualização sem perda de sessão.

@@ -32,6 +32,10 @@ O acesso **Encontrar atendimento** está disponível somente na página pública
 
 Cinco opções no menu: visão geral, pacientes, inspeções/relatórios, atendimentos/orientações e perfil. O painel de vínculos fica em Pacientes; operações de encerramento exigem abrir Opções do vínculo e confirmar. A lista de inspeções e alterações respeita o paciente selecionado.
 
+## Sessão e navegação no celular
+
+A sessão existente do Supabase permanece armazenada pelo navegador, com renovação automática do token; não há novo armazenamento de senhas nem envio automático de formulário de login. Ao reabrir o aplicativo instalado após a atualização do manifesto, a rota de lançamento tenta retomar uma sessão válida. Na página pública ou login, **Continuar minha conta** retoma a sessão existente mediante ação explícita. O botão Voltar navega entre as seções internas ou fecha a janela pelo sistema, sem encerrar a conta. O botão **Sair da conta** possui confirmação, com **Continuar no aplicativo** como opção inicial. A saída confirmada é local ao aparelho; apagamento de dados do navegador, revogação, expiração sem renovação ou troca de conta podem exigir nova autenticação. Em aparelho compartilhado, saia ao terminar. A página pública de localização permanece acessível sem autenticação.
+
 ## Instalação no celular (Android e iOS)
 
 O PASSO SEGURO foi preparado como aplicativo web instalável (PWA). O ícone oficial combina um pé, um escudo e um símbolo de confirmação em tons de verde, com versões para Android, iOS e navegadores. Ícones de instalações anteriores podem levar algum tempo para atualizar. Na página inicial, no login ou no painel, toque em **Instalar aplicativo**.

@@ -41,7 +41,7 @@ async function setup(account){
   assert.equal(anon.get("entrada-admin").hidden,true);
   assert.deepEqual(anon.calls,["ps_administradores","profissionais","ps_auditoria_profissional"]);
   await anon.get("sair-admin").onclick();
-  assert.equal(anon.redirected,"index.html");
+  assert.equal(anon.redirected,"login.html?saiu=1");
   assert.equal(anon.get("painel").hidden,true);
   assert.equal(anon.get("lista").children.length,0);
   const forbidden=await setup("paciente-ficticio");

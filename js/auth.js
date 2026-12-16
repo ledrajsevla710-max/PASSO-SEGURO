@@ -130,24 +130,6 @@
  if(error)throw error;
  if(data===true||user.user_metadata?.cadastro_solicitado==="cuidador"){window.location.replace("cuidador.html");return true;}return false;
  }
- async function verificarSessaoExistente() {
-        const supabase = getSupabase();
-        if (!supabase) return;
-
-        try {
-            const { data, error } = await supabase.auth.getSession();
-            if (error) throw error;
-
-            if (data.session && !new URLSearchParams(location.search).has("saiu")) {
-                if(await encaminharProfissional(supabase,data.session.user))return;
-                if(await encaminharCuidador(supabase,data.session.user))return;
-                window.location.replace("dashboard.html");
-            }
-        } catch (error) {
-            console.error("Erro ao verificar sessão:", error);
-        }
-    }
-
     // -------------------------------------------------
     // MONTAR DADOS DO PERFIL (COMPATÍVEL COM POSTGRES BOOLEAN)
     // -------------------------------------------------
@@ -465,19 +447,8 @@
     // SAIR DA CONTA (AUXILIAR)
     // -------------------------------------------------
 
-    async function sair(redirecionarPara = "login.html") {
-        const supabase = getSupabase();
-        if (!supabase) return;
-
-        try {
-            await supabase.auth.signOut();
-            localStorage.removeItem("usuario_nome");
-            if (redirecionarPara) {
-                window.location.replace(redirecionarPara);
-            }
-        } catch (error) {
-            console.error("Erro ao sair:", error);
-        }
+    async function sair(redirecionarPara = "login.html?saiu=1") {
+        return window.PassoSeguroSessao?.sair({destino:redirecionarPara});
     }
 
     window.PASSO_SEGURO = {

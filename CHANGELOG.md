@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 2026-12-16 — Continuidade da sessão no celular (revisão 57)
+- Confirmação de saída nas áreas de paciente, profissional, cuidador e administração.
+- Saída explícita apenas da sessão local, sem encerrar outros dispositivos.
+- Retomada de sessão válida no lançamento instalado e botão Continuar minha conta na página pública e login; sem login por preenchimento automático.
+- Histórico de navegação interna para os painéis paciente e profissional, incluindo abertura direta de seção.
+- Falha de conexão não aciona logout; sessão efetivamente ausente, revogada ou alterada continua exigindo verificação segura.
+
 ## 2026-12-16 — Cuidador e painel profissional simplificado (revisão 56)
 - Marca profissional padronizada com ícone oficial, cinco áreas de navegação e gestão de vínculos recolhida.
 - Busca pública de atendimento com SAMU, UPA e UBS nesta ordem; cartão e link interno removidos.

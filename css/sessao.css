@@ -1,0 +1,12 @@
+[data-ps-sessao-bloqueada] body{visibility:hidden}
+.ps-dialog-saida{width:min(calc(100% - 32px),420px);max-height:90dvh;overflow:auto;border:1px solid #cde2da;border-radius:20px;padding:24px;background:#fff;color:#173d36;box-shadow:0 12px 50px #173d3640;font:1.08rem/1.5 system-ui,sans-serif}
+.ps-dialog-saida::backdrop{background:#123d36a0}
+.ps-dialog-saida h2{margin:0 0 10px;font-size:1.4rem;line-height:1.3}
+.ps-dialog-saida p{margin:0 0 20px}
+.ps-dialog-acoes{display:grid;gap:10px}
+.ps-dialog-acoes button{display:block;width:100%;min-height:48px;padding:10px 12px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.ps-dialog-continuar{background:#14675f;color:#fff;border:1px solid #14675f}
+.ps-dialog-encerrar{background:white;color:#8c352e;border:1px solid #cda5a1}
+.ps-dialog-acoes button:focus-visible{outline:3px solid #17685c;outline-offset:3px}
+#ps-retomar-login[hidden],#form-login[hidden],#ps-retomar-inicio[hidden]{display:none!important}
+#ps-retomar-login button{min-height:48px;margin:.35rem 0}

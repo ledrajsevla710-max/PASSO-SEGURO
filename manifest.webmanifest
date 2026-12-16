@@ -4,7 +4,7 @@
   "short_name": "Passo Seguro",
   "description": "Apoio ao autocuidado e continuidade do acompanhamento.",
   "lang": "pt-BR",
-  "start_url": "./index.html",
+  "start_url": "./index.html?app=1",
   "scope": "./",
   "display": "standalone",
   "background_color": "#eef6f3",

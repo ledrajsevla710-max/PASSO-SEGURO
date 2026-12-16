@@ -661,7 +661,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 @media(max-width:380px){body.ps-large-text .ps-aux-actions{grid-template-columns:1fr}}
 </style>  <meta name="theme-color" content="#14675f">
 
-  <link rel="manifest" href="manifest.webmanifest?rev=52">
+  <link rel="manifest" href="manifest.webmanifest?rev=57">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icones/passo-seguro-v2-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icones/passo-seguro-v2-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -674,7 +674,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
   <script src="js/atualizacoes.js?rev=54" defer></script>
   <script src="js/lembrete-sandrinha.js?rev=56" defer></script>
   <script src="js/instalacao.js?rev=51" defer></script>
-</head>
+<link rel="stylesheet" href="css/sessao.css?rev=57"></head>
 
 <body>
 
@@ -826,7 +826,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <section class="ps-amputacao" id="ps-amputacao-paciente"><h3>Histórico de amputação</h3><p>Se você salvar estas informações, os profissionais vinculados com compartilhamento de histórico ativo poderão consultá-las.</p></section>
 <div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
                     <section class="ps-amputacao"><h3>Avisos da Sandrinha</h3><p>Os lembretes programados param após uma inspeção registrada no dia. Ative os avisos neste celular.</p><div id="ps-push-controles" data-role="paciente"></div><details><summary>Alternativa: lembrete no aplicativo ou agenda</summary><section class="card ps-update-settings" id="ps-reminder-settings" aria-labelledby="ps-reminder-title"><h2 id="ps-reminder-title">Lembrete diário da Sandrinha</h2><label for="ps-reminder-time">Horário do lembrete</label><input type="time" id="ps-reminder-time" value="08:00" class="form-control"><div class="ps-update-actions"><button type="button" class="btn-primary" id="ps-reminder-calendar">Adicionar à agenda do celular</button><button type="button" class="btn-secundario" id="ps-reminder-toggle" aria-pressed="false">Ativar lembrete no app</button></div><p>Se o celular não aceitar notificações inteligentes, você pode usar a agenda. O evento da agenda não para após registrar a inspeção; remova-o se ativar os avisos inteligentes.</p><p id="ps-reminder-status" role="status" aria-live="polite"></p></section></details></section>
-<section class="ps-update-settings" data-ps-update="56" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 56</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
+<section class="ps-update-settings" data-ps-update="57" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 57</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
                 </div>
 
             </section>
@@ -1026,6 +1026,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <!-- DEPENDÊNCIAS SUPABASE E SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
+<script src="js/sessao.js?rev=57"></script>
 <script src="js/perfil.js?rev=41"></script>
 <script src="js/amputacao.js?rev=55"></script>
 <script src="js/cuidador.js?rev=56"></script>
@@ -1081,18 +1082,11 @@ document.addEventListener("DOMContentLoaded", function () {
         if (titulo) titulo.textContent = nomes[destino];
         if (sidebar) sidebar.classList.remove("open");
         document.getElementById("mobile-toggle")?.setAttribute("aria-expanded", "false");
-        if (registrar && history.state?.psPagina !== destino) {
-            history.pushState({psPagina: destino}, "", "#" + destino);
-            window.scrollTo(0, 0);
-        }
+        if (registrar) window.scrollTo(0, 0);
         document.dispatchEvent(new CustomEvent("ps:pagina",{detail:{destino,porAcao:registrar}}));
     }
-    const inicial = location.hash.slice(1);
-    const destinoInicial = Object.prototype.hasOwnProperty.call(nomes, inicial) ? inicial : "inicio";
-    history.replaceState({psPagina: destinoInicial}, "", "#" + destinoInicial);
-    navegar(destinoInicial);
-    botoes.forEach(botao => botao.addEventListener("click", () => navegar(botao.dataset.page, true)));
-    window.addEventListener("popstate", () => navegar(location.hash.slice(1)));
+    const nav = window.PassoSeguroSessao.historico({chave:"psPagina",validar:destino=>Object.prototype.hasOwnProperty.call(nomes,destino)&&!!document.getElementById("page-"+destino),render:navegar});
+    botoes.forEach(botao => botao.addEventListener("click", () => nav.ir(botao.dataset.page)));
 
     const mobileToggle = document.getElementById("mobile-toggle");
     if (mobileToggle && sidebar) {
@@ -1101,20 +1095,9 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    window.addEventListener("pageshow", async e => { if(!e.persisted)return; const db=window.supabaseClient; if(!db)return; const {data,error}=await db.auth.getSession(); if(!error&&!data.session)location.replace("login.html"); });
+    window.PassoSeguroSessao.vigiarSessao();
     const btnSair = document.getElementById("btn-sair");
-    if (btnSair) {
-        btnSair.addEventListener("click", async function () {
-            const supabase = window.supabaseClient || window.PASSO_SEGURO?.supabaseClient;
-            if (supabase?.auth) {
-                try{await window.PassoSeguroPush?.remover();}catch{}
-                const {error}=await supabase.auth.signOut();
-                if(error){alert("Não foi possível sair. Verifique a conexão e tente novamente.");return;}
-            }
-            localStorage.removeItem("usuario_nome");
-            window.location.replace("login.html?saiu=1");
-        });
-    }
+    if(btnSair)btnSair.addEventListener("click",()=>window.PassoSeguroSessao.sair());
 });
 </script>
 

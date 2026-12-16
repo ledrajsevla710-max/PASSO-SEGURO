@@ -85,12 +85,12 @@ document.addEventListener("DOMContentLoaded",()=>{
     finally{$("senha-admin").value="";autenticando=false;entrar.disabled=false;}
   });
   sair.onclick=async()=>{
+    if(window.PassoSeguroSessao){await window.PassoSeguroSessao.sair({destino:"login.html?saiu=1",antes:()=>{limpar();status.textContent="Saindo…";},erro:()=>sessaoSemAcesso("Não foi possível sair. Tente novamente.")});return;}
+    // Compatibilidade somente se não foi possível carregar o helper comum.
+    if(!confirm("Deseja sair da sua conta neste aparelho?"))return;
     limpar();status.textContent="Saindo…";
-    try{
-      const {error}=await db.auth.signOut({scope:"local"});
-      if(error)throw error;
-      window.location.replace("index.html");
-    }catch{sessaoSemAcesso("Não foi possível sair. Tente novamente.");}
+    try{const {error}=await db.auth.signOut({scope:"local"});if(error)throw error;window.location.replace("login.html?saiu=1");}
+    catch{sessaoSemAcesso("Não foi possível sair. Tente novamente.");}
   };
   $("atualizar").onclick=carregar;
   db?.auth?.onAuthStateChange?.((event,session)=>{

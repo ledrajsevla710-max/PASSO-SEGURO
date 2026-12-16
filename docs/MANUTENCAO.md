@@ -43,3 +43,10 @@ Revisar erros, dependências, permissões, backups e limites do plano. Não há 
 - A função usa token aleatório do Vault e apenas o papel de serviço pode acessar as chaves privadas/gerenciar a fila. O endpoint retorna somente contadores. Nunca colocar chaves privadas no cliente ou em commits.
 - Suspender a programação via painel Cron (job `ps-cuidado-push-10min`) se houver problema ou aproximação de quota. Não apagar dados nem desativar RLS. Revisar limites do plano, saúde do projeto e entrega real em Android/iOS.
 - Para testar: usar contas fictícias, confirmar e-mail do cuidador, aceitar convite e ativar avisos em dois aparelhos; alterar horários para janela próxima, registrar inspeção e conferir que próximos envios não são gerados. Revogar e confirmar o bloqueio. Não usar dados de pacientes reais no teste. O Cron pode atrasar até a próxima janela, o sistema pode silenciar notificações e envios em trânsito não são revogáveis.
+
+
+### Continuidade de sessão (revisão 57)
+
+- O helper `js/sessao.js` centraliza confirmação de saída, retomada e histórico de navegação. Não implementar armazenamento adicional de tokens/senhas nem bloqueio do botão Voltar do sistema.
+- O manifesto usa `index.html?app=1` para distinguir lançamento instalado de navegação pública. Instalações antigas podem continuar abrindo a página pública até atualizar o manifesto; a opção Continuar minha conta permanece disponível.
+- A saída requer confirmação e usa `signOut({scope:"local"})`, preservando sessões de outros aparelhos; uma sessão revogada/inválida ou dados locais removidos não podem ser restaurados. Verificar em aparelho real: Voltar em inspeção/perfil, Voltar na página inicial, reabrir ícone, cancelar saída, confirmar saída e entrar novamente. Validar também perda temporária de conexão, troca de conta e iOS/Android.
