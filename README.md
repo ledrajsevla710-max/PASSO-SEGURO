@@ -28,9 +28,9 @@ O acesso **Encontrar atendimento** está disponível somente na página pública
 - **Atualizações do aplicativo:** em Meu perfil, o paciente pode verificar a versão e ativar avisos do sistema, quando suportados pelo dispositivo. Uma consulta periódica enquanto o aplicativo está em uso compara a revisão da página com `versao-app.json`. O novo conteúdo só é carregado quando o usuário escolhe atualizar e confirma; não reinicia inspeções automaticamente. Nenhum dado de saúde aparece nas notificações.
 - Notificações de sistema exigem HTTPS, suporte do navegador e permissão explícita. No iOS, instale na Tela de Início e valide a versão do sistema. O som segue as permissões, configurações e modos de silêncio do celular. A assinatura push é privada, associada à conta/dispositivo, sem informação clínica no payload. Não foi contratado serviço pago adicional; respeitar a quota e monitorar o plano gratuito vigente.
 
-## Painel profissional compacto
+## Painel profissional compacto e identidade visual
 
-Cinco opções no menu: visão geral, pacientes, inspeções/relatórios, atendimentos/orientações e perfil. O painel de vínculos fica em Pacientes; operações de encerramento exigem abrir Opções do vínculo e confirmar. A lista de inspeções e alterações respeita o paciente selecionado.
+Carregamento dedicado durante a validação, sem exibir ações de saída antes de concluir a verificação. Identidade visual em verde institucional, indicadores com acentos distintos, contraste e estados de foco. Cinco opções no menu: visão geral, pacientes, inspeções/relatórios, atendimentos/orientações e perfil. O painel de vínculos fica em Pacientes; operações de encerramento exigem abrir Opções do vínculo e confirmar. A lista de inspeções e alterações respeita o paciente selecionado.
 
 ## Sessão e navegação no celular
 

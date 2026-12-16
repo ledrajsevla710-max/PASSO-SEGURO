@@ -5,13 +5,27 @@ document.addEventListener("DOMContentLoaded",async()=>{
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
  const sair=()=>window.PassoSeguroSessao.sair({erro:()=>{msg.textContent="Não foi possível sair. Tente novamente.";if(area.hidden)gate.hidden=false;else window.alert(msg.textContent);}});
  document.getElementById("btn-sair-profissional")?.addEventListener("click",sair);
- const exit=document.createElement("button");exit.type="button";exit.textContent="Sair da conta";exit.addEventListener("click",sair);gate.querySelector(".verificacao-card").append(exit);
+ const acoesGate=document.getElementById("ps-prof-acoes-acesso"),spinner=document.getElementById("ps-prof-spinner"),entrar=document.getElementById("ps-prof-entrar"),tentar=document.getElementById("ps-prof-tentar"),sairGate=document.getElementById("ps-prof-sair-acesso");
+ let autenticado=false;
+ if(sairGate)sairGate.addEventListener("click",sair);
+ if(tentar)tentar.addEventListener("click",()=>location.reload());
+ function concluirVerificacao(texto,{login=false,retry=false,logout=false}={}){
+   gate.setAttribute("aria-busy","false");if(spinner)spinner.hidden=true;
+   msg.textContent=texto;if(entrar)entrar.hidden=!login;if(tentar)tentar.hidden=!retry;if(sairGate)sairGate.hidden=!logout;
+   if(acoesGate)acoesGate.hidden=!(login||retry||logout);
+ }
  try{
  if(!db)throw Error("Conexão indisponível");
- const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user){msg.textContent="Entre com sua conta profissional.";const a=document.createElement("a");a.href="login.html";a.textContent=" Entrar";msg.append(a);return;}
+ const {data,error:ue}=await db.auth.getUser();const user=data?.user;
+ if(ue||!user){
+   // Distinguish a missing local session from an interrupted validation.
+   try{const estado=await db.auth.getSession();if(!estado.error&&!estado.data?.session){concluirVerificacao("Entre com sua conta profissional.",{login:true});return;}}catch{}
+   concluirVerificacao("Não foi possível verificar seu acesso. Confira a conexão.",{retry:true});return;
+ }
+ autenticado=true;
  const {data:p,error}=await db.from("profissionais").select("id,nome_completo,registro_profissional,conselho,especialidade,status,cidade,uf").eq("id",user.id).maybeSingle();if(error)throw error;
- if(!p){msg.textContent="Cadastro profissional não localizado.";return;}
- if(p.status!=="ativo"){msg.textContent=({pendente:"Seu cadastro aguarda validação institucional.",rejeitado:"Cadastro não aprovado. Procure a administração.",suspenso:"Acesso suspenso. Procure a administração."})[p.status]||"Acesso não autorizado.";return;}
+ if(!p){concluirVerificacao("Cadastro profissional não localizado.",{logout:true});return;}
+ if(p.status!=="ativo"){concluirVerificacao(({pendente:"Seu cadastro aguarda validação institucional.",rejeitado:"Cadastro não aprovado. Procure a administração.",suspenso:"Acesso suspenso. Procure a administração."})[p.status]||"Acesso não autorizado.",{logout:true});return;}
  set("nome-profissional",p.nome_completo);set("tipo-profissional",p.especialidade||p.conselho||"Profissional");
  for(const [id,value] of Object.entries({"prof-nome":p.nome_completo,"prof-email":user.email,"prof-registro":[p.conselho,p.registro_profissional].filter(Boolean).join(" "),"prof-instituicao":"Ainda não informado"})){const el=document.getElementById(id);if(el)el.value=value||"";}
 
@@ -22,8 +36,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const aviso=document.createElement("p");aviso.textContent="Ao publicar, você autoriza a exibição de seu nome, especialidade, cidade e UF para usuários autenticados. Você pode retirar essa autorização.";
   const estado=document.createElement("p");estado.setAttribute("role","status");
   const publicar=document.createElement("button"),retirar=document.createElement("button");
-  publicar.type=retirar.type="button";publicar.textContent="Publicar meu perfil";retirar.textContent="Retirar meu perfil";
-  bloco.append(titulo,aviso,estado,publicar,retirar);perfil.append(bloco);
+  publicar.type=retirar.type="button";publicar.className="botao-profissional";retirar.className="ps-vinculo-secundario";publicar.textContent="Publicar meu perfil";retirar.textContent="Retirar meu perfil";
+  const acoes=document.createElement("div");acoes.className="ps-perfil-acoes";acoes.append(publicar,retirar);bloco.append(titulo,aviso,estado,acoes);perfil.append(bloco);
   function bloquear(){publicar.disabled=retirar.disabled=true;}
   async function consultar(){
    bloquear();
@@ -100,6 +114,6 @@ document.addEventListener("DOMContentLoaded",async()=>{
  document.querySelectorAll("[data-secao]").forEach(b=>b.addEventListener("click",()=>{fechar();const heading=document.querySelector("#secao-"+b.dataset.secao+" h1");if(heading){heading.tabIndex=-1;heading.focus();}if(b.dataset.alertas){const d=document.getElementById("ps-alertas-detalhes");if(d){d.open=true;d.scrollIntoView({block:"start"});}}else window.scrollTo(0,0);}));
  nav=window.PassoSeguroSessao.historico({chave:"psSecao",validar:destino=>!!document.getElementById("secao-"+destino),render:(destino,acao)=>{if(acao)return;navegandoHistorico=true;try{document.querySelector('.menu-profissional [data-secao="'+destino+'"]')?.click();}finally{navegandoHistorico=false;}}});
  window.PassoSeguroSessao.vigiarSessao({id:user.id});
- document.addEventListener("ps-vinculos-atualizados",carregarVinculos); carregarVinculos(); gate.hidden=true;gate.style.display="none";area.hidden=false;
- }catch{msg.textContent="Não foi possível verificar sua autorização. Nenhum registro foi carregado.";}
+ document.addEventListener("ps-vinculos-atualizados",carregarVinculos); carregarVinculos(); gate.setAttribute("aria-busy","false");gate.hidden=true;gate.style.display="none";area.hidden=false;
+ }catch{concluirVerificacao("Não foi possível abrir o painel profissional. Tente novamente.",{retry:true,logout:autenticado});}
 });

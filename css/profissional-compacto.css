@@ -17,3 +17,105 @@
 @media(max-width:600px){.topbar-profissional .texto-superior{display:none}.identificacao-profissional small{display:none}.indicadores-profissional{gap:.6rem!important}.indicador-card{padding:.8rem!important}.atalhos-profissional{gap:.6rem!important}}
 
 #lista-pacientes .ps-vinculo-secundario{color:#17685c;border-color:#c9ddd6;margin:.35rem 0 .35rem .5rem}
+
+/* Revision 58: consistent, vibrant clinical palette; all states remain legible. */
+.pagina-profissional{
+ --prof-primaria:#14675f;--prof-primaria-escura:#0d5149;--prof-primaria-clara:#e0f3ed;
+ --prof-fundo:#edf5f2;--prof-texto:#173d36;--prof-texto-secundario:#425e57;--prof-borda:#cbded6;
+ --prof-raio:16px;--prof-sombra:0 5px 20px #123f3510;
+ font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--prof-fundo);line-height:1.5
+}
+.pagina-profissional .sidebar-profissional{background:linear-gradient(180deg,#0e5d53 0%,#0a443d 100%);border-right:0;color:#fff;padding:24px 16px}
+.pagina-profissional .marca-profissional{border-bottom:1px solid #ffffff30;padding:0 6px 23px}
+.pagina-profissional .marca-profissional .logo,.pagina-profissional .marca-profissional .logo-texto{color:#fff}
+.pagina-profissional .marca-profissional>p{color:#cdebe2;margin:9px 0 0 52px;font-size:.8rem}
+.pagina-profissional .menu-titulo{color:#b6d9cf;font-size:.72rem;margin:24px 10px 12px}
+.pagina-profissional .item-menu-profissional{color:#f5fffc;font-size:.92rem;min-height:46px;border-radius:11px;gap:11px}
+.pagina-profissional .item-menu-profissional:hover{background:#ffffff21;color:white}
+.pagina-profissional .item-menu-profissional.ativo{background:#e2f5ed;color:#0c4f44;box-shadow:none;font-weight:750}
+.pagina-profissional .sidebar-profissional-final{border-top:1px solid #ffffff30}
+.pagina-profissional .link-inicio{color:#d9f1eb;font-size:.86rem}
+.pagina-profissional .link-inicio:hover{color:white;text-decoration:underline}
+.pagina-profissional .botao-sair-profissional{background:transparent;border:1px solid #e6b4ad;color:#fff0ed;font-weight:600;font-size:.9rem;min-height:44px}
+.pagina-profissional .botao-sair-profissional:hover{background:#ffffff17;color:#fff}
+.pagina-profissional .topbar-profissional{background:#fff;min-height:76px;border-color:#d3e5dd;box-shadow:0 3px 12px #123f350b}
+.pagina-profissional .topbar-profissional h2{color:#114d43;font-size:1.2rem}
+.pagina-profissional .texto-superior{color:#3d766b;font-size:.72rem}
+.pagina-profissional .identificacao-profissional{max-width:52%}
+.pagina-profissional .identificacao-profissional strong{font-size:.92rem;color:#173d36}
+.pagina-profissional .identificacao-profissional small{font-size:.78rem}
+.pagina-profissional .avatar-profissional{background:#dff1e9;border:1px solid #b7dece;flex-shrink:0}
+.pagina-profissional .botao-menu-mobile{color:#14675f;background:#e4f2ed;border-radius:10px}
+.pagina-profissional .boas-vindas-profissional{background:linear-gradient(120deg,#14675f 0%,#15826b 100%);color:white;border:0;box-shadow:0 6px 20px #14675f25;padding:clamp(20px,3vw,30px)!important;border-radius:18px}
+.pagina-profissional .boas-vindas-profissional h1{color:#fff;font-size:clamp(1.45rem,3vw,2rem)!important}
+.pagina-profissional .boas-vindas-profissional p{color:#f1fff9;font-size:1rem;max-width:50ch}
+.pagina-profissional .indicadores-profissional{margin-top:18px;gap:14px}
+.pagina-profissional .indicador-card{min-height:108px;padding:18px!important;border:1px solid var(--prof-borda);border-left:5px solid #288c6d;background:#f8fffb;box-shadow:var(--prof-sombra)}
+.pagina-profissional .indicador-card strong{display:block;color:#134e44;font-size:1.7rem;line-height:1.15}
+.pagina-profissional .indicador-card span:not(.indicador-icone){font-size:.9rem;color:#365950;line-height:1.35;margin-bottom:6px;font-weight:600}
+.pagina-profissional .indicador-icone{background:#d7f0e3;width:48px;height:48px}
+.pagina-profissional .ps-indicador-registros{background:#f2f8ff;border-left-color:#397eaf;border-color:#c9ddeb;border-left-color:#397eaf}
+.pagina-profissional .ps-indicador-registros .indicador-icone{background:#dbeaf8}
+.pagina-profissional .ps-indicador-registros strong{color:#235c84}
+.pagina-profissional .ps-indicador-alertas{background:#fff9ef;border-color:#edd9b9;border-left-color:#b9721e}
+.pagina-profissional .ps-indicador-alertas .indicador-icone{background:#f8e7cb}
+.pagina-profissional .ps-indicador-alertas strong{color:#80501b}
+.pagina-profissional .titulo-conteudo-profissional{margin:28px 0 13px}
+.pagina-profissional .titulo-conteudo-profissional h2,.pagina-profissional .cabecalho-secao h1{color:#124d43;font-weight:750}
+.pagina-profissional .cabecalho-secao p{color:#425e57;font-size:.95rem}
+.pagina-profissional .atalho-card{min-height:118px;background:#fff;border-color:#c7e1d7;box-shadow:var(--prof-sombra);padding:18px;border-radius:15px;position:relative}
+.pagina-profissional .atalho-card>span{display:grid;place-items:center;width:44px;height:44px;background:#e0f3ed;border-radius:12px;margin:0 0 10px;font-size:1.35rem}
+.pagina-profissional .atalho-card:nth-child(2)>span{background:#dcecf9}
+.pagina-profissional .atalho-card:nth-child(3)>span{background:#f8e7cb}
+.pagina-profissional .atalho-card strong{color:#124d43;font-size:1rem}
+.pagina-profissional .atalho-card small{font-size:.85rem;color:#425e57}
+.pagina-profissional .atalho-card:hover{border-color:#14675f;background:#f5fcf8}
+.pagina-profissional .card-profissional,.pagina-profissional .ps-amputacao{border-radius:16px;box-shadow:var(--prof-sombra)}
+.pagina-profissional .card-profissional h2,.pagina-profissional .ps-amputacao h2,.pagina-profissional .ps-amputacao h3{color:#124d43;font-size:1.12rem}
+.pagina-profissional .card-profissional>p{font-size:.94rem;color:#425e57}
+.pagina-profissional .campo-profissional label{font-size:.9rem;color:#214c42}
+.pagina-profissional .campo-profissional input,.pagina-profissional .campo-profissional select,.pagina-profissional .campo-busca input{font-size:1rem;border-color:#b3d1c6}
+.pagina-profissional .card-profissional input:disabled{background:#eef7f3;color:#264b42;border-color:#c5ded4;opacity:1}
+.pagina-profissional .card-profissional button:not(.atalho-card),.pagina-profissional .botao-profissional{border-radius:10px;min-height:44px}
+.pagina-profissional .card-profissional button.ps-vinculo-secundario,.pagina-profissional button.ps-vinculo-secundario{background:white;color:#14675f;border:1px solid #a4c9bf;font-weight:600}
+.pagina-profissional .card-profissional button.ps-vinculo-secundario:hover:not(:disabled){background:#e3f3ed;color:#104d47;border-color:#14675f}
+.pagina-profissional #ps-solicitacoes button.ps-vinculo-secundario{color:#8c4842;border-color:#d8b9b9}
+.pagina-profissional #ps-solicitacoes button.ps-vinculo-secundario:hover:not(:disabled){color:#7b302a;background:#fff0ed;border-color:#b97770}
+.pagina-profissional .ps-perfil-acoes{display:flex;flex-wrap:wrap;gap:10px}
+.pagina-profissional .ps-vinculo-card{border-color:#cbded6;background:#fbfefd}
+.pagina-profissional #lista-pacientes .card-profissional{padding:16px;margin-bottom:12px;border-left:4px solid #14675f}
+.pagina-profissional #lista-pacientes .card-profissional strong{display:block;font-size:1.05rem;margin-bottom:10px;color:#173d36}
+.pagina-profissional :focus-visible{outline:3px solid #168574;outline-offset:3px}
+.pagina-profissional .sidebar-profissional :focus-visible{outline-color:#c8f2e7}
+.pagina-profissional .verificacao-acesso{background:linear-gradient(140deg,#e0f3eb,#f7fcf9)}
+.pagina-profissional .verificacao-card{border:1px solid #c0dfd3;box-shadow:0 12px 40px #173d3612;border-radius:24px;padding:32px 26px}
+.pagina-profissional .verificacao-card h1{margin:12px 0;color:#14675f}
+.pagina-profissional .verificacao-card p{color:#425e57;margin:12px 0 0;font-size:.98rem}
+.ps-prof-spinner{display:inline-block;width:25px;height:25px;border:3px solid #d2e9df;border-top-color:#14675f;border-radius:50%;animation:ps-prof-spin .8s linear infinite}
+@keyframes ps-prof-spin{to{transform:rotate(360deg)}}
+.ps-prof-acoes-acesso{display:grid;gap:10px;margin-top:20px}
+.ps-prof-acoes-acesso a,.ps-prof-acoes-acesso button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px}
+@media(max-width:768px){
+ .pagina-profissional .topbar-profissional{padding:10px 13px;gap:8px;flex-wrap:nowrap}
+ .pagina-profissional .topbar-esquerda{gap:8px;min-width:0}
+ .pagina-profissional .topbar-profissional h2{font-size:1.02rem;overflow-wrap:anywhere}
+ .pagina-profissional .identificacao-profissional{max-width:47%;gap:6px;min-width:0}
+ .pagina-profissional .identificacao-profissional strong{font-size:.8rem;line-height:1.25;overflow-wrap:anywhere}
+ .pagina-profissional .conteudo-paginas{padding:16px 13px}
+ .pagina-profissional .indicadores-profissional{grid-template-columns:1fr;gap:10px!important}
+ .pagina-profissional .indicador-card{min-height:78px;padding:12px 14px!important}
+ .pagina-profissional .indicador-card strong{font-size:1.5rem}
+ .pagina-profissional .atalhos-profissional{grid-template-columns:1fr;gap:10px!important}
+ .pagina-profissional .atalho-card{min-height:86px;display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:14px;padding:14px}
+ .pagina-profissional .atalho-card>span{grid-row:1/3;margin:0}
+ .pagina-profissional .atalho-card strong{margin:0 0 3px;align-self:end}
+ .pagina-profissional .atalho-card small{align-self:start}
+ .pagina-profissional .card-profissional{padding:15px}
+ .pagina-profissional #lista-pacientes .ps-vinculo-secundario{margin-left:0}
+}
+@media(prefers-reduced-motion:reduce){.ps-prof-spinner{animation:none}}
+/* Preserve monochrome print, not screen colors. */
+@media print{
+ .pagina-profissional{background:white;color:#222}
+ .pagina-profissional .card-profissional,.pagina-profissional .ps-amputacao{box-shadow:none}
+}

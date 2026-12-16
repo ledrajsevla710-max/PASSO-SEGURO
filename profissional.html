@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="css/fotografias.css?rev=53">
   <script src="js/instalacao.js?rev=51" defer></script>
 <link rel="stylesheet" href="css/amputacao.css?rev=55">
-<link rel="stylesheet" href="css/profissional-compacto.css?rev=56">
+<link rel="stylesheet" href="css/profissional-compacto.css?rev=58">
 <link rel="stylesheet" href="css/sessao.css?rev=57"></head>
 
 <body class="pagina-profissional">
@@ -35,7 +35,7 @@
          VERIFICAÇÃO DE ACESSO
     ====================================== -->
 
-    <div id="verificacao-acesso" class="verificacao-acesso">
+    <div id="verificacao-acesso" class="verificacao-acesso" aria-busy="true">
 
         <div class="verificacao-card">
 
@@ -43,9 +43,13 @@
 
             <h1>Passo Seguro</h1>
 
-            <p id="mensagem-acesso" role="status" aria-live="polite">
-                Verificando autorização de acesso...
-            </p>
+            <span class="ps-prof-spinner" id="ps-prof-spinner" aria-hidden="true"></span>
+            <p id="mensagem-acesso" role="status" aria-live="polite">Verificando seu acesso…</p>
+            <div id="ps-prof-acoes-acesso" class="ps-prof-acoes-acesso" hidden>
+                <a id="ps-prof-entrar" class="botao-profissional" href="login.html" hidden>Entrar</a>
+                <button id="ps-prof-tentar" type="button" class="botao-profissional" hidden>Tentar novamente</button>
+                <button id="ps-prof-sair-acesso" type="button" class="ps-vinculo-secundario" hidden>Sair da conta</button>
+            </div>
 
         </div>
 
@@ -249,7 +253,7 @@
 
                     <div class="indicadores-profissional">
 
-                        <article class="indicador-card">
+                        <article class="indicador-card ps-indicador-pacientes">
 
                             <span class="indicador-icone">
                                 👥
@@ -266,7 +270,7 @@
                         </article>
 
 
-                        <article class="indicador-card">
+                        <article class="indicador-card ps-indicador-registros">
 
                             <span class="indicador-icone">
                                 📋
@@ -283,7 +287,7 @@
                         </article>
 
 
-                        <article class="indicador-card">
+                        <article class="indicador-card ps-indicador-alertas">
 
                             <span class="indicador-icone">
                                 🔔
@@ -607,7 +611,7 @@
 
                         <div>
 
-                            <h1>👤 Meu perfil profissional</h1>
+                            <h1>Meu perfil profissional</h1>
 
                             <p>
                                 Informações da conta profissional.
@@ -716,7 +720,7 @@
 
     <script src="js/fotos-profissional.js?rev=53"></script>
     <script src="js/amputacao.js?rev=55"></script>
-<script src="js/profissional.js?rev=57"></script>
+<script src="js/profissional.js?rev=58"></script>
 <script src="js/solicitacoes-profissional.js?rev=56"></script>
 
 <script src="js/acompanhamento.js?rev=30"></script>

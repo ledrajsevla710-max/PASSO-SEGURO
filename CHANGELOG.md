@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 2026-12-16 — Identidade visual e carregamento profissional (revisão 58)
+- Tela de verificação apresenta somente indicador de carregamento e texto; ações de entrada/saída aparecem apenas após resultado da autorização.
+- Menu verde institucional, cabeçalho com maior destaque, indicadores com três acentos cromáticos, cartões legíveis e botões secundários contrastantes.
+- Layout responsivo, redução de movimento e impressão monocromática preservados. Nenhuma alteração nas permissões ou dados.
+
 ## 2026-12-16 — Continuidade da sessão no celular (revisão 57)
 - Confirmação de saída nas áreas de paciente, profissional, cuidador e administração.
 - Saída explícita apenas da sessão local, sem encerrar outros dispositivos.
