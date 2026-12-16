@@ -192,11 +192,16 @@
                 </div>
 
                 <div class="form-check" style="margin:20px 0;">
+                    <input type="checkbox" id="catalogo-paciente" name="catalogo-paciente">
+                    <label for="catalogo-paciente">Permitir que profissionais aprovados encontrem meu nome e cidade para solicitar acompanhamento. Posso desativar no aplicativo. Meus registros e fotos continuam privados.</label>
+                </div>
+
+                <div class="form-check" style="margin:20px 0;">
                     <input type="checkbox" id="aceite"
                            name="aceite" required>
 
                     <label for="aceite">
-                        Entendo que o Passo Seguro é uma ferramenta de
+                        Li e aceito os <a href="termos-privacidade.html" target="_blank" rel="noopener">Termos de uso e Aviso de privacidade</a>. Entendo que o Passo Seguro é uma ferramenta de
                         apoio ao autocuidado e
                         <strong>não substitui</strong> a avaliação de
                         um profissional de saúde.
@@ -230,7 +235,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/sessao.js?rev=57"></script>
-<script src="js/auth.js"></script>
+<script src="js/auth.js?rev=59"></script>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {

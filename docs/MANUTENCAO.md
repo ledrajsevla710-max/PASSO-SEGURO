@@ -50,3 +50,11 @@ Revisar erros, dependências, permissões, backups e limites do plano. Não há 
 - O helper `js/sessao.js` centraliza confirmação de saída, retomada e histórico de navegação. Não implementar armazenamento adicional de tokens/senhas nem bloqueio do botão Voltar do sistema.
 - O manifesto usa `index.html?app=1` para distinguir lançamento instalado de navegação pública. Instalações antigas podem continuar abrindo a página pública até atualizar o manifesto; a opção Continuar minha conta permanece disponível.
 - A saída requer confirmação e usa `signOut({scope:"local"})`, preservando sessões de outros aparelhos; uma sessão revogada/inválida ou dados locais removidos não podem ser restaurados. Verificar em aparelho real: Voltar em inspeção/perfil, Voltar na página inicial, reabrir ícone, cancelar saída, confirmar saída e entrar novamente. Validar também perda temporária de conexão, troca de conta e iOS/Android.
+
+## Catálogos, convite e termos (revisão 59)
+- Aplicar `docs/sql/catalogos-convite-cuidador.sql` antes da publicação; executar `teste-catalogos-convite-termos.sql` com fixtures revertidas.
+- O catálogo profissional acompanha a situação de aprovação por gatilho. Não conceder leitura das tabelas clínicas ao catálogo.
+- A preferência do paciente é opcional, preservada em tabela privada. Não publicar cadastros antigos sem manifestação do titular.
+- O convite compartilhado abre a área do cuidador, sem segredo ou dados clínicos na URL. O e-mail deve corresponder à conta verificada; correções e renovações são exclusivas do paciente enquanto pendente.
+- E-mail automático depende de provedor transacional; a opção atual abre o cliente de e-mail para envio pelo usuário. Não desativar verificação de e-mail para contornar problemas de entrega.
+- A tabela privada de aceites armazena o identificador da conta, versão e horário do servidor quando a versão é informada no cadastro. Não liberar acesso direto pelo cliente. Se atualizar os termos, arquivar a versão anterior, criar identificador novo e atualizar o cadastro e o gatilho. Cadastros externos que não informem versão exigem revisão.

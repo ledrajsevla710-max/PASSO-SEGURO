@@ -373,7 +373,9 @@
             historico_ulcera: historicoUlcera,
             data_cicatrizacao: dataCicatrizacao,
             historico_amputacao: historicoAmputacao,
-            local_amputacao: localAmputacao
+            local_amputacao: localAmputacao,
+            catalogo_paciente: document.getElementById("catalogo-paciente")?.checked === true,
+            termos_versao: "2026-12-16-r59"
         };
 
         try {

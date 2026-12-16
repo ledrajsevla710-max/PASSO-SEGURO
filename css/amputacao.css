@@ -8,3 +8,10 @@
 .ps-amputacao p{line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
 .ps-amputacao .ps-avaliacao-item{border-top:1px solid #c9ddd6;padding:.8rem 0}
 .ps-amputacao :focus-visible{outline:3px solid #007d6c;outline-offset:2px}
+
+/* Ações compactas de convite: áreas de toque confortáveis e texto legível. */
+.ps-cuidador-acoes{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 1rem}
+.ps-cuidador-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.65rem 1rem;border-radius:9px;border:1px solid #96b5ad;text-decoration:none;font-weight:700;color:#14675f;background:white;flex:1 1 10rem;text-align:center}
+.ps-cuidador-link.btn-primary{color:white;background:#14675f;border-color:#14675f}
+.ps-cuidador-acoes button{flex:1 1 10rem}
+.ps-cuidador-link:focus-visible{outline:3px solid #14675f;outline-offset:3px}

@@ -4,6 +4,15 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
+## Catálogos, convite do cuidador e privacidade (revisão 59)
+
+- **Profissionais:** aprovação administrativa publica automaticamente nome, especialidade, cidade e UF na pesquisa autenticada dos pacientes. Suspensão/rejeição retira a publicação. A solicitação de vínculo segue para aceitação pela outra parte.
+- **Pacientes:** o cadastro permite escolher aparecer na pesquisa exclusiva de profissionais aprovados, exibindo somente nome, cidade e UF. Opt-ins anteriores continuam válidos; perfis existentes não publicados permanecem assim. A opção em Minha equipe de saúde permite ativar ou ocultar o perfil sem impedir o uso. Registros clínicos e fotos continuam exigindo vínculo e compartilhamento autorizado.
+- **Meu cuidador:** o paciente confere o e-mail, compartilha por WhatsApp, e-mail (abre o aplicativo de e-mail) ou cópia de link; pode corrigir o endereço ou renovar o convite pendente. Não há disparo automático de e-mail; depende de serviço transacional configurado. O cuidador aceita com o e-mail verificado.
+- **Novos cadastros:** Termos de uso e Aviso de privacidade em [termos-privacidade.html](termos-privacidade.html), acessíveis também em Sobre. O formulário exige ciência/aceite para criação de conta; a versão informada no cadastro é armazenada com hora do servidor na tabela privada de aceites. Contas antigas não precisam aceitar novamente. A documentação é preparatória, exige revisão institucional da base legal, controlador, retenção e exercício de direitos antes do uso em produção.
+
+Migração: `docs/sql/catalogos-convite-cuidador.sql`. Testes sintéticos: `docs/sql/teste-catalogos-convite-termos.sql`.
+
 ## Acompanhamento de pacientes com histórico de amputação
 
 No **Meu perfil**, o paciente confirma se possui histórico de amputação, informa o lado e a localização em palavras simples, se souber. Relatos antigos do cadastro podem ser recuperados para confirmação, mas não são automaticamente expostos. O relato salvo é consultável pelo profissional validado, com vínculo ativo e compartilhamento de histórico vigente. Sem autorização, não há leitura nem registro clínico. Não há nova etapa de consentimento.
@@ -24,7 +33,7 @@ O acesso **Encontrar atendimento** está disponível somente na página pública
 ## Lembretes e avisos de atualização
 
 - **Lembretes inteligentes:** ativação em Meu perfil > Avisos da Sandrinha. Horários padrão 08h e 12h para o paciente, 15h e 18h para o cuidador, personalizáveis. A função Edge é acionada pelo Cron a cada dez minutos, consulta a inspeção gravada no dia no fuso escolhido e revalida vínculo e condição antes de enviar Web Push. Sem registro não significa ausência de cuidado. Notificações já entregues ou em trânsito não podem ser retiradas retroativamente. A alternativa de agenda local não é sincronizada e deve ser removida se houver aviso inteligente.
-- **Meu cuidador:** convite iniciado no perfil pelo e-mail, válido por sete dias, aceito com conta própria e e-mail confirmado na página `cuidador.html`. O paciente pode cancelar ou desvincular. Não há acesso às fotografias, diagnóstico, avaliações ou dados clínicos de outros pacientes. A área exibe apenas nome do paciente convidante e situação do registro diário. O paciente compartilha o link manualmente; não há disparo de e-mails pelo aplicativo além da confirmação do Supabase Auth.
+- **Meu cuidador:** convite iniciado no perfil pelo e-mail, válido por sete dias, aceito com conta própria e e-mail confirmado na página `cuidador.html`. O paciente pode cancelar ou desvincular. Não há acesso às fotografias, diagnóstico, avaliações ou dados clínicos de outros pacientes. A área exibe apenas nome do paciente convidante e situação do registro diário. O paciente compartilha o link pelo WhatsApp, e-mail ou cópia; a opção de e-mail abre o aplicativo de mensagens, sem disparo automático. A confirmação de conta depende do serviço de e-mail configurado no Supabase Auth.
 - **Atualizações do aplicativo:** em Meu perfil, o paciente pode verificar a versão e ativar avisos do sistema, quando suportados pelo dispositivo. Uma consulta periódica enquanto o aplicativo está em uso compara a revisão da página com `versao-app.json`. O novo conteúdo só é carregado quando o usuário escolhe atualizar e confirma; não reinicia inspeções automaticamente. Nenhum dado de saúde aparece nas notificações.
 - Notificações de sistema exigem HTTPS, suporte do navegador e permissão explícita. No iOS, instale na Tela de Início e valide a versão do sistema. O som segue as permissões, configurações e modos de silêncio do celular. A assinatura push é privada, associada à conta/dispositivo, sem informação clínica no payload. Não foi contratado serviço pago adicional; respeitar a quota e monitorar o plano gratuito vigente.
 

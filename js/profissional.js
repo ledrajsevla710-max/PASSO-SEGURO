@@ -29,39 +29,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
  set("nome-profissional",p.nome_completo);set("tipo-profissional",p.especialidade||p.conselho||"Profissional");
  for(const [id,value] of Object.entries({"prof-nome":p.nome_completo,"prof-email":user.email,"prof-registro":[p.conselho,p.registro_profissional].filter(Boolean).join(" "),"prof-instituicao":"Ainda não informado"})){const el=document.getElementById(id);if(el)el.value=value||"";}
 
- const perfil=document.getElementById("secao-perfil");
- if(perfil){
-  const bloco=document.createElement("section");bloco.className="card-profissional";
-  const titulo=document.createElement("h2");titulo.textContent="Visibilidade no catálogo";
-  const aviso=document.createElement("p");aviso.textContent="Ao publicar, você autoriza a exibição de seu nome, especialidade, cidade e UF para usuários autenticados. Você pode retirar essa autorização.";
-  const estado=document.createElement("p");estado.setAttribute("role","status");
-  const publicar=document.createElement("button"),retirar=document.createElement("button");
-  publicar.type=retirar.type="button";publicar.className="botao-profissional";retirar.className="ps-vinculo-secundario";publicar.textContent="Publicar meu perfil";retirar.textContent="Retirar meu perfil";
-  const acoes=document.createElement("div");acoes.className="ps-perfil-acoes";acoes.append(publicar,retirar);bloco.append(titulo,aviso,estado,acoes);perfil.append(bloco);
-  function bloquear(){publicar.disabled=retirar.disabled=true;}
-  async function consultar(){
-   bloquear();
-   try{
-    const {data,error}=await db.from("catalogo_profissionais").select("publicado").eq("id",user.id).maybeSingle();
-    if(error)throw error;
-    const ativo=data?.publicado===true;
-    estado.textContent=ativo?"Perfil publicado.":"Perfil não publicado.";
-    publicar.disabled=ativo;retirar.disabled=!ativo;
-   }catch{estado.textContent="Catálogo indisponível. Nenhuma alteração confirmada.";}
-  }
-  async function alterar(valor){
-   bloquear();estado.textContent="Salvando…";
-   try{
-    const {error}=await db.rpc("catalogo_publicar",{p_publicado:valor});
-    if(error)throw error;
-    await consultar();
-   }catch{await consultar();estado.textContent+=" Não foi possível confirmar a alteração solicitada.";}
-  }
-  publicar.addEventListener("click",()=>alterar(true));
-  retirar.addEventListener("click",()=>alterar(false));
-  consultar();
- }
- 
+ // A aprovação administrativa já publica os dados profissionais no catálogo.
  let registroSeq=0;
  const listaReg=document.getElementById("lista-registros"),toolbar=document.createElement("div");toolbar.className="ps-selecao-inspecoes";const todos=document.createElement("button"),imprimir=document.createElement("button"),contador=document.createElement("span");todos.type=imprimir.type="button";todos.textContent="Selecionar todas";imprimir.textContent="Imprimir selecionadas";contador.setAttribute("role","status");toolbar.append(todos,imprimir,contador);listaReg.before(toolbar);
  let visiveis=[],marcadas=new Set(),imprimindo=false;
@@ -92,12 +60,13 @@ document.addEventListener("DOMContentLoaded",async()=>{
  const botaoBusca=document.createElement("button");botaoBusca.type="button";botaoBusca.textContent="Pesquisar pacientes";
  const resultadoBusca=document.createElement("ul"),avisoBusca=document.createElement("p");avisoBusca.setAttribute("role","status");
  descoberta.append(tituloBusca,termoBusca,botaoBusca,avisoBusca,resultadoBusca);busca.before(descoberta);
+ termoBusca.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();botaoBusca.click();}});
  botaoBusca.addEventListener("click",async()=>{
- resultadoBusca.replaceChildren();const termo=termoBusca.value.trim();if(termo.length<3){avisoBusca.textContent="Digite pelo menos três caracteres.";return;}
+ resultadoBusca.replaceChildren();const termo=termoBusca.value.trim();if(termo.length<3){avisoBusca.textContent="Digite pelo menos três caracteres do nome ou da cidade.";return;}
  botaoBusca.disabled=true;avisoBusca.textContent="Pesquisando…";
  try{const {data,error}=await db.rpc("buscar_pacientes",{p_termo:termo});if(error)throw error;
  for(const paciente of data||[]){const li=document.createElement("li"),nome=document.createElement("span"),b=document.createElement("button");nome.textContent=[paciente.nome,paciente.cidade,paciente.uf].filter(Boolean).join(" — ");b.type="button";b.textContent="Solicitar acompanhamento";b.addEventListener("click",async()=>{b.disabled=true;try{const {error}=await db.rpc("solicitar_vinculo",{p_profissional:null,p_paciente:paciente.id});if(error)throw error;b.textContent="Solicitação enviada";}catch{b.disabled=false;avisoBusca.textContent="Não foi possível enviar. Verifique se já existe uma solicitação.";}});li.className="ps-vinculo-card";b.className="botao-profissional";li.append(nome,b);resultadoBusca.append(li);}
- avisoBusca.textContent=data?.length?"Pacientes encontrados: "+data.length:"Nenhum paciente encontrado.";
+ avisoBusca.textContent=data?.length?"Pacientes encontrados: "+data.length:"Nenhum paciente encontrado no catálogo.";
  }catch{avisoBusca.textContent="Pesquisa indisponível.";}finally{botaoBusca.disabled=false;}
  });
  let sequencia=0;

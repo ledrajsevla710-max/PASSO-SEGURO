@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-16 — Catálogos automáticos, convites e privacidade (revisão 59)
+- Profissionais aprovados aparecem automaticamente para pacientes autenticados; suspensão/rejeição retira a visibilidade.
+- Pesquisa de pacientes por profissionais aprovados com divulgação mínima e escolha do paciente, sem alteração de opt-ins existentes ou permissões clínicas.
+- Compartilhamento de convite de cuidador por WhatsApp, aplicativo de e-mail ou cópia de link; correção e renovação de convite pendente.
+- Termos de uso e aviso de privacidade acessíveis nos novos cadastros; registro privado de versão e data do aceite informado. Revisão institucional ainda necessária.
+
 ## 2026-12-16 — Identidade visual e carregamento profissional (revisão 58)
 - Tela de verificação apresenta somente indicador de carregamento e texto; ações de entrada/saída aparecem apenas após resultado da autorização.
 - Menu verde institucional, cabeçalho com maior destaque, indicadores com três acentos cromáticos, cartões legíveis e botões secundários contrastantes.

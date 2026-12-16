@@ -15,6 +15,9 @@
 - [ ] Exercícios visuais e melhorias de animação sem punições.
 - [ ] Validar inspeção regional, atualmente condicionada a ambiente local.
 - [x] Convite e vínculo de cuidador com acesso mínimo ao registro diário.
+- [x] Catálogo automático para profissionais aprovados e opção de descoberta de pacientes.
+- [x] Compartilhar, corrigir e renovar convites do cuidador.
+- [ ] Configurar serviço transacional de e-mail e testar entrega sem contratar plano pago.
 - [ ] Testar fluxo completo de convite, confirmação por e-mail, notificações e revogação em aparelhos reais.
 - [ ] Evoluir o localizador com base oficial CNES atualizada e verificada pela gestão municipal, sem rastreamento pessoal.
 - [x] Implantar Web Push diário com revalidação da inspeção e do vínculo.
@@ -22,7 +25,8 @@
 
 ## Prioridade 3 — Pesquisa e governança
 - [ ] Documentar migrações e testar restauração.
-- [ ] Definir responsabilidades, retenção e tratamento de dados.
+- [x] Publicar termos e aviso de privacidade e registrar versão do aceite nos novos cadastros do app.
+- [ ] Validar com a instituição controlador, bases legais, responsabilidades, retenção, direitos e tratamento de dados.
 - [ ] Avaliar usabilidade e efetividade clínica.
 - [x] Preparar ficha de identificação, memorial técnico e plano de registro INPI (documentos preparatórios).
 - [ ] Rever titularidade, licenças e pacote definitivo antes de protocolar.
