@@ -1,0 +1,27 @@
+:root{color-scheme:light;--ps-ink:#183d36;--ps-green:#14675f;--ps-border:#c9ddd5}
+*{box-sizing:border-box}
+body{margin:0;background:#eef6f3;color:var(--ps-ink);font:clamp(1.05rem,2.5vw,1.16rem)/1.55 system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+.ps-local-width{width:min(100%,900px);padding:0 clamp(16px,4vw,30px);margin:auto}
+.ps-local-header{background:var(--ps-green);color:white;padding:12px 0}
+.ps-local-header a{color:white;display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:650}
+main.ps-local-width{padding-top:22px;padding-bottom:30px}
+h1,h2,h3{line-height:1.3;margin:0 0 10px}h1{font-size:clamp(1.9rem,5vw,2.45rem);letter-spacing:-.02em}h2{font-size:1.36rem}h3{font-size:1.12rem}p{margin:0 0 12px}
+.ps-local-lead{color:#345a51;margin-bottom:20px}
+.ps-local-card,.ps-local-emergencia{background:white;border:1px solid var(--ps-border);border-radius:16px;padding:clamp(16px,4vw,24px);margin:0 0 16px}
+.ps-local-emergencia{border-color:#cb7775;background:#fff5f3;color:#762420}
+.ps-local-samu,.ps-local-button{display:flex;align-items:center;justify-content:center;min-height:52px;text-align:center;white-space:normal;padding:12px 15px;border-radius:9px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.ps-local-samu{background:#a52d26;color:#fff;max-width:330px}
+.ps-local-button{background:var(--ps-green);border:2px solid var(--ps-green);color:white}
+.ps-local-secondary{background:#fff;color:#104d47}
+.ps-local-opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px}
+.ps-local-opcoes article{border:1px solid #d9e6e0;border-radius:12px;padding:16px;display:flex;flex-direction:column}
+.ps-local-opcoes article .ps-local-button{margin-top:auto}
+.ps-local-manual{margin:18px 0;border-top:1px solid var(--ps-border);padding-top:14px}
+.ps-local-manual summary{font-weight:700;cursor:pointer;padding:8px 0;min-height:44px}
+.ps-local-manual label{display:block;font-weight:600;margin-top:12px}
+.ps-local-manual input{width:100%;font:inherit;color:var(--ps-ink);padding:12px;min-height:52px;border-radius:8px;border:1px solid #66877d;margin:8px 0}
+.ps-local-nota{font-size:.96rem;color:#34534c;margin:18px 0 0}
+footer{font-size:.95rem;color:#34534c}
+:focus-visible{outline:3px solid #1e6256;outline-offset:4px}
+.ps-local-header a:focus-visible{outline-color:#fff}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

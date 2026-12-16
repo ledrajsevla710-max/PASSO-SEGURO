@@ -19,3 +19,24 @@ self.addEventListener("fetch",event=>{
     return await cache.match(OFFLINE_URL)||new Response("Sem conexão. Conecte-se à internet e tente novamente.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}});
   }));
 });
+
+// Notificação genérica de atualização: não inclui informações de pacientes.
+// Não há serviço de push no servidor; avisos são criados na sessão pelo aplicativo.
+self.addEventListener("notificationclick",event=>{
+  if(!["ps-atualizacao-app","ps-lembrete-sandrinha"].includes(event.notification.tag))return;
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const base=new URL(self.registration.scope);
+    const pages=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    for(const client of pages){
+      const url=new URL(client.url);
+      if(url.origin===base.origin&&
+        (url.pathname===new URL("dashboard.html",base).pathname||
+         url.pathname===new URL("index.html",base).pathname||
+         url.pathname===base.pathname)&&typeof client.focus==="function"){
+        return client.focus();
+      }
+    }
+    return self.clients.openWindow(new URL("index.html",base).href);
+  })());
+});

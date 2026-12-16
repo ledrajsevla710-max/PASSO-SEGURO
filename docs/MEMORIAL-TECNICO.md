@@ -1,0 +1,31 @@
+# Memorial técnico — PASSO SEGURO
+**Revisão 54 · 16/12/2026 · versão preparatória**
+
+## 1. Identificação e objetivo
+Nome: PASSO SEGURO. Desenvolvedor responsável informado: Jardel Alves Vieira. Suporte técnico: jardelalves@id.uff.br. Aplicativo web progressivo para apoiar pessoas com diabetes e histórico de úlcera cicatrizada nos pés na fase de remissão. Não constitui ferramenta diagnóstica, prontuário institucional homologado ou mecanismo de triagem.
+
+## 2. Descrição funcional
+- Perfil, autenticação, inspeção guiada e observações do paciente; registros históricos e impressão.
+- Jornada educativa da Sandrinha, módulos, perguntas, feedback e narração em português.
+- Fotografias opcionais em armazenamento privado, exclusão pelo paciente e acesso profissional limitado ao vínculo e compartilhamento autorizados.
+- Validação administrativa de profissionais, solicitações bidirecionais de vínculo e painel de acompanhamento.
+- PWA com instalação em dispositivos compatíveis, lembretes locais/agenda e verificação de atualizações.
+- Localizador de UBS e UPA por pesquisa de mapa externo, sem coleta de coordenadas no PASSO SEGURO.
+
+## 3. Arquitetura e componentes
+Front-end: HTML5, CSS e JavaScript; implantação estática pelo GitHub Pages. Backend: Supabase (Auth, tabelas PostgreSQL, RLS, funções RPC e Storage). O cliente usa a API com as permissões do usuário; não deve incorporar credenciais administrativas. As migrações existentes estão documentadas em `docs/sql/`. O service worker guarda somente a página pública de falta de conexão; não armazena registros ou fotos clínicas. O arquivo `versao-app.json` publica a revisão técnica sem dados pessoais. Testes JavaScript usam Node.js e simulações.
+
+## 4. Fluxos essenciais
+Paciente registra inspeção → armazenamento autorizado → histórico individual → eventual consulta pelo profissional validado/vinculado → orientação profissional. O paciente pode excluir uma fotografia preservando a inspeção. O acesso depende da autorização vigente de vínculo/histórico. A publicação de uma foto não constitui confirmação de avaliação clínica. Georreferenciamento via mapa externo: escolha UBS/UPA → pesquisa na área atual ou cidade informada → consulta externa; sem envio de dados clínicos pelo app.
+
+## 5. Limitações e uso previsto
+Protótipo de pesquisa acadêmica. Acesso ao backend, navegação, reprodução de arquivos e pesquisa no mapa dependem de internet. Não realiza análise de imagens, diagnóstico, prescrição, agendamento, encaminhamento automático ou integração homologada com sistemas SUS. Lembretes do app funcionam enquanto a página executa; o evento de agenda depende de importação e alerta confirmados pelo usuário. Serviço de push remoto não implementado. Testes técnicos não demonstram segurança integral, desempenho clínico ou eficácia terapêutica.
+
+## 6. Propriedade intelectual e evidências
+- Identificar a contribuição humana na concepção do fluxo, conteúdo, código, decisões de interface e revisão, incluindo auxílio de IA.
+- Catalogar licenças das tecnologias, bibliotecas, fontes, imagens, voz e gravações distribuídas. Não presumir que a autoria do código implica direitos irrestritos sobre todos os ativos.
+- Registrar a versão definitiva por commit, o conjunto técnico selecionado, o resultado dos testes e o hash do arquivo final revisado. Não usar dados de pessoas atendidas como evidência do registro.
+- Verificar titularidade e eventuais direitos da instituição/equipe antes de qualquer declaração formal.
+
+## 7. Documentos vinculados
+[Registro INPI](REGISTRO-INPI.md) · [Prontidão SUS](PRONTIDAO-SUS.md) · [Manutenção](MANUTENCAO.md) · [Histórico de atualizações](../CHANGELOG.md).

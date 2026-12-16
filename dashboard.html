@@ -669,6 +669,9 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="css/instalacao.css?rev=51">
   <link rel="stylesheet" href="css/fotografias.css?rev=53">
+  <link rel="stylesheet" href="css/atualizacoes.css?rev=54">
+  <script src="js/atualizacoes.js?rev=54" defer></script>
+  <script src="js/lembrete-sandrinha.js?rev=54" defer></script>
   <script src="js/instalacao.js?rev=51" defer></script>
 </head>
 
@@ -715,6 +718,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
             <button data-page="profissional">
                 <i class="fas fa-user-md"></i> Acompanhamento profissional
             </button>
+            <a class="ps-menu-atendimento" href="unidades.html?origem=paciente"><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Encontrar atendimento</a>
 
         </nav>
 
@@ -745,7 +749,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 
         </header>
 
-        <div class="content" id="conteudo-principal" tabindex="-1"><div class="ps-access" role="group" aria-label="Acessibilidade"><button type="button" class="btn-secundario" id="ps-contrast" aria-pressed="false">Alto contraste</button><button type="button" class="btn-secundario" id="ps-large" aria-pressed="false">Texto ampliado</button></div>
+        <div class="content" id="conteudo-principal" tabindex="-1"><div id="ps-update-banner" hidden><p id="ps-update-message" role="status" aria-live="polite"></p><button type="button" id="ps-update-apply" class="btn-primary">Atualizar aplicativo</button></div><div class="ps-access" role="group" aria-label="Acessibilidade"><button type="button" class="btn-secundario" id="ps-contrast" aria-pressed="false">Alto contraste</button><button type="button" class="btn-secundario" id="ps-large" aria-pressed="false">Texto ampliado</button></div>
 
             <!-- =================================
                  PÁGINA INICIAL
@@ -759,6 +763,9 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <button class="btn-primary" type="button" data-page="inspecao"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Iniciar inspeção</button>
 </div>
 <section class="card ps-welcome-sandrinha" aria-labelledby="ps-welcome-sandrinha-title"><img src="assets/sandrinha-expressoes-boas-vindas.png?rev=39" alt="Sandrinha acenando" onerror="this.onerror=null;this.src='assets/sandrinha-oficial.png'"><div class="ps-welcome-sandrinha-copy"><h3 id="ps-welcome-sandrinha-title">Olá! Seja bem-vindo(a)!</h3><p>Sou a Sandrinha, sua guia educativa. Vamos aprender juntos a cuidar dos seus pés?</p><button class="btn-primary" type="button" data-page="orientacoes">Aprenda com a Sandrinha</button><div data-ps-install hidden></div></div></section><section class="card" id="ps-calendario" aria-labelledby="ps-calendar-title"><h2 id="ps-calendar-title">Calendário de autocuidado</h2><p>Veja os dias com inspeção registrada. Dias sem registro não indicam ausência de cuidados.</p><div class="ps-calendar-header"><button class="btn-secundario" type="button" data-month="-1" aria-label="Mês anterior">‹</button><h3></h3><button class="btn-secundario" type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="ps-calendar-grid"></div><p role="status" aria-live="polite"></p><p>✓ Dia com registro de inspeção</p><button class="btn-primary" type="button" data-page="inspecao">Registrar inspeção</button></section>
+<section id="ps-reminder-banner" class="card ps-reminder-banner" hidden aria-live="polite"><h2>Sandrinha: já inspecionou seus pés hoje?</h2><div class="ps-update-actions"><button type="button" class="btn-primary" data-page="inspecao">Inspecionar meus pés</button><button type="button" class="btn-secundario" id="ps-reminder-dismiss">Fechar lembrete</button></div></section>
+<section class="card ps-update-settings" id="ps-reminder-settings" aria-labelledby="ps-reminder-title"><h2 id="ps-reminder-title">Lembrete diário da Sandrinha</h2><label for="ps-reminder-time">Horário do lembrete</label><input type="time" id="ps-reminder-time" value="08:00" class="form-control"><div class="ps-update-actions"><button type="button" class="btn-primary" id="ps-reminder-calendar">Adicionar à agenda do celular</button><button type="button" class="btn-secundario" id="ps-reminder-toggle" aria-pressed="false">Ativar lembrete no app</button></div><p>Para receber o aviso mesmo com o aplicativo fechado, adicione à agenda e confirme a repetição diária.</p><p id="ps-reminder-status" role="status" aria-live="polite"></p></section>
+<section class="card" aria-labelledby="ps-atendimento-title"><h2 id="ps-atendimento-title">Precisa de atendimento?</h2><p>Localize uma UBS ou UPA perto de você.</p><a class="btn-primary ps-atendimento-link" href="unidades.html?origem=paciente">Encontrar atendimento</a></section>
 <h2 class="ps-section-title">Acompanhe seus cuidados</h2>
 <div class="grid-cards">
 <article class="card"><span class="ps-icon"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span><h3>Histórico</h3><p>Consulte suas inspeções anteriores.</p><button class="btn-secundario" type="button" data-page="historico">Ver registros</button></article>
@@ -815,6 +822,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
                         <div id="mensagem-perfil" class="message" role="status" aria-live="polite"></div>
                     </form>
                     <div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
+                    <section class="ps-update-settings" data-ps-update="54" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 54</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
                 </div>
 
             </section>

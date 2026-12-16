@@ -11,6 +11,16 @@
 - **Compartilhamento:** um único controle na área Minha equipe de saúde. Novos envios informam a possibilidade de compartilhamento; a autorização antiga que dizia “sem fotografias” não é ampliada retroativamente. Para fotos antigas, o botão transitório **Incluir fotos antigas no histórico** atualiza a autorização existente. Parar de compartilhar o histórico retira também o acesso às fotos.
 - Imagens excluídas deixam de estar disponíveis para novas consultas. Uma visualização profissional aberta revalida a lista a cada 30 segundos e limpa as imagens ao navegar. Cópias externas, relatórios já impressos, screenshots e backups não são revogados pela aplicação. O fluxo ainda requer teste integrado com contas e uma imagem fictícia.
 
+## Encontrar atendimento — UBS e UPA
+
+O acesso **Encontrar atendimento** está disponível na página inicial, sem login, e no painel do paciente. A busca abre o Google Maps por categoria perto da localização usada pelo mapa; também permite informar uma cidade/bairro. É possível consultar o cadastro oficial CNES para confirmar atendimento pelo SUS. O PASSO SEGURO não coleta nem armazena GPS ou envia registros clínicos ao mapa. O resultado externo não é uma lista oficial validada de unidades, não garante proximidade, disponibilidade, horário ou atendimento pelo SUS. A página inclui o telefone do SAMU 192 para situações de emergência.
+
+## Lembretes e avisos de atualização
+
+- **Lembrete diário da Sandrinha:** o paciente escolhe o horário na tela inicial. Pode ativar aviso enquanto abre/usa o aplicativo ou gerar um evento recorrente de calendário (arquivo ICS) para importar na agenda e confirmar o alerta diário. A agenda é o caminho para notificações com o app fechado, sujeito à confirmação e às permissões do celular. Para evitar duplicidade, use uma opção ou ajuste a agenda existente. Não há push remoto nesta versão.
+- **Atualizações do aplicativo:** em Meu perfil, o paciente pode verificar a versão e ativar avisos do sistema, quando suportados pelo dispositivo. Uma consulta periódica enquanto o aplicativo está em uso compara a revisão da página com `versao-app.json`. O novo conteúdo só é carregado quando o usuário escolhe atualizar e confirma; não reinicia inspeções automaticamente. Nenhum dado de saúde aparece nas notificações.
+- Notificações de sistema exigem HTTPS, suporte do navegador e permissão explícita. No iOS, instale na Tela de Início e valide a versão do sistema. A preferência de lembretes e atualização fica no dispositivo; nenhuma assinatura push, conta extra ou cobrança foi criada.
+
 ## Instalação no celular (Android e iOS)
 
 O PASSO SEGURO foi preparado como aplicativo web instalável (PWA). O ícone oficial combina um pé, um escudo e um símbolo de confirmação em tons de verde, com versões para Android, iOS e navegadores. Ícones de instalações anteriores podem levar algum tempo para atualizar. Na página inicial, no login ou no painel, toque em **Instalar aplicativo**.
@@ -48,6 +58,8 @@ A proposta não reivindica ineditismo de funcionalidades isoladas. Seu diferenci
 | Relatórios | Filtros por paciente e período, seleção de inspeções e impressão individual em A4 |
 | Comunicação | Orientações profissionais vinculadas ao acompanhamento |
 | Administração | Validação e gestão do status profissional |
+| Localizador de atendimento | Pesquisa externa por UBS/UPA perto do usuário do mapa, opção manual por cidade, consulta CNES e contato SAMU 192 |
+| Lembretes e versão | Aviso diário local, evento recorrente para a agenda e verificação opcional de atualização do app |
 | Acessibilidade | Texto ampliado, alto contraste, leitura automática configurável, reprodutor compacto, controles identificados para leitores de tela, áreas de toque ampliadas e redução de movimento |
 
 ## Jornada do Cuidado com a Sandrinha
@@ -102,6 +114,8 @@ PASSO-SEGURO/
   cadastro.html
   dashboard.html
   profissional.html
+  unidades.html
+  versao-app.json
   css/
   js/
     sandrinha.js
@@ -129,7 +143,7 @@ Esses mecanismos não equivalem a certificação de segurança ou conformidade i
 
 ## Estado do desenvolvimento
 
-**Atualização do repositório: 16/12/2026 — revisão técnica 51 (instalação mobile).** A jornada educativa mantém a revisão de interface e narração `helena50`. As revisões técnicas não equivalem a uma versão clínica validada.
+**Atualização do repositório: 16/12/2026 — revisão técnica 54 (localizador, lembretes e atualizações).** A jornada educativa mantém a revisão de interface e narração `helena50`. As revisões técnicas não equivalem a uma versão clínica validada.
 
 | Verificação recente | Estado |
 |---|---|
@@ -149,6 +163,7 @@ Com Node.js disponível, na raiz do repositório:
 node tests/sandrinha-player.test.cjs
 node tests/narracao-auxiliar.test.cjs
 node tests/instalacao-pwa.test.cjs
+node tests/localizador-atualizacoes-lembrete.test.cjs
 ```
 
 Os testes exercitam a lógica da interface e da reprodução com objetos simulados. Devem ser complementados pela verificação manual de áudio, navegação e acessibilidade em celulares e navegadores.
@@ -167,6 +182,14 @@ Os testes exercitam a lógica da interface e da reprodução com objetos simulad
 ### Fora do escopo atual
 
 Diagnóstico automatizado, análise clínica automática de fotografias, termografia, mensuração automática de lesões, previsão individual de recidiva e integração com sensores.
+
+## Preparação para avaliação pelo SUS e registro no INPI
+
+O projeto pode ser apresentado para avaliação institucional, com foco no apoio ao autocuidado e na continuidade da assistência. **Ainda não é um aplicativo oficial do SUS, não está integrado à RNDS/e-SUS APS, não foi homologado nem teve eficácia clínica demonstrada.** O plano de prontidão detalha governança, privacidade, testes, piloto, interoperabilidade e análise regulatória. A documentação de registro inclui ficha de identificação, memorial técnico e geração de um rascunho de pacote com hash; exige confirmação da titularidade, licenças, versão definitiva e trâmites oficiais. Nenhum pedido foi protocolado.
+
+- [Plano de preparação para o SUS](docs/PRONTIDAO-SUS.md)
+- [Preparação para registro INPI](docs/REGISTRO-INPI.md)
+- [Memorial técnico](docs/MEMORIAL-TECNICO.md)
 
 ## Manutenção
 

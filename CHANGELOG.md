@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 2026-12-16 — Localizador, lembretes e preparação institucional (revisão 54)
+- Adicionada página pública Encontrar atendimento, acessível sem login e a partir do painel do paciente, com pesquisa externa de UBS/UPA, busca manual por região, CNES e telefone SAMU 192. Sem coleta de GPS no app.
+- Lembrete diário da Sandrinha com horário configurável: aviso durante o uso e evento ICS recorrente para a agenda, cuja importação/alerta depende do celular.
+- Verificação pública de revisão, atualização manual e notificações opcionais durante o uso; não há envio remoto com o aplicativo fechado.
+- Atualizada a seção Sobre e a documentação de manutenção, prontidão para SUS, memorial técnico e registro do programa de computador.
+- Preservada a exclusão de fotos da revisão 53.
+
 ## 2026-12-16 — Fotografias no acompanhamento (revisão 53)
 - Galeria privada no perfil do paciente com exclusão confirmada do arquivo e metadado, mantendo a inspeção.
 - Visualização por inspeção no painel profissional, com acesso autenticado para profissional validado, vínculo ativo e histórico autorizado.

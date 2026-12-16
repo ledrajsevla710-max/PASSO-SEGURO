@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14675f">
+  <meta name="referrer" content="no-referrer">
+  <title>Encontrar atendimento — PASSO SEGURO</title>
+  <link rel="icon" type="image/png" href="assets/icones/passo-seguro-v2-192.png">
+  <link rel="apple-touch-icon" href="assets/icones/passo-seguro-v2-180.png">
+  <link rel="stylesheet" href="css/unidades.css?rev=54">
+  <script src="js/unidades.js?rev=54" defer></script>
+</head>
+<body>
+  <header class="ps-local-header">
+    <div class="ps-local-width"><a id="ps-local-voltar" href="index.html">← Voltar ao Passo Seguro</a></div>
+  </header>
+  <main class="ps-local-width">
+    <h1>Encontrar atendimento</h1>
+    <p class="ps-local-lead">Encontre unidades de saúde perto de você.</p>
+    <section class="ps-local-emergencia" aria-labelledby="ps-local-emerg-title">
+      <h2 id="ps-local-emerg-title">Emergência?</h2>
+      <p>Em situação grave, não espere pela busca no mapa.</p>
+      <a class="ps-local-samu" href="tel:192">Ligar para o SAMU 192</a>
+    </section>
+    <section class="ps-local-card" aria-labelledby="ps-local-busca">
+      <h2 id="ps-local-busca">Onde procurar atendimento</h2>
+      <p>Ao abrir o Google Maps, permita a localização no mapa se quiser encontrar serviços próximos.</p>
+      <div class="ps-local-opcoes">
+        <article>
+          <h3>UBS – Unidade Básica de Saúde</h3>
+          <p>Consultas e acompanhamento na atenção básica.</p>
+          <a class="ps-local-button" data-tipo="ubs" href="https://www.google.com/maps/search/?api=1&amp;query=Unidade%20B%C3%A1sica%20de%20Sa%C3%BAde%20UBS%20perto%20de%20mim" rel="noreferrer noopener" target="_blank">Encontrar UBS no mapa ↗</a>
+        </article>
+        <article>
+          <h3>UPA – Unidade de Pronto Atendimento</h3>
+          <p>Atendimento de urgência.</p>
+          <a class="ps-local-button ps-local-secondary" data-tipo="upa" href="https://www.google.com/maps/search/?api=1&amp;query=Unidade%20de%20Pronto%20Atendimento%20UPA%20perto%20de%20mim" rel="noreferrer noopener" target="_blank">Encontrar UPA no mapa ↗</a>
+        </article>
+      </div>
+      <details class="ps-local-manual">
+        <summary>Buscar por cidade ou bairro</summary>
+        <label for="ps-local-cidade">Cidade e estado (ou bairro)</label>
+        <input id="ps-local-cidade" type="search" maxlength="120" placeholder="Ex.: Teresina, PI" autocomplete="off">
+        <p id="ps-local-info" role="status">Preencha e use os botões abaixo.</p>
+        <div class="ps-local-opcoes">
+          <a class="ps-local-button ps-local-secondary" data-manual="ubs" href="https://www.google.com/maps/search/?api=1&amp;query=Unidade%20B%C3%A1sica%20de%20Sa%C3%BAde%20UBS" rel="noreferrer noopener" target="_blank">Buscar UBS</a>
+          <a class="ps-local-button ps-local-secondary" data-manual="upa" href="https://www.google.com/maps/search/?api=1&amp;query=Unidade%20de%20Pronto%20Atendimento%20UPA" rel="noreferrer noopener" target="_blank">Buscar UPA</a>
+        </div>
+      </details>
+      <p class="ps-local-nota">O Passo Seguro não coleta sua localização. Você será direcionado ao mapa externo, que pode solicitar acesso à localização. Confira endereço, horário e atendimento pelo SUS antes de se deslocar. Os resultados são fornecidos pelo serviço de mapas e podem estar desatualizados.</p>
+    </section>
+    <section class="ps-local-card">
+      <h2>Consultar o cadastro oficial</h2>
+      <p>Confira os estabelecimentos de saúde e filtre pelo atendimento ao SUS no CNES.</p>
+      <a class="ps-local-button ps-local-secondary" href="https://estabelecimentos.saude.gov.br/pages/estabelecimentos/consulta.jsp" rel="noreferrer noopener" target="_blank">Consultar CNES ↗</a>
+    </section>
+    <footer>PASSO SEGURO · Protótipo de apoio ao autocuidado. Não substitui o atendimento profissional.</footer>
+  </main>
+</body>
+</html>
