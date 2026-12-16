@@ -1,5 +1,8 @@
 # Histórico de alterações
 
+## Acesso administrativo discreto
+- Reduzido o destaque visual do acesso à administração na página inicial e no login, mantendo o destino, a área de toque e as permissões existentes.
+
 ## Instalação mobile — PWA (revisão 51)
 - Manifesto, ícones próprios, modo standalone e configuração para Android e iOS.
 - Botão de instalação e instruções adaptadas ao navegador; oculto em modo aplicativo.
