@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-16 — Narração unificada da Sandrinha
+- Substituição das 49 gravações anteriores e inclusão das 30 falas restantes pelo pacote Helena fornecido pelo desenvolvedor; 79 MP3 para 79 falas distintas.
+- Manifesto e mapa de reprodução sincronizados para todos os seis módulos, perguntas, respostas e encerramentos.
+- Versão de cache atualizada para evitar a leitura dos áudios anteriores. A voz do dispositivo permanece como alternativa em caso de falha de reprodução.
+- Controles compactos, leitura automática e preferências de acessibilidade preservados.
+
 ## 2026-12-16 — Player compacto da Sandrinha
 - Controles de reprodução unificados: ouvir, pausar e retomar em um botão, além de repetir e uma chave de narração automática com preferência local.
 - Cartões educativos adaptados a telas pequenas, com ações principais em destaque, texto legível, alto contraste e modo de texto ampliado.

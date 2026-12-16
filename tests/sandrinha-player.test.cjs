@@ -35,7 +35,7 @@ function cont(root){name(root,'Continuar').click()}
 (async()=>{
   let {root,body,contrast,large}=boot();name(root,'1. Inspeção diária').click();
   assert.equal(label(root),'Pausar');assert.equal(root.querySelectorAll('.ps-audio-action').length,2);assert.equal(switcher(root).getAttribute('aria-checked'),'true');
-  assert.equal(spoken.length,0);assert.equal(media.at(-1).plays,1);assert.ok(root.querySelector('.ps-mascote-animado').classList.contains('ps-falando'));
+  assert.equal(spoken.length,0);assert.equal(media.at(-1).plays,1);assert.match(media.at(-1).src,/\?rev=helena47$/);assert.ok(root.querySelector('.ps-mascote-animado').classList.contains('ps-falando'));
   let a=media.at(-1);player(root).click();assert.equal(label(root),'Retomar');assert.equal(a.pauses,1);
   player(root).click();assert.equal(label(root),'Pausar');assert.equal(a.plays,2);
   name(root,'Repetir áudio').click();assert.equal(a.src,'');assert.equal(label(root),'Pausar');
