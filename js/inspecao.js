@@ -90,43 +90,32 @@
         const formInspecao = document.getElementById("form-inspecao");
         if (formInspecao) {
             formInspecao.addEventListener("submit", registrarInspecao);
-            const fotoLocal=document.getElementById("ps-foto-local"),altLocal=document.getElementById("ps-alt-local"),novaRegiao=document.getElementById("ps-foto-nova-regiao"),incluir=document.getElementById("ps-foto-adicionar-regiao"),pe=document.getElementById("pe-observado");
+            const fotoLocal=document.getElementById("ps-foto-local"),altLocal=document.getElementById("ps-alt-local"),altGrupo=document.getElementById("ps-alt-grupo"),pe=document.getElementById("pe-observado");
             const checks=[...formInspecao.querySelectorAll('input[name="regiao_pe"]')];
-            const grupos=[...formInspecao.querySelectorAll("[data-regioes-lado]")];
             const traduzir=local=>window.PassoSeguroFotos?.traduzirLocal(local)||local;
-            function ajustarLados(){
-                const lado=pe?.value;
-                for(const g of grupos)g.hidden=lado!=="ambos"&&g.dataset.regioesLado!==lado;
-                for(const c of checks){c.disabled=lado!=="ambos"&&c.dataset.lado!==lado;if(c.disabled)c.checked=false;}
-            }
-            function atualizarLocais(){
-                ajustarLados();
-                const locais=expandirPeERegioes(obterPeObservado(),obterRegioesSelecionadas()).filter(l=>l!=="outro");
+            function atualizarLocais(alvo=null){
+                const selecionados=checks.filter(c=>c.checked&&!c.disabled);
+                const lados=new Set(selecionados.map(c=>c.dataset.lado));
+                if(pe)pe.value=lados.size===2?"ambos":lados.values().next().value||"";
+                const locais=selecionados.map(c=>c.value);
                 for(const select of [fotoLocal,altLocal]){
-                    if(!select)continue;const anterior=select.value;
+                    if(!select)continue;
+                    const anterior=select.value;
                     select.replaceChildren(new Option("Selecione a região",""));
                     for(const local of locais)select.add(new Option(traduzir(local),local));
-                    select.value=locais.includes(anterior)?anterior:locais.length===1?locais[0]:"";
+                    select.value=select===fotoLocal&&alvo?.checked&&locais.includes(alvo.value)?alvo.value:locais.includes(anterior)?anterior:locais.length===1?locais[0]:"";
                 }
-                if(novaRegiao){const anterior=novaRegiao.value,faltantes=checks.map(c=>c.value).filter(x=>!locais.includes(x));
-                    novaRegiao.replaceChildren(new Option("Selecione outra região",""));
-                    for(const local of faltantes)novaRegiao.add(new Option(traduzir(local),local));
-                    novaRegiao.value=faltantes.includes(anterior)?anterior:"";
-                    if(incluir)incluir.disabled=!faltantes.length;
-                }
+                const alterou=!!formInspecao.querySelector('input[name="alteracao"]:checked');
+                if(altGrupo)altGrupo.hidden=!alterou||locais.length<=1;
+                if(altLocal)altLocal.required=alterou&&locais.length>1;
                 window.PassoSeguroCapturaFoto?.atualizarRegioes();
             }
-            incluir?.addEventListener("click",()=>{
-                const local=novaRegiao?.value,c=checks.find(x=>x.value===local);
-                if(!c||!pe)return;
-                if(pe.value!=="ambos"&&pe.value!==c.dataset.lado)pe.value="ambos";
-                ajustarLados();c.checked=true;atualizarLocais();
-                if(fotoLocal)fotoLocal.value=local;
-                novaRegiao.value="";window.PassoSeguroCapturaFoto?.atualizarRegioes();
-                const status=document.getElementById("ps-foto-status");if(status)status.textContent=traduzir(local)+" adicionada. Tire uma foto ou escolha da galeria.";
+            formInspecao.addEventListener("change",e=>{
+                if(e.target?.name==="regiao_pe")atualizarLocais(e.target);
+                if(e.target?.name==="alteracao")atualizarLocais();
             });
-            formInspecao.addEventListener("change",e=>{if(e.target===pe||e.target?.name==="regiao_pe")atualizarLocais();});
-            formInspecao.addEventListener("reset",()=>queueMicrotask(atualizarLocais));atualizarLocais();
+            formInspecao.addEventListener("reset",()=>queueMicrotask(()=>atualizarLocais()));atualizarLocais();
+
         }
     });
 
@@ -364,7 +353,7 @@
             if(fotosSelecionadas.length && !window.PassoSeguroFotos?.enviar) throw new Error("Envio de fotografias indisponível. Tente novamente ou remova a foto.");
             const identificouAlteracao = alteracoesSelecionadas.length > 0;
             const localAlteracao=document.getElementById("ps-alt-local")?.value || (locaisExpandidos.length===1?locaisExpandidos[0]:"");
-            if(identificouAlteracao && !locaisExpandidos.includes(localAlteracao)) throw new Error("Volte à etapa Fotografia e indique a região das alterações selecionadas. Se forem diferentes, registre separadamente.");
+            if(identificouAlteracao && !locaisExpandidos.includes(localAlteracao)) throw new Error("Volte à etapa Observação e indique a região das alterações selecionadas. Se forem diferentes, registre separadamente.");
             const cobertura = document.getElementById("ps-cobertura")?.value;
             if (!["observada","parcial","nao_observada"].includes(cobertura)) throw new Error("Informe se conseguiu observar a região.");
             if (cobertura === "nao_observada" && identificouAlteracao) throw new Error("Selecione observação parcial se percebeu alguma alteração.");

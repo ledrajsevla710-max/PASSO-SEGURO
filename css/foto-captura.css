@@ -18,3 +18,38 @@
 .ps-foto-adicionar{margin:.7rem 0;border:1px solid #c9ddd6;border-radius:10px;padding:.75rem}
 .ps-foto-adicionar summary{cursor:pointer;color:#14675f;font-weight:700;min-height:40px}
 @media(max-width:400px){.ps-foto-origem{grid-template-columns:1fr}}
+/* Mapa: seleção no próprio desenho, sem pilha de botões duplicados. */
+#pe-observado[hidden],#ps-alt-grupo[hidden],.ps-etapas-nav [hidden]{display:none!important}
+.ps-regioes-check{padding:.65rem}
+.ps-mapa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;max-width:480px;margin:.75rem auto}
+.ps-mapa-col{min-width:0;text-align:center;background:#f4faf7;border:1px solid #d5e5df;border-radius:14px;padding:.45rem .2rem}
+.ps-mapa-col h4{margin:0 0 .35rem;font-size:clamp(.85rem,3.5vw,1.1rem);line-height:1.25;color:#164b41}
+.ps-mapa-svg{display:block;width:100%;height:auto;max-width:185px;margin:auto;overflow:visible;touch-action:manipulation}
+.ps-mapa-contorno{fill:#dbece4;stroke:#397a6b;stroke-width:1.7;pointer-events:none}
+.ps-mapa-alvo{cursor:pointer;outline:none}
+.ps-mapa-hit{fill:transparent;stroke:transparent;stroke-width:.7}
+.ps-mapa-rotulo{font-size:11.8px;font-weight:700;fill:#173f37;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#f4faf7;stroke-width:2.2px;stroke-linejoin:round}
+.ps-mapa-marca{display:none;font-size:15px;font-weight:800;fill:#104d47;text-anchor:middle;pointer-events:none}
+.ps-mapa-alvo:is([aria-checked=true],[aria-pressed=true]) .ps-mapa-hit{fill:#14675f;fill-opacity:.27;stroke:#14675f;stroke-width:2;stroke-dasharray:none}
+.ps-mapa-alvo:is([aria-checked=true],[aria-pressed=true]) .ps-mapa-rotulo{fill:#104d47;stroke:#f4faf7}
+.ps-mapa-alvo:is([aria-checked=true],[aria-pressed=true]) .ps-mapa-marca{display:block}
+.ps-mapa-alvo:focus-visible .ps-mapa-hit{stroke:#151515;stroke-width:3;stroke-dasharray:none}
+.ps-regioes-lista,.ps-foto-adicionar{border:0;padding:.4rem 0;margin:.5rem 0}
+.ps-regioes-lista summary,.ps-foto-adicionar summary{cursor:pointer;color:#14675f;font-weight:700;min-height:44px;display:list-item;align-content:center}
+#ps-mapa-status{font-weight:700;color:#164b41;margin:.35rem 0}
+.ps-etapas-nav{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:1rem}
+.ps-etapas-nav button{flex:1;min-height:48px}
+.ps-etapas-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ps-etapas-status.ps-etapas-erro{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;color:#8b2020;font-weight:700}
+.ps-high-contrast .ps-mapa-col{background:#000;border-color:white}
+.ps-high-contrast .ps-mapa-col h4,.ps-high-contrast .ps-regioes-lista summary,.ps-high-contrast .ps-foto-adicionar summary{color:#fff}
+.ps-high-contrast .ps-mapa-contorno{fill:#333;stroke:#fff}
+.ps-high-contrast .ps-mapa-hit{stroke:#fff}
+.ps-high-contrast .ps-mapa-rotulo{fill:#fff;stroke:#000}
+.ps-high-contrast .ps-mapa-alvo:is([aria-checked=true],[aria-pressed=true]) .ps-mapa-hit{fill:#fff;fill-opacity:.9;stroke:#ffdf00}
+.ps-high-contrast .ps-mapa-alvo:is([aria-checked=true],[aria-pressed=true]) :is(.ps-mapa-rotulo,.ps-mapa-marca){fill:#000;stroke:#fff}
+@media(min-width:320px){.ps-foto-origem{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#ps-guia-player .ps-aux-repeat{display:none!important}
+#ps-guia-player .ps-aux-actions{grid-template-columns:1fr;border-top:0;padding-top:2px}
+#ps-guia-player .ps-aux-main{min-height:44px;max-width:180px;justify-self:start}

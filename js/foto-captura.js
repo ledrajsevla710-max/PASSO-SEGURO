@@ -85,7 +85,7 @@ document.addEventListener("DOMContentLoaded",()=>{
    if(!valido(local))throw new Error("A região foi retirada da inspeção. Inclua-a novamente e fotografe.");
    const url=URL.createObjectURL(nova.arquivo),substituida=fotos.has(local);
    excluir(local);fotos.set(local,{arquivo:nova.arquivo,url});render();
-   status.textContent=(substituida?"Fotografia substituída: ":"Fotografia adicionada: ")+rotulo(local)+". "+(nova.adaptada?"Adaptada ao limite de 5 MB: confira a nitidez. ":"")+"Escolha outra região para adicionar mais fotos.";
+   status.textContent=(substituida?"Fotografia substituída: ":"Fotografia adicionada: ")+rotulo(local)+". "+(nova.adaptada?"Adaptada ao limite de 5 MB: confira a nitidez. ":"")+"Para outra foto, escolha a região.";
   }catch(e){if(token===geracao)status.textContent=(e instanceof Error&&e.message?e.message:"Não foi possível preparar a fotografia.")+(fotos.has(local)?" A fotografia anterior foi mantida.":"");}
   finally{if(token===geracao){pendente=false;controles();}}
  }

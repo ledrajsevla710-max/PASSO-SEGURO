@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-16 — Mapa visual restaurado e inspeção simplificada (revisão 62)
+- Mapa interativo dos dois pés: seleção independente de múltiplas regiões, com indicação visual e alternativa textual recolhida.
+- Inclusão de outra região pelo mapa durante a fotografia, sem perder as imagens já selecionadas.
+- Remoção do seletor de pé redundante, botão separado de inclusão, repetição de áudio na inspeção e navegação desabilitada na primeira etapa.
+- Campo de região das alterações aparece apenas quando necessário; permissões e armazenamento permanecem inalterados.
+
 ## 2026-12-16 — Câmera e fotografias de várias regiões (revisão 61)
 - Botões distintos para tirar foto pela câmera traseira e escolher uma fotografia da galeria.
 - Prévia, substituição e remoção antes de registrar; preparação local de imagens grandes/HEIC quando suportada, mantendo a restrição de 5 MB.

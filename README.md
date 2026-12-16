@@ -4,9 +4,9 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
-## Captura de fotografia na inspeção (revisão 61)
+## Mapa e fotografia na inspeção (revisão 62)
 - Na terceira etapa da inspeção, **Tirar foto** solicita a câmera traseira do celular pelo seletor nativo (`capture="environment"`); **Escolher da galeria** abre o seletor de imagens sem essa solicitação. A interface de câmera depende do aparelho/navegador, inclusive no PWA; não há acesso contínuo à câmera.
-- Marque várias regiões por pé em caixas de seleção. Na etapa de fotografia, selecione outra região e anexe outra imagem ou use Adicionar outra região observada. Uma foto por região (até dez), com prévia e remoção individual. Uma nova foto da mesma região substitui apenas a anterior daquela região. Se uma região for desmarcada, a foto continua no rascunho até a reinclusão ou remoção.
+- Toque nas regiões dos desenhos dos pés (planta e dorso). A seleção dos dois pés é independente e a lista textual acessível permanece recolhida. Na fotografia, selecione a região e anexe a imagem ou abra **Adicionar outra região**, que apresenta o mesmo mapa sem duplicar os botões. Uma foto por região (até dez), com prévia e remoção individual. Uma nova foto da mesma região substitui apenas a anterior daquela região. Se uma região for desmarcada, a foto continua no rascunho até a reinclusão ou remoção.
 - JPEG, PNG e WebP até 5 MB permanecem sem transformação. Se a imagem ultrapassar o limite ou vier em HEIC/HEIF decodificável, o navegador tenta adaptar para JPEG, preservando proporção, sem recorte ou filtros. O paciente é avisado e pode conferir a nitidez; não se modifica o original. Se não for possível, a inspeção continua disponível sem fotografia.
 - Cada imagem permanece local até **Registrar inspeção**, quando segue o fluxo autenticado de armazenamento privado e vínculo com a inspeção. Nenhuma nova API, permissão de banco ou serviço pago foi adicionado. Teste em câmera real Android/iOS necessário.
  

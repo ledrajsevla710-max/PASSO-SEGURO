@@ -58,8 +58,8 @@ test('interface nativa, multisseleção e envio por região associada',()=>{
  const html=fs.readFileSync('dashboard.html','utf8'),reg=fs.readFileSync('js/inspecao.js','utf8'),steps=fs.readFileSync('js/inspecao-etapas.js','utf8');
  assert.match(html,/id="ps-foto-camera"[^>]*type="file"[^>]*capture="environment"/);
  assert.doesNotMatch(html.match(/<input id="foto-inspecao"[^>]*>/)[0],/capture=/);
- assert.equal((html.match(/name="regiao_pe"/g)||[]).length,10);assert.match(html,/Adicionar outra região observada/);
- assert.ok(html.indexOf('js/foto-captura.js')<html.indexOf('js/inspecao.js?rev=61'));
+ assert.equal((html.match(/name="regiao_pe"/g)||[]).length,10);assert.match(html,/Adicionar outra região/);
+ assert.ok(html.indexOf('js/foto-captura.js')<html.indexOf('js/inspecao.js?rev=62'));
  assert.match(steps,/PassoSeguroCapturaFoto\?\.fotos\(\)/);
  assert.match(reg,/const arquivosFoto = fotosSelecionadas;/);assert.match(reg,/enviar\(arquivo, inspecaoId, local_pe/);
  assert.match(reg,/fotosSelecionadas\.some\(f=>!locaisExpandidos\.includes\(f.local_pe\)/);

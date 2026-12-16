@@ -70,3 +70,7 @@ Revisar erros, dependências, permissões, backups e limites do plano. Não há 
 - A captura usa seletor nativo de arquivo; não abre vídeo em segundo plano. O navegador pode oferecer uma interface de escolha em vez de abrir diretamente a câmera.
 - A preparação de imagens ocorre no dispositivo; os arquivos suportados de até 5 MB permanecem originais. A prévia de JPEG adaptado deve ser conferida pelo paciente. Cada foto permanece vinculada à região capturada; uma nova foto da mesma região substitui apenas a anterior no rascunho.
 - O upload continua usando as políticas e o bucket privado existentes. Não há migração de banco nesta revisão.
+
+## Mapa interativo dos pés (revisão 62)
+- Conferir marcação de regiões independentes, inclusão de outra região durante a fotografia, seleção pela lista acessível, navegação e limpeza de seleção após registro.
+- A mesma seleção origina os dois mapas; a seleção não representa diagnóstico. As imagens mantêm seu vínculo por região.
