@@ -32,12 +32,13 @@ const ctx={document,window,CustomEvent:CE,SpeechSynthesisUtterance:window.Speech
 vm.createContext(ctx);for(const file of ['narracao-auxiliar.js','inspecao-guiada.js','inspecao-etapas.js','orientacoes.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',file),'utf8'),ctx);
 doc.dispatchEvent({type:'DOMContentLoaded'});
 assert.equal(spoken.length,0,'No narration on initial page load');
+const sample={preservesPitch:false};window.PSNarracaoAuxiliar.ritmo(sample);assert.equal(sample.playbackRate,.88);assert.equal(sample.defaultPlaybackRate,.88);assert.equal(sample.preservesPitch,true);
 const main=host.querySelector('.ps-aux-main'),status=host.querySelector('.ps-aux-status'),sw=host.querySelector('.ps-aux-switch');
 assert.equal(progress.textContent,'Etapa 1 de 4 · Região observada');
 let original=text.textContent;available=[{lang:'en-US',name:'English'}];
 main.click();let msg=status.textContent;assert(msg.includes('Áudio indisponível'));main.click();main.click();assert.equal(status.textContent,msg);assert.equal(text.textContent,original);assert.equal(main.textContent,'Ouvir');
 available=[{lang:'pt-BR',name:'Voz Android'}];doc.dispatchEvent(new CE('ps:pagina',{detail:{destino:'inspecao',porAcao:true}}));
-assert.equal(main.textContent,'Pausar');assert(spoken.at(-1).startsWith('Etapa 1 de 4.'));
+assert.equal(main.textContent,'Pausar');assert.equal(u.rate,.88);assert(spoken.at(-1).startsWith('Etapa 1 de 4.'));
 main.click();assert.equal(main.textContent,'Retomar');main.click();assert.equal(main.textContent,'Pausar');
 let next=form.querySelectorAll('button').find(b=>b.textContent==='Continuar');assert(next);next.click();assert(progress.textContent.startsWith('Etapa 2 de 4'));assert(spoken.at(-1).startsWith('Etapa 2 de 4.'));
 sw.click();assert.equal(storage.get('ps-sandrinha-auto-audio'),'0');let count=spoken.length;next.click();assert(progress.textContent.startsWith('Etapa 3 de 4'));assert.equal(spoken.length,count);

@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 2026-12-16 — Revisão 49: ritmo da voz da Sandrinha
+- Reprodução dos MP3 a 0,88× da velocidade original, com preservação de timbre nos navegadores que suportam esse recurso.
+- Ritmo aplicado à jornada e aos players da inspeção e do material educativo; voz alternativa do dispositivo ajustada para 0,88.
+- Os 79 MP3 existentes permanecem intactos. As gravações complementares usarão o mesmo ritmo no aplicativo, sem necessidade de novos controles.
+
 ## 2026-12-16 — Revisão 48: narração integrada e inspeção guiada
 - Removida a repetição do aviso de voz indisponível no texto da inspeção e adotado um aviso separado.
 - Inspeção guiada sincronizada com as quatro etapas reais do formulário e player compacto com leitura automática configurável.

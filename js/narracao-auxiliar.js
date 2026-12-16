@@ -1,13 +1,19 @@
 // Player auxiliar para a inspeção e o material educativo. Sem API remota.
 (function(){
   const KEY="ps-sandrinha-auto-audio";
+  const RITMO=0.88; // Mais pausado, mantendo o timbre original das gravações.
   const speech=window.speechSynthesis;
   const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
   const preferencia=()=>{try{return localStorage.getItem(KEY)!=="0";}catch{return true;}};
   function anunciar(origem){document.dispatchEvent(new CustomEvent("ps:narracao-iniciar",{detail:{origem}}));}
   function preferir(ativada,origem){try{localStorage.setItem(KEY,ativada?"1":"0");}catch{}document.dispatchEvent(new CustomEvent("ps:narracao-preferencia",{detail:{ativada,origem}}));}
+  function ritmo(audio){
+    audio.defaultPlaybackRate=RITMO;audio.playbackRate=RITMO;
+    for(const prop of ["preservesPitch","webkitPreservesPitch","mozPreservesPitch"]){if(prop in audio)try{audio[prop]=true;}catch{}}
+    return audio;
+  }
   function voz(u,s=speech){
-    if(!s)return false;u.lang="pt-BR";u.rate=.9;u.pitch=1;
+    if(!s)return false;u.lang="pt-BR";u.rate=RITMO;u.pitch=1;
     const voices=typeof s.getVoices==="function"?s.getVoices():[];
     const br=v=>/^pt[-_]br$/i.test(v.lang),pt=v=>/^pt(?:[-_]|$)/i.test(v.lang);
     const preferred=v=>/\b(helena|francisca|maria|luciana|helo[ií]sa|fernanda|vit[oó]ria|camila|let[ií]cia|raquel|female|feminina)\b/i.test(v.name);
@@ -37,7 +43,7 @@
       set("loading");speech.resume?.();speech.speak(u);
     }catch{unavailable(v);}}
     function playMedia(a,v,t){if(v!==version||media!==a)return;set("loading");const n=++attempt;const fail=()=>{if(v===version&&media===a&&n===attempt&&state!=="paused"){dispose();speakDevice(v,t);}};try{const p=a.play();if(p&&typeof p.catch==="function")p.catch(fail);}catch{fail();}}
-    function start(){stop();const t=getText(),src=getSrc(),v=version;if(!t)return;anunciar(origem);if(!src||!window.Audio){speakDevice(v,t);return;}try{const a=new Audio(src);media=a;a.onplaying=()=>{if(v===version&&media===a&&state!=="paused")set("playing");};a.onended=()=>{if(v===version&&media===a){dispose();set("idle");}};a.onerror=()=>{if(v===version&&media===a&&state!=="paused"){dispose();speakDevice(v,t);}};playMedia(a,v,t);}catch{dispose();speakDevice(v,t);}}
+    function start(){stop();const t=getText(),src=getSrc(),v=version;if(!t)return;anunciar(origem);if(!src||!window.Audio){speakDevice(v,t);return;}try{const a=ritmo(new Audio(src));media=a;a.onplaying=()=>{if(v===version&&media===a&&state!=="paused")set("playing");};a.onended=()=>{if(v===version&&media===a){dispose();set("idle");}};a.onerror=()=>{if(v===version&&media===a&&state!=="paused"){dispose();speakDevice(v,t);}};playMedia(a,v,t);}catch{dispose();speakDevice(v,t);}}
     function pause(){if(state!=="playing"&&state!=="loading")return;attempt++;set("paused");if(media)media.pause();else if(utterance)speech?.pause();}
     function resume(){if(state!=="paused")return;if(media)playMedia(media,version,getText());else if(utterance){set("playing");speech?.resume();}else start();}
     main.onclick=()=>{if(state==="playing"||state==="loading")pause();else if(state==="paused")resume();else start();};
@@ -51,5 +57,5 @@
     sync();
     return{root,start,stop,auto:()=>auto,destroy(){stop();document.removeEventListener("ps:narracao-iniciar",other);document.removeEventListener("ps:narracao-preferencia",pref);window.removeEventListener("popstate",nav);window.removeEventListener("hashchange",nav);window.removeEventListener("pagehide",nav);}};
   }
-  window.PSNarracaoAuxiliar={criar,voz,preferencia,preferir,anunciar};
+  window.PSNarracaoAuxiliar={criar,voz,ritmo,preferencia,preferir,anunciar};
 })();
