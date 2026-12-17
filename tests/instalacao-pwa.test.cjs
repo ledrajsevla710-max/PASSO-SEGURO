@@ -34,7 +34,7 @@ function boot({ua,standalone=false,mobile,displayMode=false}){
  assert.equal(manifest.display,"standalone");assert.equal(manifest.start_url,"./index.html?app=1");
  assert.equal(manifest.scope,"./");assert.equal(manifest.id,"./");
  for(const icon of manifest.icons){const png=fs.readFileSync(path.join(root,icon.src));assert.equal(png.readUInt32BE(16),Number(icon.sizes.split("x")[0]));assert.equal(png.readUInt32BE(20),Number(icon.sizes.split("x")[1]));}
- for(const file of ["index.html","login.html","dashboard.html","cadastro.html","profissional.html"]){const html=fs.readFileSync(path.join(root,file),"utf8");assert.match(html,/rel="manifest"/);assert.match(html,/data-ps-install hidden/);assert.match(html,/apple-touch-icon/);}
+ for(const file of ["index.html","login.html","dashboard.html","cadastro.html","profissional.html","cuidador.html"]){const html=fs.readFileSync(path.join(root,file),"utf8");assert.match(html,/rel="manifest"/);assert.match(html,/data-ps-install hidden/);assert.match(html,/apple-touch-icon/);}
  // Worker não intercepta dados de saúde, APIs ou fotos. Apenas navegações GET no escopo.
  const handlers={},added=[],deleted=[],matches=[];let fail=false,network=0,claimed=false,waiting=false;
  const self={registration:{scope:"https://example.com/PASSO-SEGURO/"},addEventListener:(k,f)=>handlers[k]=f,skipWaiting:async()=>{waiting=true},clients:{claim:async()=>{claimed=true}}};

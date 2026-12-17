@@ -4,6 +4,10 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
+## Visibilidade simplificada e instalação do cuidador (revisão 63)
+- Paciente cujo perfil está oculto pode permitir a localização por profissionais aprovados com um toque no cartão **Equipe de saúde**, na página inicial. Exibe somente o nome, cidade e UF na busca; prontuários e fotos continuam exigindo autorização de vínculo. A opção de ocultar permanece em Minha equipe de saúde. Nenhuma preferência existente foi alterada automaticamente.
+- O cuidador pode instalar o mesmo PASSO SEGURO na tela inicial do Android/iOS diretamente pela sua área autenticada. O aplicativo instalado retoma a conta existente pelo fluxo de sessão; os lembretes e o status diário de inspeção continuam privados aos cuidadores vinculados. Não amplia acesso ao histórico clínico nem exige loja paga.
+
 ## Mapa e fotografia na inspeção (revisão 62)
 - Na terceira etapa da inspeção, **Tirar foto** solicita a câmera traseira do celular pelo seletor nativo (`capture="environment"`); **Escolher da galeria** abre o seletor de imagens sem essa solicitação. A interface de câmera depende do aparelho/navegador, inclusive no PWA; não há acesso contínuo à câmera.
 - Toque nas regiões dos desenhos dos pés (planta e dorso). A seleção dos dois pés é independente e a lista textual acessível permanece recolhida. Na fotografia, selecione a região e anexe a imagem ou abra **Adicionar outra região**, que apresenta o mesmo mapa sem duplicar os botões. Uma foto por região (até dez), com prévia e remoção individual. Uma nova foto da mesma região substitui apenas a anterior daquela região. Se uma região for desmarcada, a foto continua no rascunho até a reinclusão ou remoção.

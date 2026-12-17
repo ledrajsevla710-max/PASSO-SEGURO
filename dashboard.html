@@ -672,6 +672,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
   <link rel="stylesheet" href="css/atualizacoes.css?rev=54">
 <link rel="stylesheet" href="css/amputacao.css?rev=60">
 <link rel="stylesheet" href="css/foto-captura.css?rev=62">
+<style>#ps-visibilidade-inicio[hidden]{display:none!important}#ps-visibilidade-inicio{margin-bottom:.5rem;white-space:normal;min-height:44px}</style>
   <script src="js/atualizacoes.js?rev=54" defer></script>
   <script src="js/lembrete-sandrinha.js?rev=56" defer></script>
   <script src="js/instalacao.js?rev=51" defer></script>
@@ -773,7 +774,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <article class="card"><span class="ps-icon"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span><h3>Histórico</h3><p>Consulte suas inspeções anteriores.</p><button class="btn-secundario" type="button" data-page="historico">Ver registros</button></article>
 <article class="card"><span class="ps-icon"><i class="fas fa-camera" aria-hidden="true"></i></span><h3>Fotografias</h3><p>Organize imagens por inspeção e região do pé.</p><button class="btn-secundario" type="button" data-page="fotos">Ver fotografias</button></article>
 
-<article class="card"><span class="ps-icon"><i class="fas fa-user-md" aria-hidden="true"></i></span><h3>Equipe de saúde</h3><p>Consulte informações sobre seu acompanhamento.</p><button class="btn-secundario" type="button" data-page="profissional">Ver acompanhamento</button></article>
+<article class="card"><span class="ps-icon"><i class="fas fa-user-md" aria-hidden="true"></i></span><h3>Equipe de saúde</h3><p id="ps-visibilidade-inicio-texto" role="status">Consulte seu acompanhamento.</p><button id="ps-visibilidade-inicio" class="btn-primary" type="button" aria-describedby="ps-visibilidade-inicio-texto" hidden>Permitir que me encontrem</button><button class="btn-secundario" type="button" data-page="profissional">Ver acompanhamento</button></article>
 <article class="card"><span class="ps-icon"><i class="fas fa-user" aria-hidden="true"></i></span><h3>Meu perfil</h3><p>Consulte e atualize seus dados.</p><button class="btn-secundario" type="button" data-page="perfil">Abrir perfil</button></article>
 </div>
 <div class="warning-box">
@@ -827,7 +828,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <section class="ps-amputacao" id="ps-amputacao-paciente"><h3>Histórico de amputação</h3><p>Se você salvar estas informações, os profissionais vinculados com compartilhamento de histórico ativo poderão consultá-las.</p></section>
 <div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
                     <section class="ps-amputacao"><h3>Avisos da Sandrinha</h3><p>Os lembretes programados param após uma inspeção registrada no dia. Ative os avisos neste celular.</p><div id="ps-push-controles" data-role="paciente"></div><details><summary>Alternativa: lembrete no aplicativo ou agenda</summary><section class="card ps-update-settings" id="ps-reminder-settings" aria-labelledby="ps-reminder-title"><h2 id="ps-reminder-title">Lembrete diário da Sandrinha</h2><label for="ps-reminder-time">Horário do lembrete</label><input type="time" id="ps-reminder-time" value="08:00" class="form-control"><div class="ps-update-actions"><button type="button" class="btn-primary" id="ps-reminder-calendar">Adicionar à agenda do celular</button><button type="button" class="btn-secundario" id="ps-reminder-toggle" aria-pressed="false">Ativar lembrete no app</button></div><p>Se o celular não aceitar notificações inteligentes, você pode usar a agenda. O evento da agenda não para após registrar a inspeção; remova-o se ativar os avisos inteligentes.</p><p id="ps-reminder-status" role="status" aria-live="polite"></p></section></details></section>
-<section class="ps-update-settings" data-ps-update="62" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 62</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
+<section class="ps-update-settings" data-ps-update="63" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 63</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
                 </div>
 
             </section>
@@ -1041,7 +1042,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <script src="js/sandrinha.js?rev=helena50"></script>
 <script src="js/inspecao-guiada.js?rev=guia48"></script>
 
-<script src="js/equipe-saude.js?rev=59"></script>
+<script src="js/equipe-saude.js?rev=63"></script>
 
 <!-- CONTROLE DE NAVEGAÇÃO E SESSÃO DA TELA -->
 <script>

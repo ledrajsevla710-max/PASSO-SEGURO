@@ -74,3 +74,7 @@ Revisar erros, dependências, permissões, backups e limites do plano. Não há 
 ## Mapa interativo dos pés (revisão 62)
 - Conferir marcação de regiões independentes, inclusão de outra região durante a fotografia, seleção pela lista acessível, navegação e limpeza de seleção após registro.
 - A mesma seleção origina os dois mapas; a seleção não representa diagnóstico. As imagens mantêm seu vínculo por região.
+
+## Catálogo e instalação do cuidador (revisão 63)
+- Confirmar que apenas o próprio paciente altera sua visibilidade via RPC, que o catálogo continua limitado aos profissionais aprovados e que registros privados exigem o vínculo autorizado. Não publicar contas ocultas em lote.
+- Validar instalação Android/iOS, retomada de conta do cuidador e ausência de cache de informações clínicas.

@@ -71,6 +71,6 @@ test("agenda gera ICS privado, recorrência diária e alarme sem dados pessoais"
 });
 test("dashboard e página pública expõem localizador e lembrete; a revisão é consistente",()=>{
  const dash=read("dashboard.html"),home=read("index.html"),release=JSON.parse(read("versao-app.json"));
- assert.equal(release.revisao,62);assert.match(dash,/data-ps-update="62"/);assert.match(dash,/id="ps-reminder-settings"/);assert.doesNotMatch(dash,/href="unidades.html/);assert.match(home,/href="unidades.html"/);
+ assert.equal(release.revisao,63);assert.match(dash,/data-ps-update="63"/);assert.match(dash,/id="ps-reminder-settings"/);assert.doesNotMatch(dash,/href="unidades.html/);assert.match(home,/href="unidades.html"/);
  assert.match(read("sw.js"),/\["ps-atualizacao-app","ps-lembrete-sandrinha"\]/);
 });

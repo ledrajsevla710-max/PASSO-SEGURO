@@ -44,8 +44,33 @@ document.addEventListener("DOMContentLoaded",()=>{
  message.setAttribute("role","status");btn.type="button";btn.className="btn-secundario";btn.textContent="Atualizar catálogo";
  const host=field?.closest("fieldset");if(host){host.before(search,btn,message,catalog);host.remove();}else root.append(search,btn,message,catalog);
  const consent=document.createElement("button"),consentStatus=document.createElement("p");consent.type="button";consent.textContent="Permitir que profissionais me encontrem";consentStatus.setAttribute("role","status");const privacidade=document.createElement("details"),resumo=document.createElement("summary");resumo.textContent="Visibilidade do meu perfil";privacidade.append(resumo,consentStatus,consent);root.append(privacidade);
- let publicado=false;async function consultarConsentimento(){consent.disabled=true;try{const {data,error}=await db.rpc("visibilidade_paciente");if(error)throw error;publicado=data===true;privacidade.open=!publicado;consent.textContent=publicado?"Ocultar meu perfil da pesquisa":"Permitir que profissionais me encontrem";consentStatus.textContent=publicado?"Seu nome e cidade podem ser encontrados por profissionais aprovados.":"Seu nome não aparece na pesquisa de profissionais. Seus registros permanecem privados.";consent.disabled=false;}catch{consentStatus.textContent="Catálogo indisponível.";}}
- consent.addEventListener("click",async()=>{consent.disabled=true;try{const {error}=await db.rpc("publicar_paciente",{p_publicar:!publicado});if(error)throw error;await consultarConsentimento();}catch{consentStatus.textContent="Não foi possível alterar a autorização.";consent.disabled=false;}});
+ const homeConsent=document.getElementById("ps-visibilidade-inicio"),homeStatus=document.getElementById("ps-visibilidade-inicio-texto");
+ let publicado=null,alterando=false,versaoConsentimento=0;
+ function mostrarConsentimento(){
+  if(publicado===null){consent.disabled=true;if(homeConsent)homeConsent.hidden=true;return;}
+  consent.textContent=publicado?"Ocultar meu perfil da pesquisa":"Permitir que profissionais me encontrem";
+  consentStatus.textContent=publicado?"Seu nome e cidade podem ser encontrados por profissionais aprovados.":"Permita que profissionais aprovados encontrem seu nome e cidade. Seus registros e fotos permanecem privados.";
+  consent.disabled=alterando;
+  if(homeConsent){homeConsent.disabled=alterando;homeConsent.hidden=publicado;}
+  if(homeStatus)homeStatus.textContent=publicado?"Seu perfil pode ser encontrado por profissionais aprovados.":"Profissionais aprovados poderão encontrar seu nome e cidade para solicitar acompanhamento. Seus registros e fotos ficam privados.";
+ }
+ async function consultarConsentimento({abrir=false}={}){
+  if(alterando)return;const n=++versaoConsentimento;consent.disabled=true;if(homeConsent)homeConsent.disabled=true;
+  try{
+   const {data,error}=await db.rpc("visibilidade_paciente");if(n!==versaoConsentimento)return;if(error||typeof data!=="boolean")throw error||Error();
+   publicado=data;if(abrir)privacidade.open=!publicado;mostrarConsentimento();
+  }catch{if(n!==versaoConsentimento)return;publicado=null;mostrarConsentimento();consentStatus.textContent="Catálogo indisponível.";if(homeStatus)homeStatus.textContent="Consulte seu acompanhamento.";}
+ }
+ async function alterarConsentimento(novo){
+  if(alterando||publicado===null||typeof novo!=="boolean"||novo===publicado)return;
+  alterando=true;++versaoConsentimento;mostrarConsentimento();
+  try{const {error}=await db.rpc("publicar_paciente",{p_publicar:novo});if(error)throw error;publicado=novo;}
+  catch{alterando=false;mostrarConsentimento();consentStatus.textContent="Não foi possível alterar a visibilidade. Tente novamente.";if(homeStatus)homeStatus.textContent="Não foi possível alterar a visibilidade. Tente novamente.";return;}
+  alterando=false;mostrarConsentimento();await consultarConsentimento();
+ }
+ consent.addEventListener("click",()=>alterarConsentimento(!publicado));
+ homeConsent?.addEventListener("click",()=>alterarConsentimento(true));
+
  
  let entries=[],catalogVersion=0,ready=false;
  const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR");
@@ -62,5 +87,5 @@ document.addEventListener("DOMContentLoaded",()=>{
  }catch{if(v===catalogVersion)message.textContent="Não foi possível carregar os profissionais. Tente novamente.";}finally{if(v===catalogVersion)btn.disabled=false;}}
  search.addEventListener("input",render);btn.addEventListener("click",loadCatalog);
  
- refresh.addEventListener("click",load);document.addEventListener("ps:pagina",e=>{if(e.detail.destino==="profissional"){consultarConsentimento();loadCatalog();load();}else{catalogVersion++;ready=false;entries=[];catalog.replaceChildren();message.textContent="";btn.disabled=false;version++;list.replaceChildren();refresh.disabled=false;status.textContent="";}});
+ refresh.addEventListener("click",load);document.addEventListener("ps:pagina",e=>{if(e.detail.destino==="profissional"){consultarConsentimento({abrir:true});loadCatalog();load();}else{if(e.detail.destino==="inicio")consultarConsentimento();catalogVersion++;ready=false;entries=[];catalog.replaceChildren();message.textContent="";btn.disabled=false;version++;list.replaceChildren();refresh.disabled=false;status.textContent="";}});
 });

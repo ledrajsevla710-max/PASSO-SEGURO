@@ -10,3 +10,5 @@
 .ps-cuidador-enviar{width:100%;font-weight:700}
 .ps-amputacao .ps-ver-senha{font-size:.95rem;margin:0 0 .7rem;padding:.45rem .7rem}
 @media(max-width:320px){.ps-cuidador-modos{grid-template-columns:1fr}}
+
+.ps-cuidador-instalar[hidden]{display:none!important}.ps-cuidador-instalar{margin:.75rem 0}.ps-cuidador-instalar .ps-install-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.65rem 1rem;border:1px solid #96b5ad;border-radius:9px;background:white;color:#14675f;font-weight:700;cursor:pointer}.ps-cuidador-instalar .ps-install-instructions{margin:.65rem 0;padding:.8rem;border:1px solid #cee1d8;background:#f6faf8;border-radius:9px}.ps-cuidador-instalar .ps-install-instructions ol{padding-left:1.4rem;line-height:1.6}.ps-cuidador-instalar button:focus-visible{outline:3px solid #14675f;outline-offset:2px}

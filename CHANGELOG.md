@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 2026-12-16 — Catálogo e instalação do cuidador (revisão 63)
+- Atalho de visibilidade do paciente na página inicial, exibido quando seu perfil está oculto. Navegação e preferências sincronizadas com a área de equipe.
+- Instalação do PWA na área autenticada do cuidador, mantendo o mesmo manifesto e a retomada de sessão.
+- Sem publicação automática dos pacientes, alteração de autorizações clínicas, migração do banco ou novos serviços pagos.
+
 ## 2026-12-16 — Mapa visual restaurado e inspeção simplificada (revisão 62)
 - Mapa interativo dos dois pés: seleção independente de múltiplas regiões, com indicação visual e alternativa textual recolhida.
 - Inclusão de outra região pelo mapa durante a fotografia, sem perder as imagens já selecionadas.
