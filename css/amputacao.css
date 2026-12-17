@@ -20,3 +20,23 @@
 .ps-relato-clinico p{margin:.4rem 0;overflow-wrap:anywhere;color:#173d36}
 .ps-cuidador-card{border:1px solid #d1e4db;border-radius:12px;padding:1rem;margin:.6rem 0;overflow-wrap:anywhere;background:#f9fcfa}
 .ps-cuidador-card p{margin:.4rem 0}
+
+/* Mapa clínico apenas na área profissional; alto contraste e rótulos textuais. */
+.ps-mapa-amputacao{margin:.8rem 0 1rem;padding:.85rem;border:1px solid #c9e2d7;background:#f7fbf9;border-radius:12px;text-align:center}
+.ps-mapa-amputacao h4{color:#174b40;font-size:1rem;margin:0 0 .5rem}
+.ps-mapa-amputacao-grafico{max-width:360px;margin:0 auto}
+.ps-mapa-amputacao-svg{display:block;width:100%;height:auto;max-height:300px}
+.ps-mapa-amputacao-svg .ps-zona-ativa{fill:#f5b54b;stroke:#8b4b03;stroke-width:2.5}
+.ps-mapa-amputacao-resultado{margin:.4rem 0;font-weight:700;color:#174b40}
+.ps-mapa-amputacao figcaption{font-size:.86rem;color:#45635b;text-align:left;line-height:1.45}
+
+.ps-revisor-clinico{margin:.15rem 0 .8rem}
+.ps-revisor-clinico .ps-revisor-btn{background:#fff;color:#14675f;border:1px solid #86aba1;padding:.6rem .85rem;font:inherit;font-weight:700;border-radius:8px;min-height:44px;margin:.25rem .45rem .25rem 0;cursor:pointer}
+.ps-revisor-clinico .ps-revisor-aplicar{background:#14675f;color:#fff}
+.ps-revisor-status{font-size:.89rem;color:#385c52;margin:.3rem 0}
+.ps-revisor-status:empty{display:none}
+.ps-revisor-proposta{background:#f0f7f4;border:1px solid #b9d7cc;padding:.7rem;border-radius:9px;margin-top:.3rem}
+.ps-revisor-proposta p,.ps-revisor-proposta ul{margin:.3rem 0 .55rem}
+.ps-revisor-proposta ul{padding-left:1.35rem;overflow-wrap:anywhere}
+
+.ps-area-ajuda{font-size:.9rem;color:#45635b;margin:.2rem 0 .6rem;line-height:1.5}#prof-area-status:empty{display:none}

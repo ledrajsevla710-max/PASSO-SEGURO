@@ -29,6 +29,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
  set("nome-profissional",p.nome_completo);set("tipo-profissional",p.especialidade||p.conselho||"Profissional");
  for(const [id,value] of Object.entries({"prof-nome":p.nome_completo,"prof-email":user.email,"prof-registro":[p.conselho,p.registro_profissional].filter(Boolean).join(" "),"prof-instituicao":"Ainda não informado"})){const el=document.getElementById(id);if(el)el.value=value||"";}
 
+ window.PassoSeguroPerfilProfissional?.iniciar(db,p);
+
  // A aprovação administrativa já publica os dados profissionais no catálogo.
  let registroSeq=0;
  const listaReg=document.getElementById("lista-registros"),toolbar=document.createElement("div");toolbar.className="ps-selecao-inspecoes";const todos=document.createElement("button"),imprimir=document.createElement("button"),contador=document.createElement("span");todos.type=imprimir.type="button";todos.textContent="Selecionar todas";imprimir.textContent="Imprimir selecionadas";contador.setAttribute("role","status");toolbar.append(todos,imprimir,contador);listaReg.before(toolbar);

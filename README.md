@@ -4,6 +4,14 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
+## Painel profissional — mapa anatômico, revisão ortográfica e edição da área (revisão 64)
+
+- **Acompanhamento clínico (somente profissionais aprovados e vinculados):** o nível selecionado destaca a região correspondente em um desenho esquemático do pé. Níveis de pododáctilos, raio, transmetatarsiana, Lisfranc, Chopart, Syme, Boyd e Pirogoff, além dos níveis de membro inferior já existentes, ficam na classificação profissional. A lateralidade permanece explícita no formulário. O mapa é uma referência de regiões, não uma imagem de um paciente, diagnóstico ou orientação de procedimento; requer revisão clínica antes do uso institucional. Referências: [Guia de órteses e próteses do Ministério da Saúde](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-pessoa-com-deficiencia/publicacoes/guia-para-prescricao-concessao-adaptacao-e-manutencao-de-orteses-proteses-e-meios-auxiliares-de-locomocao.pdf) e [procedimento de referência INTS](https://ints.org.br/wp-content/uploads/2024/07/PO.ENF_.028-02-AMPUTACAO.pdf).
+- **Paciente:** mantém somente o relato em linguagem comum (situação, lado e localização livre), sem lista técnica nem mapa de classificação.
+- **Revisar ortografia:** dicionário local limitado, sem transmissão de texto a IA ou serviço externo, disponível nos campos de detalhamento, observações de atendimento e orientações. O profissional confere as sugestões e escolhe aplicar ou manter o texto; nenhuma correção ou decisão clínica é automática. Não é um corretor de gramática completo.
+- **Meu perfil:** profissional ativo pode corrigir a própria descrição de especialidade/área. O catálogo é sincronizado pelo gatilho existente; nome, documento profissional, status de validação e permissões não podem ser alterados por essa função. A descrição não equivale à validação de título de especialista.
+- Migração restrita: `docs/sql/perfil-profissional-mapa-amputacao.sql`; testes: `node --test tests/amputacao.test.cjs tests/profissional-revisao64.test.cjs` e `docs/sql/teste-perfil-profissional-mapa-amputacao.sql`. Sem alterações de acesso clínico ou serviço pago adicional.
+
 ## Visibilidade simplificada e instalação do cuidador (revisão 63)
 - Paciente cujo perfil está oculto pode permitir a localização por profissionais aprovados com um toque no cartão **Equipe de saúde**, na página inicial. Exibe somente o nome, cidade e UF na busca; prontuários e fotos continuam exigindo autorização de vínculo. A opção de ocultar permanece em Minha equipe de saúde. Nenhuma preferência existente foi alterada automaticamente.
 - O cuidador pode instalar o mesmo PASSO SEGURO na tela inicial do Android/iOS diretamente pela sua área autenticada. O aplicativo instalado retoma a conta existente pelo fluxo de sessão; os lembretes e o status diário de inspeção continuam privados aos cuidadores vinculados. Não amplia acesso ao histórico clínico nem exige loja paga.
@@ -185,7 +193,7 @@ Esses mecanismos não equivalem a certificação de segurança ou conformidade i
 
 ## Estado do desenvolvimento
 
-**Atualização do repositório: 16/12/2026 — revisão técnica 54 (localizador, lembretes e atualizações).** A jornada educativa mantém a revisão de interface e narração `helena50`. As revisões técnicas não equivalem a uma versão clínica validada.
+**Atualização do repositório: 17/12/2026 — revisão técnica 64 (mapa anatômico e edição profissional).** A jornada educativa mantém a revisão de interface e narração `helena50`. As revisões técnicas não equivalem a uma versão clínica validada.
 
 | Verificação recente | Estado |
 |---|---|

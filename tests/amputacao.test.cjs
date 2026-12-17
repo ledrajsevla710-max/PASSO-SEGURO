@@ -34,7 +34,7 @@ test('troca de paciente elimina campos e bloqueia avaliação de vínculo sem au
 });
 test('interface mantém módulos separados e revisão de scripts',()=>{
  const d=fs.readFileSync('dashboard.html','utf8'),p=fs.readFileSync('profissional.html','utf8'),j=fs.readFileSync('js/profissional.js','utf8');
- assert.match(d,/id="ps-amputacao-paciente"/);assert.match(p,/id="ps-amputacao-profissional"/);assert.match(j,/ps-acompanhar-paciente/);assert.match(d,/amputacao.js\?rev=60/);assert.match(p,/amputacao.js\?rev=60/);
+ assert.match(d,/id="ps-amputacao-paciente"/);assert.match(p,/id="ps-amputacao-profissional"/);assert.match(j,/ps-acompanhar-paciente/);assert.match(d,/amputacao.js\?rev=60/);assert.match(p,/amputacao.js\?rev=64/);
 });
 test('relato em destaque e reutilização da classificação anterior exigem ação profissional',async()=>{
  const paciente={situacao:'sim',lado:'direito',localizacao:'Parte do pé direito'};

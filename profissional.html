@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="css/instalacao.css?rev=51">
   <link rel="stylesheet" href="css/fotografias.css?rev=53">
   <script src="js/instalacao.js?rev=51" defer></script>
-<link rel="stylesheet" href="css/amputacao.css?rev=60">
+<link rel="stylesheet" href="css/amputacao.css?rev=64">
 <link rel="stylesheet" href="css/profissional-compacto.css?rev=58">
 <link rel="stylesheet" href="css/sessao.css?rev=57"></head>
 
@@ -624,7 +624,7 @@
 
                     <div class="card-profissional">
 
-                        <form id="form-perfil-profissional">
+                        <form id="form-perfil-profissional" lang="pt-BR">
 
                             <div class="campo-profissional">
 
@@ -670,6 +670,13 @@
 
                             
 
+                            <div class="campo-profissional">
+                              <label for="prof-especialidade">Especialidade ou área de atuação</label>
+                              <input type="text" id="prof-especialidade" maxlength="120" required disabled spellcheck="false" autocorrect="off">
+                              <p class="ps-area-ajuda">Ex.: Estomaterapia. Esta informação é exibida no catálogo. Nome, conselho e registro profissional permanecem sob validação da administração.</p>
+                            </div>
+                            <button class="botao-profissional" id="prof-salvar-area" type="submit" disabled>Salvar área de atuação</button>
+                            <p id="prof-area-status" role="status" aria-live="polite"></p>
                         </form>
 
                     </div>
@@ -719,11 +726,14 @@
     <!-- LÓGICA DO PAINEL PROFISSIONAL -->
 
     <script src="js/fotos-profissional.js?rev=53"></script>
-    <script src="js/amputacao.js?rev=60"></script>
-<script src="js/profissional.js?rev=59"></script>
+    <script src="js/mapa-amputacao.js?rev=64"></script>
+<script src="js/revisor-clinico.js?rev=64"></script>
+<script src="js/amputacao.js?rev=64"></script>
+<script src="js/perfil-profissional-edicao.js?rev=64"></script>
+<script src="js/profissional.js?rev=64"></script>
 <script src="js/solicitacoes-profissional.js?rev=56"></script>
 
-<script src="js/acompanhamento.js?rev=30"></script>
+<script src="js/acompanhamento.js?rev=64"></script>
 <script src="js/relatorios-profissional.js?rev=36"></script><div class="ps-suporte-links" style="text-align:center;padding:12px;overflow-wrap:anywhere"><a href="sobre.html" style="color:inherit;text-decoration:underline">Sobre o PASSO SEGURO</a> · <a href="mailto:jardelalves@id.uff.br" style="color:inherit;text-decoration:underline">Suporte técnico</a></div></body>
 
 </html>

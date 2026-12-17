@@ -10,6 +10,8 @@ const NIVEL=[
  ["lisfranc","Desarticulação de Lisfranc (tarsometatarsal)"],
  ["chopart","Desarticulação de Chopart (mediotársica)"],
  ["syme","Amputação de Syme (nível do tornozelo)"],
+ ["boyd","Amputação de Boyd (retropé / tornozelo)"],
+ ["pirogoff","Amputação de Pirogoff (retropé / tornozelo)"],
  ["transtibial","Amputação transtibial"],
  ["desarticulacao_joelho","Desarticulação do joelho"],
  ["transfemoral","Amputação transfemoral"],
@@ -29,10 +31,12 @@ function campos(parent,prof=false){
  const bloco=el("div");parent.append(bloco);
  const lado=field(bloco,"Qual lado?",LADO);
  const nivel=prof?field(bloco,"Nível da amputação",NIVEL):null;
+ const mapa=prof?window.PassoSeguroMapaAmputacao?.mount(bloco,nivel,lado):null;
  const localizacao=field(bloco,prof?"Detalhamento anatômico (ex.: 2º pododáctilo direito; indique lado e nível de cada amputação)":"Qual parte? (ex.: dedo do pé esquerdo)",null,"textarea");
- function sync(){bloco.hidden=situacao.value!=="sim";for(const f of [lado,nivel,localizacao].filter(Boolean))f.disabled=bloco.hidden;}
+ const revisaoLocal=prof?window.PassoSeguroRevisorClinico?.mount(localizacao,bloco):null;
+ function sync(){bloco.hidden=situacao.value!=="sim";for(const f of [lado,nivel,localizacao].filter(Boolean))f.disabled=bloco.hidden;mapa?.sync();if(bloco.hidden)revisaoLocal?.reset();}
  situacao.addEventListener("change",sync);sync();
- function set(r={}){situacao.value=r.situacao||"nao_sei";lado.value=r.lado||"nao_sei";if(nivel)nivel.value=r.nivel||"nao_sei";localizacao.value=r.localizacao||"";sync();}
+ function set(r={}){situacao.value=r.situacao||"nao_sei";lado.value=r.lado||"nao_sei";if(nivel)nivel.value=r.nivel||"nao_sei";localizacao.value=r.localizacao||"";revisaoLocal?.reset();sync();}
  function get(){const sim=situacao.value==="sim";return {p_situacao:situacao.value,p_lado:sim?lado.value:null,p_localizacao:sim?localizacao.value.trim():null,...(prof?{p_nivel:sim?nivel.value:null}:{})};}
  return {set,get};
 }
@@ -48,13 +52,15 @@ function paciente(db,root){
 function profissional(db,root){
  const selector=field(root,"Paciente vinculado",[["","Selecione um paciente"]]);
  const status=el("p");status.setAttribute("role","status");const relato=el("p"),history=el("div"),form=el("form");form.hidden=true;
- const title=el("h3","Registrar avaliação no atendimento"),f=campos(form,true),obs=field(form,"Observações e plano de acompanhamento (opcional)",null,"textarea",2000),retorno=field(form,"Data sugerida de retorno (opcional)",null,"date");
+ const title=el("h3","Registrar avaliação no atendimento"),f=campos(form,true),obs=field(form,"Observações e plano de acompanhamento (opcional)",null,"textarea",2000);
+ const revisaoObs=window.PassoSeguroRevisorClinico?.mount(obs,form);
+ const retorno=field(form,"Data sugerida de retorno (opcional)",null,"date");
  const save=el("button","Registrar atendimento");save.type="submit";save.className="botao-profissional";
  const relBox=el("section"),relTitle=el("h3","Histórico informado pelo paciente");relBox.className="ps-relato-clinico";relBox.append(relTitle,relato);relBox.hidden=true;
  const last=el("p"),reuse=el("button","Usar classificação da última avaliação");reuse.type="button";reuse.className="ps-vinculo-secundario";reuse.hidden=true;last.hidden=true;
  form.prepend(title,last,reuse);form.append(save);root.append(status,relBox,form,history);
  let seq=0,listSeq=0,busy=false,active=false;
- function clear(){++seq;form.hidden=true;save.disabled=true;relato.textContent="";relBox.hidden=true;last.textContent="";last.hidden=true;reuse.hidden=true;reuse.onclick=null;history.replaceChildren();f.set();obs.value="";retorno.value="";}
+ function clear(){++seq;form.hidden=true;save.disabled=true;relato.textContent="";relBox.hidden=true;last.textContent="";last.hidden=true;reuse.hidden=true;reuse.onclick=null;history.replaceChildren();f.set();obs.value="";revisaoObs?.reset();retorno.value="";}
  function close(){active=false;++listSeq;clear();selector.replaceChildren(new Option("Selecione um paciente",""));status.textContent="";}
  async function load(){const id=selector.value;clear();const mine=seq;if(!active||!id){status.textContent="Selecione um paciente.";return;}status.textContent="Consultando acompanhamento…";try{const {data,error}=await db.rpc("acompanhamento_amputacao",{p_paciente:id});if(mine!==seq||id!==selector.value||!active)return;if(error||!data)throw Error();if(!data.autorizado){status.textContent="O paciente ainda não compartilha o histórico ou o vínculo não está ativo.";return;}status.textContent="";relBox.hidden=false;relato.textContent=data.relato?resumo(data.relato):"O paciente ainda não confirmou o relato no perfil. Registre a avaliação profissional conforme o atendimento.";form.hidden=false;save.disabled=busy;
  const anterior=data.avaliacoes?.[0];if(anterior){last.hidden=false;last.textContent="Última avaliação: "+resumo(anterior);reuse.hidden=false;reuse.onclick=()=>{if(!active||mine!==seq)return;f.set(anterior);last.textContent="Classificação anterior carregada para revisão. Confirme ou corrija antes de registrar.";};}

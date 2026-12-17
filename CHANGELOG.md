@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-17 — Acompanhamento profissional (revisão 64)
+- Referência anatômica do pé com destaque conforme nível de amputação; classificação profissional ampliada com Boyd e Pirogoff, sem exposição dos termos ao paciente.
+- Revisão ortográfica local com confirmação explícita das sugestões nos registros e orientações.
+- Edição da própria área de atuação por profissional aprovado, sincronizada ao catálogo; não altera validação, registro ou permissões.
+- Migração e testes sintéticos; nenhum registro existente alterado.
+
 ## 2026-12-16 — Catálogo e instalação do cuidador (revisão 63)
 - Atalho de visibilidade do paciente na página inicial, exibido quando seu perfil está oculto. Navegação e preferências sincronizadas com a área de equipe.
 - Instalação do PWA na área autenticada do cuidador, mantendo o mesmo manifesto e a retomada de sessão.
