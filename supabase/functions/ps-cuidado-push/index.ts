@@ -15,8 +15,33 @@ Deno.serve(async(req)=>{
  const {error:e}=await admin.rpc("ps_push_iniciar_chaves",{p_public:k.publicKey,p_private:k.privateKey});if(e)throw Error("keys");
  const next=await admin.rpc("ps_push_config_servidor");if(next.error)throw Error("config");cfg=next.data;
  }
- const {data:rows,error:e}=await admin.rpc("ps_push_cuidado_pendentes");if(e)throw Error("queue");
+ let somenteVinculo=false;try{somenteVinculo=(await req.json())?.tipo==="vinculo";}catch{}
  let sent=0,failed=0,skipped=0;
+ // Solicitações de vínculo: processamento independente dos lembretes.
+ const vinculos=await admin.rpc("ps_push_vinculos_pendentes");
+ if(vinculos.error){if(somenteVinculo)throw Error("queue-vinculo");failed++;}
+ else{
+ const rowsV=vinculos.data||[];
+ for(let i=0;i<rowsV.length;i+=5)await Promise.all(rowsV.slice(i,i+5).map(async(row)=>{
+  const resultado=async(sucesso:boolean)=>{
+   const result=await admin.rpc("ps_push_vinculo_resultado",{p_dispositivo:row.dispositivo_id,p_vinculo:row.vinculo_id,p_tentativa:row.tentativa,p_sucesso:sucesso});
+   if(result.error)throw Error("result");
+  };
+  try{
+   const v=await admin.rpc("ps_push_vinculo_revalidar",{p_dispositivo:row.dispositivo_id,p_vinculo:row.vinculo_id});
+   if(v.error)throw Error("revalidate");
+   if(v.data!==true){await resultado(true);skipped++;return;}
+   await webpush.sendNotification({endpoint:row.endpoint,keys:{p256dh:row.p256dh,auth:row.segredo_auth}},JSON.stringify({kind:"profissional"}),{vapidDetails:{subject:"mailto:jardelalves@id.uff.br",publicKey:cfg.publicKey,privateKey:cfg.privateKey},TTL:3600,urgency:"high",timeout:5000});
+   sent++;await resultado(true);
+  }catch(err){
+   failed++;
+   if([404,410].includes((err as {statusCode?:number})?.statusCode||0))await admin.rpc("ps_push_cuidado_expirar",{p_dispositivo:row.dispositivo_id});
+   else try{await resultado(false);}catch{}
+  }
+ }));
+ }
+ if(somenteVinculo)return res({ok:true,sent,failed,skipped});
+ const {data:rows,error:e}=await admin.rpc("ps_push_cuidado_pendentes");if(e)throw Error("queue");
  for(const row of rows||[]){
  try{
  const v=await admin.rpc("ps_push_cuidado_revalidar",{p_dispositivo:row.dispositivo_id,p_paciente:row.paciente_id,p_dia:row.dia});if(v.error||v.data!==true){skipped++;continue;}
