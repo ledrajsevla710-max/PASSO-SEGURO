@@ -43,22 +43,22 @@ document.addEventListener("DOMContentLoaded",()=>{
  const catalog=document.createElement("ul"),message=document.createElement("p"),btn=document.createElement("button");
  message.setAttribute("role","status");btn.type="button";btn.className="btn-secundario";btn.textContent="Atualizar catálogo";
  const host=field?.closest("fieldset");if(host){host.before(search,btn,message,catalog);host.remove();}else root.append(search,btn,message,catalog);
- const consent=document.createElement("button"),consentStatus=document.createElement("p");consent.type="button";consent.textContent="Permitir que profissionais me encontrem";consentStatus.setAttribute("role","status");const privacidade=document.createElement("details"),resumo=document.createElement("summary");resumo.textContent="Visibilidade do meu perfil";privacidade.append(resumo,consentStatus,consent);root.append(privacidade);
+ const consent=document.createElement("button"),consentStatus=document.createElement("p");consent.type="button";consent.textContent="Permitir que profissionais me encontrem";consentStatus.setAttribute("role","status");const privacidade=document.createElement("details"),resumo=document.createElement("summary");resumo.textContent="Visibilidade do meu perfil";privacidade.append(resumo,consentStatus,consent);privacidade.open=true;if(typeof root.prepend==="function")root.prepend(privacidade);else root.append(privacidade);
  const homeConsent=document.getElementById("ps-visibilidade-inicio"),homeStatus=document.getElementById("ps-visibilidade-inicio-texto");
  let publicado=null,alterando=false,versaoConsentimento=0;
  function mostrarConsentimento(){
   if(publicado===null){consent.disabled=true;if(homeConsent)homeConsent.hidden=true;return;}
   consent.textContent=publicado?"Ocultar meu perfil da pesquisa":"Permitir que profissionais me encontrem";
-  consentStatus.textContent=publicado?"Seu nome e cidade podem ser encontrados por profissionais aprovados.":"Permita que profissionais aprovados encontrem seu nome e cidade. Seus registros e fotos permanecem privados.";
+  consentStatus.textContent=publicado?"Seu nome e cidade podem ser encontrados por profissionais aprovados.":"Permita que profissionais aprovados encontrem seu nome e cidade. A pesquisa não autoriza acesso aos registros ou às fotografias.";
   consent.disabled=alterando;
   if(homeConsent){homeConsent.disabled=alterando;homeConsent.hidden=publicado;}
-  if(homeStatus)homeStatus.textContent=publicado?"Seu perfil pode ser encontrado por profissionais aprovados.":"Profissionais aprovados poderão encontrar seu nome e cidade para solicitar acompanhamento. Seus registros e fotos ficam privados.";
+  if(homeStatus)homeStatus.textContent=publicado?"Seu perfil pode ser encontrado por profissionais aprovados.":"Profissionais aprovados poderão encontrar seu nome e cidade para solicitar acompanhamento. Permitir a pesquisa não compartilha seu histórico nem as fotos.";
  }
  async function consultarConsentimento({abrir=false}={}){
   if(alterando)return;const n=++versaoConsentimento;consent.disabled=true;if(homeConsent)homeConsent.disabled=true;
   try{
    const {data,error}=await db.rpc("visibilidade_paciente");if(n!==versaoConsentimento)return;if(error||typeof data!=="boolean")throw error||Error();
-   publicado=data;if(abrir)privacidade.open=!publicado;mostrarConsentimento();
+   publicado=data;if(abrir)privacidade.open=true;mostrarConsentimento();
   }catch{if(n!==versaoConsentimento)return;publicado=null;mostrarConsentimento();consentStatus.textContent="Catálogo indisponível.";if(homeStatus)homeStatus.textContent="Consulte seu acompanhamento.";}
  }
  async function alterarConsentimento(novo){
@@ -70,6 +70,62 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  consent.addEventListener("click",()=>alterarConsentimento(!publicado));
  homeConsent?.addEventListener("click",()=>alterarConsentimento(true));
+
+
+ // Resumo na página inicial: leitura apenas, com confirmação individual para cada vínculo.
+ const homeLinkStatus=document.getElementById("ps-vinculo-inicio-texto");
+ const homeShareList=document.getElementById("ps-compartilhamento-inicio");
+ const homeLinkAction=document.getElementById("ps-equipe-inicio-acao");
+ let homeSeq=0,homeActive=false,sharing=false;
+ function clearHome(){homeActive=false;++homeSeq;homeShareList?.replaceChildren();}
+ async function consultarVinculosInicio(){
+  if(!homeActive||!homeLinkStatus||!homeShareList||sharing)return;
+  const n=++homeSeq;homeShareList.replaceChildren();homeLinkStatus.textContent="Consultando seus vínculos…";
+  try{
+   const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user)throw Error();
+   const {data,error}=await db.from("vinculos_profissionais").select("id,status,iniciador_id").eq("paciente_id",user.id).order("created_at",{ascending:false}).limit(100);
+   if(error||!Array.isArray(data))throw Error();
+   if(n!==homeSeq||!homeActive)return;
+   const ativos=data.filter(v=>v.status==="ativo"),recebidos=data.filter(v=>v.status==="pendente"&&v.iniciador_id&&v.iniciador_id!==user.id),enviados=data.filter(v=>v.status==="pendente"&&!recebidos.includes(v));
+   const states=await Promise.all(ativos.map(async v=>{try{
+    const {data:estado,error}=await db.rpc("estado_fotos_vinculo",{p_id:v.id});
+    return {v,estado:error?null:estado};
+   }catch{return {v,estado:null};}}));
+   if(n!==homeSeq||!homeActive)return;
+   const pendentes=states.filter(({estado})=>estado?.disponivel&&(!estado.historico||!estado.autorizado));
+   const ok=states.filter(({estado})=>estado?.disponivel&&estado.historico&&estado.autorizado).length;
+   const desconhecidos=states.filter(({estado})=>!estado).length;
+   const indisponiveis=states.filter(({estado})=>estado&&!estado.disponivel).length;
+   const messages=[];
+   if(recebidos.length)messages.push(recebidos.length+(recebidos.length===1?" solicitação recebida para você conferir.":" solicitações recebidas para você conferir."));
+   if(!ativos.length)messages.push(enviados.length?"Há solicitação enviada aguardando resposta.":"Você ainda não tem vínculo ativo. Encontre um profissional para solicitar acompanhamento.");
+   if(ativos.length)messages.push(ok+" de "+ativos.length+" vínculos ativos com histórico e fotos autorizados.");
+   if(pendentes.length)messages.push("Você pode autorizar o compartilhamento nos vínculos abaixo.");
+   if(desconhecidos||indisponiveis)messages.push("Há vínculos sem situação de compartilhamento confirmada; consulte a equipe.");
+   if(data.length>=100)messages.push("Consulta limitada aos 100 vínculos mais recentes.");
+   homeLinkStatus.textContent=messages.join(" ");
+   if(homeLinkAction)homeLinkAction.textContent=recebidos.length?"Ver solicitações e vínculos":ativos.length||enviados.length?"Gerenciar vínculos e autorizações":"Encontrar profissional";
+   for(const {v,estado} of pendentes){
+    const item=document.createElement("li"),name=document.createElement("strong"),info=document.createElement("p"),share=document.createElement("button");
+    name.textContent=estado.nome||"Profissional vinculado";
+    info.textContent=estado.historico?"Histórico autorizado. Fotos antigas ainda não incluídas.":"Histórico e fotos ainda não autorizados.";
+    share.type="button";share.className="btn-primary";share.textContent=estado.historico?"Incluir fotos antigas":"Compartilhar histórico e fotos";
+    share.addEventListener("click",async()=>{
+     if(sharing||n!==homeSeq||!homeActive)return;
+     const question=estado.historico?"Autorizar também as fotografias antigas para "+name.textContent+"? Você poderá interromper o compartilhamento.":"Autorizar "+name.textContent+" a consultar seu histórico de inspeções, fotografias e informações de acompanhamento salvas no perfil? Você poderá revogar esta autorização.";
+     if(!window.confirm(question))return;
+     sharing=true;share.disabled=true;
+     try{
+      const {error}=await db.rpc("autorizar_historico_e_fotos",{p_id:v.id,p_autorizar:true});
+      if(error)throw Error();
+      sharing=false;
+      if(homeActive)await consultarVinculosInicio();
+     }catch{sharing=false;if(n===homeSeq&&homeActive){homeLinkStatus.textContent="Não foi possível autorizar o compartilhamento. Tente novamente.";share.disabled=false;}else if(homeActive)await consultarVinculosInicio();}
+    });
+    item.append(name,info,share);homeShareList.append(item);
+   }
+  }catch{if(n===homeSeq&&homeActive){homeLinkStatus.textContent="Não foi possível consultar os vínculos. Abra a equipe de saúde para tentar novamente.";if(homeLinkAction)homeLinkAction.textContent="Gerenciar vínculos";}}
+ }
 
  
  let entries=[],catalogVersion=0,ready=false;
@@ -87,5 +143,12 @@ document.addEventListener("DOMContentLoaded",()=>{
  }catch{if(v===catalogVersion)message.textContent="Não foi possível carregar os profissionais. Tente novamente.";}finally{if(v===catalogVersion)btn.disabled=false;}}
  search.addEventListener("input",render);btn.addEventListener("click",loadCatalog);
  
- refresh.addEventListener("click",load);document.addEventListener("ps:pagina",e=>{if(e.detail.destino==="profissional"){consultarConsentimento({abrir:true});loadCatalog();load();}else{if(e.detail.destino==="inicio")consultarConsentimento();catalogVersion++;ready=false;entries=[];catalog.replaceChildren();message.textContent="";btn.disabled=false;version++;list.replaceChildren();refresh.disabled=false;status.textContent="";}});
+ refresh.addEventListener("click",load);
+ document.addEventListener("ps:pagina",e=>{
+  clearHome();
+  if(e.detail.destino==="profissional"){consultarConsentimento({abrir:true});loadCatalog();load();}
+  else{if(e.detail.destino==="inicio"){homeActive=true;consultarConsentimento();consultarVinculosInicio();}catalogVersion++;ready=false;entries=[];catalog.replaceChildren();message.textContent="";btn.disabled=false;version++;list.replaceChildren();refresh.disabled=false;status.textContent="";}
+ });
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&homeActive){consultarConsentimento();consultarVinculosInicio();}});
+ db?.auth?.onAuthStateChange?.(event=>{if(event==="SIGNED_OUT"){clearHome();publicado=null;mostrarConsentimento();if(homeLinkStatus)homeLinkStatus.textContent="Entre na sua conta para consultar os vínculos.";}});
 });

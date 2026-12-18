@@ -1,0 +1,20 @@
+/* Controles voluntários de privacidade: nenhuma confirmação automática. */
+.ps-integracao-equipe{border:1px solid #9ebfb4!important;background:#f7fbf8!important;padding:clamp(16px,3vw,24px)!important;margin:0 0 16px!important}
+.ps-integracao-equipe h2{font-size:1.28rem;color:#164b41;margin:0 0 8px}
+.ps-integracao-equipe>p{color:#3c5e54;font-size:.96rem;line-height:1.55;margin:0 0 12px}
+.ps-integracao-passos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ps-integracao-passo{background:#fff;border:1px solid #d0e4da;border-radius:12px;padding:14px;min-width:0}
+.ps-integracao-passo h3{margin:0 0 6px;font-size:1.05rem;color:#174b40}
+.ps-integracao-passo p{color:#34574e;font-size:.93rem;line-height:1.5;overflow-wrap:anywhere}
+.ps-integracao-passo button{min-height:48px;white-space:normal;line-height:1.3;width:100%;margin:.5rem 0 0}
+.ps-integracao-passo button[hidden]{display:none!important}
+.ps-integracao-vinculos{list-style:none;margin:0;padding:0}
+.ps-integracao-vinculos:empty{display:none}
+.ps-integracao-vinculos li{padding:10px 0;border-top:1px solid #d4e6de;margin:8px 0;color:#174b40;overflow-wrap:anywhere}
+.ps-integracao-vinculos li p{margin:5px 0}
+.ps-integracao-equipe p.ps-integracao-privacidade{margin:12px 0 0;font-size:.86rem;color:#48665e}
+.ps-integracao-equipe button:focus-visible{outline:3px solid #14675f;outline-offset:3px}
+@media(max-width:700px){.ps-integracao-passos{grid-template-columns:minmax(0,1fr)}}
+body.ps-high-contrast #ps-integracao-equipe,body.ps-high-contrast #ps-integracao-equipe .ps-integracao-passo{background:#000!important;border:2px solid #fff!important}
+body.ps-high-contrast #ps-integracao-equipe :is(h2,h3,p,strong,li){color:#fff!important}
+body.ps-high-contrast #ps-integracao-equipe button:focus-visible{outline-color:#ffdf00}

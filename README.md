@@ -4,11 +4,23 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
+## Versão atual — revisão 74 · 17/12/2026
+
+- **Página inicial do paciente:** cartão Conecte-se à sua equipe de saúde, com visibilidade do catálogo, solicitações recebidas, situação de vínculos e compartilhamento individual do histórico e das fotos. Nome, cidade e UF podem ser pesquisados somente por profissionais aprovados quando o paciente permite; registros clínicos não são públicos. Não há autorização automática; o paciente pode gerenciar/revogar na equipe de saúde.
+- **Apresentação e tutorial:** galeria ilustrativa, instalação, cadastro, inspeção, histórico, orientações e tutorial de cadastro/vínculo do cuidador; Sandrinha ampliada sem cobrir o texto.
+- **Painel profissional:** classificação anatômica com referência visual, seleção por região, lateralidade, níveis transversais e longitudinais por pododáctilos/raios; reaproveitamento da última classificação para conferência, sem copiar observações. Impressão de acompanhamentos e histórico.
+- **Sandrinha no acompanhamento:** assistente documental local baseada em regras, com rascunho conciso e pontos de acompanhamento para o profissional validar ou editar. Não é um modelo generativo externo, não analisa fotografias, não diagnostica e não prescreve. O texto só integra o atendimento quando o profissional o registra.
+- **Ortografia:** correção local limitada ao concluir palavras inequívocas, com opção de desfazer; a revisão do profissional continua necessária. 
+- **Atualizações:** verificação da revisão enquanto o app está aberto; banner de atualização quando detectada nova versão, aviso de sistema se permitido e suportado. Não há envio remoto de notificações de nova versão com o app fechado.
+- Esta revisão não altera tabelas, políticas de acesso, registros existentes ou permissões. Os testes automatizados são complementares à validação em celulares e contas reais.
+
+Documentação detalhada das revisões: [CHANGELOG.md](CHANGELOG.md). As seções abaixo preservam o histórico técnico de versões anteriores, não descrevem necessariamente a interface atual.
+
 ## Painel profissional — mapa anatômico, revisão ortográfica e edição da área (revisão 64)
 
 - **Acompanhamento clínico (somente profissionais aprovados e vinculados):** o nível selecionado destaca a região correspondente em um desenho esquemático do pé. Níveis de pododáctilos, raio, transmetatarsiana, Lisfranc, Chopart, Syme, Boyd e Pirogoff, além dos níveis de membro inferior já existentes, ficam na classificação profissional. A lateralidade permanece explícita no formulário. O mapa é uma referência de regiões, não uma imagem de um paciente, diagnóstico ou orientação de procedimento; requer revisão clínica antes do uso institucional. Referências: [Guia de órteses e próteses do Ministério da Saúde](https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/s/saude-da-pessoa-com-deficiencia/publicacoes/guia-para-prescricao-concessao-adaptacao-e-manutencao-de-orteses-proteses-e-meios-auxiliares-de-locomocao.pdf) e [procedimento de referência INTS](https://ints.org.br/wp-content/uploads/2024/07/PO.ENF_.028-02-AMPUTACAO.pdf).
 - **Paciente:** mantém somente o relato em linguagem comum (situação, lado e localização livre), sem lista técnica nem mapa de classificação.
-- **Revisar ortografia:** dicionário local limitado, sem transmissão de texto a IA ou serviço externo, disponível nos campos de detalhamento, observações de atendimento e orientações. O profissional confere as sugestões e escolhe aplicar ou manter o texto; nenhuma correção ou decisão clínica é automática. Não é um corretor de gramática completo.
+- **Revisar ortografia (fluxo histórico da revisão 64):** dicionário local limitado, sem transmissão de texto a IA ou serviço externo, disponível nos campos de detalhamento, observações de atendimento e orientações. O profissional confere as sugestões e escolhe aplicar ou manter o texto; nenhuma correção ou decisão clínica é automática. Não é um corretor de gramática completo.
 - **Meu perfil:** profissional ativo pode corrigir a própria descrição de especialidade/área. O catálogo é sincronizado pelo gatilho existente; nome, documento profissional, status de validação e permissões não podem ser alterados por essa função. A descrição não equivale à validação de título de especialista.
 - Migração restrita: `docs/sql/perfil-profissional-mapa-amputacao.sql`; testes: `node --test tests/amputacao.test.cjs tests/profissional-revisao64.test.cjs` e `docs/sql/teste-perfil-profissional-mapa-amputacao.sql`. Sem alterações de acesso clínico ou serviço pago adicional.
 
@@ -101,7 +113,7 @@ A proposta não reivindica ineditismo de funcionalidades isoladas. Seu diferenci
 
 | Área | Recursos implementados no código |
 |---|---|
-| Paciente | Cadastro, autenticação, perfil, boas-vindas com a Sandrinha, inspeção, registros, fotografias opcionais, histórico e calendário. A inspeção regional está condicionada ao ambiente local para validação |
+| Paciente | Cadastro, autenticação, perfil, boas-vindas com a Sandrinha, inspeção, registros, fotografias opcionais, histórico e calendário. Inspeção regional integrada no código; validação em dispositivos reais necessária |
 | Educação | Jornada do Cuidado com a Sandrinha, seis módulos, 44 orientações, 12 perguntas, feedback, poses individuais, 79 gravações MP3 com a voz Helena e progresso local por conta |
 | Profissional | Cadastro, validação administrativa, catálogo consentido, busca de pacientes, solicitações de vínculo e acompanhamento |
 | Compartilhamento | Vínculos bidirecionais, autorização e revogação do compartilhamento de inspeções |
@@ -109,7 +121,7 @@ A proposta não reivindica ineditismo de funcionalidades isoladas. Seu diferenci
 | Comunicação | Orientações profissionais vinculadas ao acompanhamento |
 | Administração | Validação e gestão do status profissional |
 | Localizador de atendimento | Pesquisa externa por UBS/UPA perto do usuário do mapa, opção manual por cidade, consulta CNES e contato SAMU 192 |
-| Lembretes e versão | Aviso diário local, evento recorrente para a agenda e verificação opcional de atualização do app |
+| Lembretes e versão | Lembretes locais e Web Push de inspeção para contas autorizadas, agenda e verificação de versão enquanto o app executa |
 | Acessibilidade | Texto ampliado, alto contraste, leitura automática configurável, reprodutor compacto, controles identificados para leitores de tela, áreas de toque ampliadas e redução de movimento |
 
 ## Jornada do Cuidado com a Sandrinha
@@ -193,7 +205,7 @@ Esses mecanismos não equivalem a certificação de segurança ou conformidade i
 
 ## Estado do desenvolvimento
 
-**Atualização do repositório: 17/12/2026 — revisão técnica 64 (mapa anatômico e edição profissional).** A jornada educativa mantém a revisão de interface e narração `helena50`. As revisões técnicas não equivalem a uma versão clínica validada.
+**Atualização do repositório: 17/12/2026 — revisão técnica 74 (visibilidade e compartilhamento na página inicial).** A jornada educativa mantém a revisão de interface e narração `helena50`. As revisões técnicas não equivalem a uma versão clínica validada.
 
 | Verificação recente | Estado |
 |---|---|
@@ -225,7 +237,7 @@ Os testes exercitam a lógica da interface e da reprodução com objetos simulad
 - Conferência dos arquivos de imagem e das animações.
 - Sincronização do progresso educativo com o Supabase.
 - Revisão pedagógica e clínica dos conteúdos.
-- Modo cuidador autorizado e fluxos de encaminhamento conforme pactuação local.
+- Validação integrada do modo cuidador existente e fluxos de encaminhamento conforme pactuação local.
 - Revisão de segurança, privacidade e documentação das migrações.
 - Avaliação de usabilidade e efetividade clínica.
 

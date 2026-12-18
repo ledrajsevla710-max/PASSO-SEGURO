@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 2026-12-17 — Visibilidade e compartilhamento na página inicial (revisão 74)
+- Card em destaque para descoberta por profissionais aprovados, solicitações de vínculo e autorizações pendentes. Permite autorizar histórico e fotos diretamente para cada profissional vinculado, mediante confirmação individual.
+- Esclarece que nome e cidade no catálogo não tornam histórico ou fotografias públicos. Nenhuma publicação ou autorização automática; revogação preservada.
+- Controle de visibilidade aberto na equipe de saúde. Nenhuma alteração de políticas, tabelas ou cadastros.
+
 ## 2026-12-17 — Tutorial do cuidador e apresentação (revisão 73)
 - Sandrinha ampliada na página pública, com layout responsivo que mantém imagem e texto separados.
 - Tutorial de convite, primeiro acesso, aceitação e gerenciamento do cuidador, com duas prévias ilustrativas adicionais e acesso à área do cuidador.

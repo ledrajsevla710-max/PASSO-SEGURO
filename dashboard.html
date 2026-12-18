@@ -672,7 +672,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
   <link rel="stylesheet" href="css/atualizacoes.css?rev=70">
 <link rel="stylesheet" href="css/amputacao.css?rev=65">
 <link rel="stylesheet" href="css/foto-captura.css?rev=68">
-<style>#ps-visibilidade-inicio[hidden]{display:none!important}#ps-visibilidade-inicio{margin-bottom:.5rem;white-space:normal;min-height:44px}</style>
+<link rel="stylesheet" href="css/consentimento-inicio.css?rev=74">
   <script src="js/atualizacoes.js?rev=70" defer></script>
   <script src="js/lembrete-sandrinha.js?rev=56" defer></script>
   <script src="js/instalacao.js?rev=67" defer></script>
@@ -765,6 +765,24 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <p>Cuide dos seus pés após a cicatrização da úlcera. Registre suas observações e acompanhe seu histórico.</p>
 <button class="btn-primary" type="button" data-page="inspecao"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Iniciar inspeção</button>
 </div>
+<section class="card ps-integracao-equipe" id="ps-integracao-equipe" aria-labelledby="ps-integracao-equipe-title">
+    <h2 id="ps-integracao-equipe-title">Conecte-se à sua equipe de saúde</h2>
+    <p>Facilite o acompanhamento pelo profissional de enfermagem que você escolher. Você controla quem pode encontrar seu perfil e consultar seus registros.</p>
+    <div class="ps-integracao-passos">
+        <div class="ps-integracao-passo">
+            <h3>Permitir que me encontrem</h3>
+            <p id="ps-visibilidade-inicio-texto" role="status">Consultando a visibilidade do seu perfil…</p>
+            <button id="ps-visibilidade-inicio" class="btn-primary" type="button" aria-describedby="ps-visibilidade-inicio-texto" hidden>Permitir que me encontrem</button>
+        </div>
+        <div class="ps-integracao-passo">
+            <h3>Vincular e compartilhar</h3>
+            <p id="ps-vinculo-inicio-texto" role="status">Consultando os vínculos e autorizações…</p>
+            <ul id="ps-compartilhamento-inicio" class="ps-integracao-vinculos" aria-label="Profissionais com compartilhamento a conferir"></ul>
+            <button id="ps-equipe-inicio-acao" class="btn-secundario" type="button" data-page="profissional">Encontrar profissional ou gerenciar vínculos</button>
+        </div>
+    </div>
+    <p class="ps-integracao-privacidade">O perfil de pesquisa mostra somente nome, cidade e UF a profissionais aprovados. Histórico, fotos e informações de acompanhamento não são públicos. Compartilhe apenas com os profissionais que você autorizou; você pode mudar de ideia a qualquer momento.</p>
+</section>
 <section class="card ps-welcome-sandrinha" aria-labelledby="ps-welcome-sandrinha-title"><img src="assets/sandrinha-expressoes-boas-vindas.png?rev=39" alt="Sandrinha acenando" onerror="this.onerror=null;this.src='assets/sandrinha-oficial.png'"><div class="ps-welcome-sandrinha-copy"><h3 id="ps-welcome-sandrinha-title">Olá! Seja bem-vindo(a)!</h3><p>Sou a Sandrinha, sua guia educativa. Vamos aprender juntos a cuidar dos seus pés?</p><button class="btn-primary" type="button" data-page="orientacoes">Aprenda com a Sandrinha</button><div data-ps-install hidden></div></div></section><section class="card" id="ps-calendario" aria-labelledby="ps-calendar-title"><h2 id="ps-calendar-title">Calendário de autocuidado</h2><p>Veja os dias com inspeção registrada. Dias sem registro não indicam ausência de cuidados.</p><div class="ps-calendar-header"><button class="btn-secundario" type="button" data-month="-1" aria-label="Mês anterior">‹</button><h3></h3><button class="btn-secundario" type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="ps-calendar-grid"></div><p role="status" aria-live="polite"></p><p>✓ Dia com registro de inspeção</p><button class="btn-primary" type="button" data-page="inspecao">Registrar inspeção</button></section>
 <section id="ps-reminder-banner" class="card ps-reminder-banner" hidden aria-live="polite"><h2>Sandrinha: já inspecionou seus pés hoje?</h2><div class="ps-update-actions"><button type="button" class="btn-primary" data-page="inspecao">Inspecionar meus pés</button><button type="button" class="btn-secundario" id="ps-reminder-dismiss">Fechar lembrete</button></div></section>
 
@@ -774,7 +792,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <article class="card"><span class="ps-icon"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span><h3>Histórico</h3><p>Consulte suas inspeções anteriores.</p><button class="btn-secundario" type="button" data-page="historico">Ver registros</button></article>
 <article class="card"><span class="ps-icon"><i class="fas fa-camera" aria-hidden="true"></i></span><h3>Fotografias</h3><p>Organize imagens por inspeção e região do pé.</p><button class="btn-secundario" type="button" data-page="fotos">Ver fotografias</button></article>
 
-<article class="card"><span class="ps-icon"><i class="fas fa-user-md" aria-hidden="true"></i></span><h3>Equipe de saúde</h3><p id="ps-visibilidade-inicio-texto" role="status">Consulte seu acompanhamento.</p><button id="ps-visibilidade-inicio" class="btn-primary" type="button" aria-describedby="ps-visibilidade-inicio-texto" hidden>Permitir que me encontrem</button><button class="btn-secundario" type="button" data-page="profissional">Ver acompanhamento</button></article>
+<article class="card"><span class="ps-icon"><i class="fas fa-user-md" aria-hidden="true"></i></span><h3>Equipe de saúde</h3><p>Consulte seus profissionais vinculados e gerencie as permissões.</p><button class="btn-secundario" type="button" data-page="profissional">Ver acompanhamento</button></article>
 <article class="card"><span class="ps-icon"><i class="fas fa-user" aria-hidden="true"></i></span><h3>Meu perfil</h3><p>Consulte e atualize seus dados.</p><button class="btn-secundario" type="button" data-page="perfil">Abrir perfil</button></article>
 </div>
 <div class="warning-box">
@@ -828,7 +846,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <section class="ps-amputacao" id="ps-amputacao-paciente"><h3>Histórico de amputação</h3><p>Se você salvar estas informações, os profissionais vinculados com compartilhamento de histórico ativo poderão consultá-las.</p></section>
 <div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
                     <section class="ps-amputacao"><h3>Avisos da Sandrinha</h3><p>Os lembretes programados param após uma inspeção registrada no dia. Ative os avisos neste celular.</p><div id="ps-push-controles" data-role="paciente"></div><details><summary>Alternativa: lembrete no aplicativo ou agenda</summary><section class="card ps-update-settings" id="ps-reminder-settings" aria-labelledby="ps-reminder-title"><h2 id="ps-reminder-title">Lembrete diário da Sandrinha</h2><label for="ps-reminder-time">Horário do lembrete</label><input type="time" id="ps-reminder-time" value="08:00" class="form-control"><div class="ps-update-actions"><button type="button" class="btn-primary" id="ps-reminder-calendar">Adicionar à agenda do celular</button><button type="button" class="btn-secundario" id="ps-reminder-toggle" aria-pressed="false">Ativar lembrete no app</button></div><p>Se o celular não aceitar notificações inteligentes, você pode usar a agenda. O evento da agenda não para após registrar a inspeção; remova-o se ativar os avisos inteligentes.</p><p id="ps-reminder-status" role="status" aria-live="polite"></p></section></details></section>
-<section class="ps-update-settings" data-ps-update="73" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 73</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button><button type="button" class="btn-secundario" id="ps-update-test" disabled>Testar notificação</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
+<section class="ps-update-settings" data-ps-update="74" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 74</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button><button type="button" class="btn-secundario" id="ps-update-test" disabled>Testar notificação</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
                 </div>
 
             </section>
@@ -1042,7 +1060,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <script src="js/sandrinha.js?rev=helena50"></script>
 <script src="js/inspecao-guiada.js?rev=guia48"></script>
 
-<script src="js/equipe-saude.js?rev=63"></script>
+<script src="js/equipe-saude.js?rev=74"></script>
 
 <!-- CONTROLE DE NAVEGAÇÃO E SESSÃO DA TELA -->
 <script>
