@@ -3,6 +3,29 @@ const root=document.getElementById("ps-solicitacoes");if(!root)return;
 const btn=root.querySelector("button"),status=root.querySelector("[role=status]"),list=root.querySelector("ul");
 const ativos=root.querySelector("#ps-lista-vinculos-ativos"),acordeao=root.querySelector("#ps-vinculos-ativos");
 const db=window.supabaseClient||window.PASSO_SEGURO?.supabaseClient;
+const aviso=document.getElementById("ps-novas-solicitacoes"),texto=document.getElementById("ps-novas-solicitacoes-texto"),ver=document.getElementById("ps-ver-solicitacoes");
+let consultaAviso=0;
+async function consultarAviso(){
+ if(!aviso||!texto||document.hidden)return;
+ const n=++consultaAviso;
+ try{
+  const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user)throw Error();
+  const {data:p,error:pe}=await db.from("profissionais").select("status").eq("id",user.id).maybeSingle();if(pe||p?.status!=="ativo")throw Error();
+  const {count,error}=await db.from("vinculos_profissionais").select("id",{count:"exact",head:true}).eq("profissional_id",user.id).eq("status","pendente").neq("iniciador_id",user.id);
+  if(error||!Number.isInteger(count))throw Error();
+  if(n!==consultaAviso)return;
+  const novoTexto=count===1?"Um paciente solicitou seu acompanhamento.":"Você tem "+count+" solicitações recebidas aguardando resposta.";
+  if(count>0&&texto.textContent!==novoTexto)texto.textContent=novoTexto;
+  aviso.hidden=count===0;
+ }catch{if(n===consultaAviso)aviso.hidden=true;}
+}
+ver?.addEventListener("click",()=>setTimeout(()=>root.scrollIntoView({block:"start"}),0));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)consultarAviso();});
+window.addEventListener("focus",consultarAviso);
+document.addEventListener("ps-vinculos-atualizados",consultarAviso);
+db?.auth?.onAuthStateChange?.(event=>{if(event==="SIGNED_OUT"){++consultaAviso;if(aviso)aviso.hidden=true;}});
+setInterval(consultarAviso,30000);
+consultarAviso();
 async function carregar(){
 btn.disabled=true;list.replaceChildren();ativos?.replaceChildren();status.textContent="Consultando vínculos…";
 try{
