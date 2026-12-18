@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-17 — Inspeção anatômica e acompanhamento (revisão 65)
+- Vistas realistas originais de planta e dorso dos pés, com espelhamento por lateralidade, limites tracejados e cores distintas por região selecionada, mantendo a lista acessível e a seleção de fotografias.
+- Relato de amputação salvo no perfil pré-carrega os campos de revisão do profissional autorizado, mantendo o nível técnico inicialmente indefinido e sem registrar classificação automática.
+- Relatório de acompanhamento clínico para impressão com relato e avaliações salvas, revalidando a autorização do vínculo antes de imprimir.
+- Nenhuma alteração de tabelas, políticas ou registros existentes.
+
 ## 2026-12-17 — Acompanhamento profissional (revisão 64)
 - Referência anatômica do pé com destaque conforme nível de amputação; classificação profissional ampliada com Boyd e Pirogoff, sem exposição dos termos ao paciente.
 - Revisão ortográfica local com confirmação explícita das sugestões nos registros e orientações.

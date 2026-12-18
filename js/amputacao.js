@@ -30,7 +30,7 @@ function campos(parent,prof=false){
  const situacao=field(parent,"Possui histórico de amputação em pé ou membro inferior?",SITUACAO);
  const bloco=el("div");parent.append(bloco);
  const lado=field(bloco,"Qual lado?",LADO);
- const nivel=prof?field(bloco,"Nível da amputação",NIVEL):null;
+ const nivel=prof?field(bloco,"Tipo e nível anatômico da amputação",NIVEL):null;
  const mapa=prof?window.PassoSeguroMapaAmputacao?.mount(bloco,nivel,lado):null;
  const localizacao=field(bloco,prof?"Detalhamento anatômico (ex.: 2º pododáctilo direito; indique lado e nível de cada amputação)":"Qual parte? (ex.: dedo do pé esquerdo)",null,"textarea");
  const revisaoLocal=prof?window.PassoSeguroRevisorClinico?.mount(localizacao,bloco):null;
@@ -57,24 +57,62 @@ function profissional(db,root){
  const retorno=field(form,"Data sugerida de retorno (opcional)",null,"date");
  const save=el("button","Registrar atendimento");save.type="submit";save.className="botao-profissional";
  const relBox=el("section"),relTitle=el("h3","Histórico informado pelo paciente");relBox.className="ps-relato-clinico";relBox.append(relTitle,relato);relBox.hidden=true;
+ const prefillNotice=el("p");prefillNotice.className="ps-relato-confirmar";prefillNotice.hidden=true;
+ const printBtn=el("button","Imprimir acompanhamento");printBtn.type="button";printBtn.className="botao-profissional";printBtn.hidden=true;printBtn.disabled=true;
  const last=el("p"),reuse=el("button","Usar classificação da última avaliação");reuse.type="button";reuse.className="ps-vinculo-secundario";reuse.hidden=true;last.hidden=true;
- form.prepend(title,last,reuse);form.append(save);root.append(status,relBox,form,history);
- let seq=0,listSeq=0,busy=false,active=false;
- function clear(){++seq;form.hidden=true;save.disabled=true;relato.textContent="";relBox.hidden=true;last.textContent="";last.hidden=true;reuse.hidden=true;reuse.onclick=null;history.replaceChildren();f.set();obs.value="";revisaoObs?.reset();retorno.value="";}
- function close(){active=false;++listSeq;clear();selector.replaceChildren(new Option("Selecione um paciente",""));status.textContent="";}
- async function load(){const id=selector.value;clear();const mine=seq;if(!active||!id){status.textContent="Selecione um paciente.";return;}status.textContent="Consultando acompanhamento…";try{const {data,error}=await db.rpc("acompanhamento_amputacao",{p_paciente:id});if(mine!==seq||id!==selector.value||!active)return;if(error||!data)throw Error();if(!data.autorizado){status.textContent="O paciente ainda não compartilha o histórico ou o vínculo não está ativo.";return;}status.textContent="";relBox.hidden=false;relato.textContent=data.relato?resumo(data.relato):"O paciente ainda não confirmou o relato no perfil. Registre a avaliação profissional conforme o atendimento.";form.hidden=false;save.disabled=busy;
+ form.prepend(title,prefillNotice,last,reuse);form.append(save);root.append(status,relBox,printBtn,form,history);
+ let seq=0,listSeq=0,busy=false,active=false,report=null,names=new Map();
+ function cleanPrint(){const sheet=document.getElementById("ps-acompanhamento-impressao");if(sheet)sheet.remove();document.body?.classList.remove("ps-imprimir-acompanhamento");}
+ printBtn.onclick=async()=>{
+  if(printBtn.disabled||!active||!report||report.id!==selector.value)return;
+  const id=selector.value,mine=seq;printBtn.disabled=true;
+  try{
+   // Revalida autorização no servidor e não imprime o formulário ainda não salvo.
+   const {data,error}=await db.rpc("acompanhamento_amputacao",{p_paciente:id});
+   if(mine!==seq||!active||selector.value!==id)return;
+   if(error||!data||!data.autorizado){clear();status.textContent="Não foi possível confirmar a autorização para imprimir.";return;}
+   cleanPrint();
+   const sheet=el("section");sheet.id="ps-acompanhamento-impressao";
+   sheet.append(el("h1","PASSO SEGURO"),el("h2","Relatório de acompanhamento clínico"),el("p","Paciente: "+(names.get(id)||"Paciente vinculado")),el("p","Emitido em "+new Date().toLocaleString("pt-BR")));
+   const patient=el("article");
+   patient.append(el("h3","Relato informado pelo paciente"),el("p",data.relato?resumo(data.relato):"Não confirmado no perfil do paciente."));
+   if(data.relato?.atualizado_em)patient.append(el("p","Atualizado em "+new Date(data.relato.atualizado_em).toLocaleString("pt-BR")));
+   sheet.append(patient,el("h3","Avaliações profissionais registradas"));
+   for(const a of data.avaliacoes||[]){
+    const article=el("article");article.className="ps-impressao-avaliacao";
+    article.append(el("strong",new Date(a.registrado_em).toLocaleString("pt-BR")+" · "+a.profissional),el("p",resumo(a)));
+    if(a.observacoes)article.append(el("p","Observações: "+a.observacoes));
+    if(a.retorno)article.append(el("p","Retorno sugerido: "+a.retorno.split("-").reverse().join("/")));
+    sheet.append(article);
+   }
+   if(!data.avaliacoes?.length)sheet.append(el("p","Nenhuma avaliação registrada."));
+   if(data.avaliacoes?.length===50)sheet.append(el("p","Exibindo as 50 avaliações mais recentes."));
+   sheet.append(el("p","Documento de acompanhamento · uso restrito à equipe autorizada e ao paciente."));
+   document.body.append(sheet);document.body.classList.add("ps-imprimir-acompanhamento");
+   window.addEventListener("afterprint",cleanPrint,{once:true});window.print();
+  }catch{cleanPrint();if(mine===seq)status.textContent="Não foi possível imprimir o acompanhamento.";}
+  finally{if(mine===seq&&active&&report?.id===id)printBtn.disabled=false;}
+ };
+ function clear(){++seq;report=null;printBtn.hidden=true;printBtn.disabled=true;prefillNotice.hidden=true;prefillNotice.textContent="";form.hidden=true;save.disabled=true;relato.textContent="";relBox.hidden=true;last.textContent="";last.hidden=true;reuse.hidden=true;reuse.onclick=null;history.replaceChildren();f.set();obs.value="";revisaoObs?.reset();retorno.value="";}
+ function close(){active=false;++listSeq;clear();names.clear();selector.replaceChildren(new Option("Selecione um paciente",""));status.textContent="";}
+ async function load(){const id=selector.value;clear();const mine=seq;if(!active||!id){status.textContent="Selecione um paciente.";return;}status.textContent="Consultando acompanhamento…";try{const {data,error}=await db.rpc("acompanhamento_amputacao",{p_paciente:id});if(mine!==seq||id!==selector.value||!active)return;if(error||!data)throw Error();if(!data.autorizado){status.textContent="O paciente ainda não compartilha o histórico ou o vínculo não está ativo.";return;}status.textContent="";relBox.hidden=false;relato.textContent=data.relato?resumo(data.relato):"O paciente ainda não confirmou o relato no perfil. Registre a avaliação profissional conforme o atendimento.";form.hidden=false;save.disabled=busy;report={id};printBtn.hidden=false;printBtn.disabled=false;
+ // Relato pré-carregado apenas para facilitar a revisão, sem inferir nível técnico.
+ if(data.relato?.situacao==="sim"){
+  f.set({situacao:"sim",lado:data.relato.lado||"nao_sei",localizacao:data.relato.localizacao||"",nivel:"nao_sei"});
+  prefillNotice.hidden=false;prefillNotice.textContent="O paciente informou amputação. Confira o relato, selecione o tipo e o nível anatômico e confirme os demais dados antes de registrar.";
+ }
  const anterior=data.avaliacoes?.[0];if(anterior){last.hidden=false;last.textContent="Última avaliação: "+resumo(anterior);reuse.hidden=false;reuse.onclick=()=>{if(!active||mine!==seq)return;f.set(anterior);last.textContent="Classificação anterior carregada para revisão. Confirme ou corrija antes de registrar.";};}
  history.append(el("h3","Histórico de atendimentos"));
  for(const a of data.avaliacoes||[]){const item=el("article");item.className="ps-avaliacao-item";item.append(el("strong",new Date(a.registrado_em).toLocaleString("pt-BR")+" · "+a.profissional),el("p",resumo(a)));if(a.observacoes)item.append(el("p",a.observacoes));if(a.retorno)item.append(el("p","Retorno sugerido: "+a.retorno.split("-").reverse().join("/")));history.append(item);}if(!data.avaliacoes?.length)history.append(el("p","Nenhuma avaliação registrada."));
  }catch{if(mine===seq)status.textContent="Não foi possível consultar o acompanhamento.";}
  }
- async function links(prefer=""){active=true;clear();const mine=++listSeq;selector.replaceChildren(new Option("Selecione um paciente",""));status.textContent="Carregando pacientes…";try{const {data,error}=await db.rpc("pacientes_vinculados");if(mine!==listSeq||!active)return;if(error)throw Error();for(const [id,nome] of new Map((data||[]).map(x=>[x.id,x.nome])))selector.add(new Option(nome,id));selector.value=prefer;if(selector.selectedIndex<0)selector.selectedIndex=0;await load();}catch{if(mine===listSeq)status.textContent="Não foi possível carregar pacientes.";} }
+ async function links(prefer=""){active=true;clear();const mine=++listSeq;selector.replaceChildren(new Option("Selecione um paciente",""));status.textContent="Carregando pacientes…";try{const {data,error}=await db.rpc("pacientes_vinculados");if(mine!==listSeq||!active)return;if(error)throw Error();names=new Map((data||[]).map(x=>[x.id,x.nome]));for(const [id,nome] of names)selector.add(new Option(nome,id));selector.value=prefer;if(selector.selectedIndex<0)selector.selectedIndex=0;await load();}catch{if(mine===listSeq)status.textContent="Não foi possível carregar pacientes.";} }
  selector.onchange=load;
  form.onsubmit=async e=>{e.preventDefault();if(form.hidden||busy||!active||!selector.value)return;const id=selector.value,mine=seq;busy=true;save.disabled=true;selector.disabled=true;try{const {error}=await db.rpc("registrar_avaliacao_amputacao",{p_paciente:id,...f.get(),p_observacoes:obs.value.trim(),p_retorno:retorno.value||null});if(error)throw Error();if(mine===seq&&id===selector.value&&active){await load();if(active&&selector.value===id)status.textContent="Atendimento registrado.";}}catch{if(mine===seq)status.textContent="Não foi possível registrar. Confira a conexão e o vínculo antes de tentar novamente.";}finally{busy=false;selector.disabled=false;if(!form.hidden)save.disabled=false;}};
  document.querySelectorAll("[data-secao]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.secao==="pacientes")links();else close();}));
  document.addEventListener("ps-acompanhar-paciente",e=>{links(e.detail.id);root.scrollIntoView({block:"start"});});
  document.addEventListener("visibilitychange",()=>{if(document.hidden)close();else if(document.getElementById("secao-pacientes")?.classList.contains("ativa"))links();});
- db.auth.onAuthStateChange?.((event)=>{if(event==="SIGNED_OUT")close();});
+ db.auth.onAuthStateChange?.((event)=>{if(event==="SIGNED_OUT"){close();if(document.body)cleanPrint();}});
 }
 document.addEventListener("DOMContentLoaded",()=>{
  const db=window.supabaseClient||window.PASSO_SEGURO?.supabaseClient;if(!db)return;

@@ -39,5 +39,18 @@ test("mapa marca regiões nos dois pés e sincroniza seleção de foto e lista a
 test("HTML disponibiliza o mapa principal e de fotografia sem seletores redundantes",()=>{
  const html=fs.readFileSync("dashboard.html","utf8"),css=fs.readFileSync("css/foto-captura.css","utf8");
  assert.match(html,/id="ps-mapa-inspecao"/);assert.match(html,/id="ps-mapa-fotos"/);assert.match(html,/Selecionar por lista/);assert.match(html,/id="pe-observado" hidden/);
- assert.doesNotMatch(html,/id="ps-foto-nova-regiao"|id="ps-foto-adicionar-regiao"/);assert.match(html,/mapa-pe.js\?rev=62/);assert.match(css,/ps-mapa-alvo:is\(\[aria-checked=true\],\[aria-pressed=true\]\)/);
+ assert.doesNotMatch(html,/id="ps-foto-nova-regiao"|id="ps-foto-adicionar-regiao"/);assert.match(html,/mapa-pe.js\?rev=65/);assert.match(css,/ps-mapa-alvo:is\(\[aria-checked=true\],\[aria-pressed=true\]\)/);
+});
+
+test("vistas anatômicas independentes, orientação espelhada e regiões tracejadas",()=>{
+ const x=setup(),walk=n=>[n,...n.children.flatMap(walk)];
+ const svgs=walk(x.main).filter(n=>n.tag==="svg");
+ assert.equal(svgs.length,4);
+ assert.deepEqual(svgs.map(n=>n.getAttribute("viewBox")),["180 0 450 1024","900 0 450 1024","180 0 450 1024","900 0 450 1024"]);
+ const images=walk(x.main).filter(n=>n.tag==="image");assert.equal(images.length,4);
+ assert.match(images[0].getAttribute("href"),/pe-vistas-anatomicas.webp/);
+ assert.equal(images[0].getAttribute("transform"),undefined);assert.match(images[2].getAttribute("transform"),/scale\(-1 1\)/);
+ assert.equal(fs.existsSync("assets/imagens/pe-vistas-anatomicas.webp"),true);
+ const css=fs.readFileSync("css/foto-captura.css","utf8");assert.match(css,/stroke-dasharray:15 12/);
+ for(const r of ["dedos","entre_dedos","planta","calcanhar","dorso"])assert.ok(css.includes('data-regiao^="'+r+'_"]'));
 });

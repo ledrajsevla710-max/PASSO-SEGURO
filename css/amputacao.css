@@ -40,3 +40,17 @@
 .ps-revisor-proposta ul{padding-left:1.35rem;overflow-wrap:anywhere}
 
 .ps-area-ajuda{font-size:.9rem;color:#45635b;margin:.2rem 0 .6rem;line-height:1.5}#prof-area-status:empty{display:none}
+
+.ps-relato-confirmar{padding:.75rem;border-left:4px solid #197464;background:#edf7f3;color:#174b40}
+#ps-acompanhamento-impressao{display:none}
+@media print{
+ body.ps-imprimir-acompanhamento > :not(#ps-acompanhamento-impressao){display:none!important}
+ body.ps-imprimir-acompanhamento{margin:0!important;padding:0!important;background:white!important;color:#172d29!important}
+ body.ps-imprimir-acompanhamento #ps-acompanhamento-impressao{display:block!important;font:11pt/1.55 Arial,sans-serif;color:#172d29;background:white;padding:0;max-width:none}
+ #ps-acompanhamento-impressao h1{font-size:21pt;color:#14675f;margin:0}
+ #ps-acompanhamento-impressao h2{font-size:16pt;margin:0 0 12pt;padding-bottom:8pt;border-bottom:2pt solid #14675f}
+ #ps-acompanhamento-impressao h3{font-size:12pt;color:#14675f;margin:14pt 0 6pt;break-after:avoid}
+ #ps-acompanhamento-impressao p{margin:3pt 0;white-space:pre-wrap;overflow-wrap:anywhere}
+ #ps-acompanhamento-impressao article{border-bottom:1px solid #abc6bb;padding:8pt 0}
+ #ps-acompanhamento-impressao .ps-impressao-avaliacao{break-inside:avoid}
+}

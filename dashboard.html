@@ -670,8 +670,8 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
   <link rel="stylesheet" href="css/instalacao.css?rev=51">
   <link rel="stylesheet" href="css/fotografias.css?rev=53">
   <link rel="stylesheet" href="css/atualizacoes.css?rev=54">
-<link rel="stylesheet" href="css/amputacao.css?rev=60">
-<link rel="stylesheet" href="css/foto-captura.css?rev=62">
+<link rel="stylesheet" href="css/amputacao.css?rev=65">
+<link rel="stylesheet" href="css/foto-captura.css?rev=65">
 <style>#ps-visibilidade-inicio[hidden]{display:none!important}#ps-visibilidade-inicio{margin-bottom:.5rem;white-space:normal;min-height:44px}</style>
   <script src="js/atualizacoes.js?rev=54" defer></script>
   <script src="js/lembrete-sandrinha.js?rev=56" defer></script>
@@ -828,7 +828,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <section class="ps-amputacao" id="ps-amputacao-paciente"><h3>Histórico de amputação</h3><p>Se você salvar estas informações, os profissionais vinculados com compartilhamento de histórico ativo poderão consultá-las.</p></section>
 <div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
                     <section class="ps-amputacao"><h3>Avisos da Sandrinha</h3><p>Os lembretes programados param após uma inspeção registrada no dia. Ative os avisos neste celular.</p><div id="ps-push-controles" data-role="paciente"></div><details><summary>Alternativa: lembrete no aplicativo ou agenda</summary><section class="card ps-update-settings" id="ps-reminder-settings" aria-labelledby="ps-reminder-title"><h2 id="ps-reminder-title">Lembrete diário da Sandrinha</h2><label for="ps-reminder-time">Horário do lembrete</label><input type="time" id="ps-reminder-time" value="08:00" class="form-control"><div class="ps-update-actions"><button type="button" class="btn-primary" id="ps-reminder-calendar">Adicionar à agenda do celular</button><button type="button" class="btn-secundario" id="ps-reminder-toggle" aria-pressed="false">Ativar lembrete no app</button></div><p>Se o celular não aceitar notificações inteligentes, você pode usar a agenda. O evento da agenda não para após registrar a inspeção; remova-o se ativar os avisos inteligentes.</p><p id="ps-reminder-status" role="status" aria-live="polite"></p></section></details></section>
-<section class="ps-update-settings" data-ps-update="64" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 64</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
+<section class="ps-update-settings" data-ps-update="65" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 65</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
                 </div>
 
             </section>
@@ -853,7 +853,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
                         <div data-ps-etapa="Região">
                         <select id="pe-observado" hidden aria-hidden="true" tabindex="-1"><option value="">Nenhum pé</option><option value="direito">Pé direito</option><option value="esquerdo">Pé esquerdo</option><option value="ambos">Ambos os pés</option></select>
                         <fieldset id="regiao-pe" class="ps-regioes-check"><legend>Regiões observadas</legend>
-                            <p id="ps-regioes-ajuda">Toque no desenho para marcar as regiões que conseguiu observar. O destaque indica apenas seleção. Não marque regiões ausentes.</p>
+                            <p id="ps-regioes-ajuda">Toque na imagem para marcar as regiões que conseguiu observar. As linhas tracejadas separam as regiões. As cores indicam apenas seleção. Não marque regiões ausentes.</p>
                             <div id="ps-mapa-inspecao" class="ps-mapa-host"></div>
                             <details class="ps-regioes-lista"><summary>Selecionar por lista</summary>
                             <div data-regioes-lado="direito"><h4>Pé direito</h4><div class="ps-regioes-opcoes"><label><input type="checkbox" name="regiao_pe" value="dedos_direito" data-lado="direito"> Dedos</label><label><input type="checkbox" name="regiao_pe" value="planta_direita" data-lado="direito"> Planta do pé</label><label><input type="checkbox" name="regiao_pe" value="calcanhar_direito" data-lado="direito"> Calcanhar</label><label><input type="checkbox" name="regiao_pe" value="entre_dedos_direito" data-lado="direito"> Entre os dedos</label><label><input type="checkbox" name="regiao_pe" value="dorso_direito" data-lado="direito"> Dorso do pé</label></div></div>
@@ -1027,7 +1027,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <script src="js/config.js"></script>
 <script src="js/sessao.js?rev=57"></script>
 <script src="js/perfil.js?rev=41"></script>
-<script src="js/amputacao.js?rev=60"></script>
+<script src="js/amputacao.js?rev=65"></script>
 <script src="js/cuidador.js?rev=60"></script>
 <script src="js/push-cuidado.js?rev=56"></script>
 <script src="js/foto-captura.js?rev=62"></script>
@@ -1036,7 +1036,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <script src="js/narracao-auxiliar.js?rev=50"></script><script src="js/orientacoes.js?rev=48"></script>
 <script src="js/foto.js?rev=53"></script>
 <script src="js/foto-interface.js?rev=53"></script>
-<script src="js/mapa-pe.js?rev=62"></script>
+<script src="js/mapa-pe.js?rev=65"></script>
 
 <script src="js/calendario.js"></script>
 <script src="js/sandrinha.js?rev=helena50"></script>
