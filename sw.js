@@ -14,7 +14,8 @@ self.addEventListener("fetch",event=>{
   if(r.method!=="GET"||r.mode!=="navigate")return;
   const scope=new URL(self.registration.scope),url=new URL(r.url);
   if(url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
-  event.respondWith(fetch(r).catch(async()=>{
+  // Sempre consulta a rede em navegações; não reutiliza HTML antigo do cache HTTP local.
+  event.respondWith(fetch(r,{cache:"no-store"}).catch(async()=>{
     const cache=await caches.open(CACHE_NAME);
     return await cache.match(OFFLINE_URL)||new Response("Sem conexão. Conecte-se à internet e tente novamente.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}});
   }));
@@ -28,16 +29,21 @@ self.addEventListener("notificationclick",event=>{
   event.waitUntil((async()=>{
     const base=new URL(self.registration.scope);
     const pages=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    const allowed=["dashboard.html","profissional.html","cuidador.html","index.html"];
+    const route=event.notification.tag==="ps-atualizacao-app"&&allowed.includes(event.notification.data?.page)?event.notification.data.page:"index.html";
+    const target=new URL(route,base);
     for(const client of pages){
       const url=new URL(client.url);
-      if(url.origin===base.origin&&
-        (url.pathname===new URL("dashboard.html",base).pathname||
-         url.pathname===new URL("index.html",base).pathname||
-         url.pathname===base.pathname)&&typeof client.focus==="function"){
-        return client.focus();
+      if(url.origin===base.origin&&url.pathname===target.pathname&&typeof client.focus==="function")return client.focus();
+    }
+    // Lembretes antigos continuam podendo focar o painel de paciente.
+    if(event.notification.tag==="ps-lembrete-sandrinha"){
+      for(const client of pages){
+        const url=new URL(client.url);
+        if(url.origin===base.origin&&(url.pathname===new URL("dashboard.html",base).pathname||url.pathname===base.pathname)&&typeof client.focus==="function")return client.focus();
       }
     }
-    return self.clients.openWindow(new URL("index.html",base).href);
+    return self.clients.openWindow(target.href);
   })());
 });
 

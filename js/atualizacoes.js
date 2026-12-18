@@ -12,6 +12,8 @@
  const perm=document.getElementById("ps-update-permission");
  const checkBtn=document.getElementById("ps-update-check");
  const toggle=document.getElementById("ps-update-toggle");
+ const page=new URL(location.href).pathname.split("/").pop();
+ const notificationPage=["profissional.html","dashboard.html","cuidador.html","index.html"].includes(page)?page:"index.html";
  const pref="ps-app-update-notify-v1",seenKey="ps-app-version-seen-v1",notifiedKey="ps-app-version-notified-v1";
  const memory=new Map();
  function get(k){try{return localStorage.getItem(k)??memory.get(k)??null;}catch{return memory.get(k)??null;}}
@@ -40,7 +42,7 @@
      if(!registration?.active||!enabled()||Number(get(notifiedKey)||0)>=revision)return;
      const title=installed?"Passo Seguro atualizado":"Nova atualização do Passo Seguro";
      const body=installed?"Uma nova versão está disponível neste dispositivo.":"Abra o aplicativo e toque em Atualizar quando terminar seus registros.";
-     await registration.showNotification(title,{body,icon:new URL("assets/icones/passo-seguro-v2-192.png",location.href).href,tag:"ps-atualizacao-app",renotify:false});
+     await registration.showNotification(title,{body,icon:new URL("assets/icones/passo-seguro-v2-192.png",location.href).href,tag:"ps-atualizacao-app",renotify:false,data:{page:notificationPage}});
      put(notifiedKey,revision);
    }catch{/* A mensagem no aplicativo permanece disponível. */}
  }
@@ -50,6 +52,7 @@
    if(manual)status.textContent="Verificando atualização…";
    try{
      const endpoint=new URL("versao-app.json",location.href);
+     endpoint.searchParams.set("v",String(Date.now()));
      const response=await fetch(endpoint,{cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"});
      if(!response.ok)throw Error("Versão indisponível");
      const data=await response.json();
@@ -69,9 +72,10 @@
  }
  apply.onclick=()=>{
    if(remote<=build)return;
-   if(!window.confirm("Atualizar o aplicativo agora? Salve qualquer inspeção em andamento antes de continuar."))return;
+   if(!window.confirm("Atualizar o aplicativo agora? Salve qualquer registro em andamento antes de continuar."))return;
    const url=new URL(location.href);
    url.searchParams.set("atualizacao",String(remote));
+   url.searchParams.set("ps-cache",String(Date.now()));
    // Preserva âncora e sessão; não recarrega quando o usuário não confirma.
    location.replace(url.href);
  };
@@ -91,6 +95,8 @@
  checkBtn.onclick=()=>check(true);
  sync();check();
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync();check();}});
- window.addEventListener("pageshow",e=>{if(e.persisted){sync();check();}});
- setInterval(()=>{if(!document.hidden)check();},5*60*1000);
+ window.addEventListener("pageshow",()=>{if(!document.hidden){sync();check();}});
+ window.addEventListener("focus",()=>{if(!document.hidden){sync();check();}});
+ window.addEventListener("online",()=>{if(!document.hidden)check();});
+ setInterval(()=>{if(!document.hidden)check();},2*60*1000);
 })();

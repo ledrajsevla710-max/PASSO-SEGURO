@@ -17,24 +17,24 @@ test("localizador usa categorias, consulta manual codificada e retorno ao painel
  for(const a of manual){const u=new URL(a.href);assert.equal(u.hostname,"www.google.com");assert.match(u.searchParams.get("query"),/Cidade & bairro <teste>/);assert.equal([...u.searchParams.keys()].length,2);}
  assert.match(read("unidades.html"),/href="tel:192"/);assert.match(read("unidades.html"),/estabelecimentos\.saude\.gov\.br/);assert.doesNotMatch(read("js/unidades.js"),/geolocation|localStorage|fetch\(/);
 });
-function updates({revision=62,permission="default",optin=false}={}){
+function updates({revision=62,permission="default",optin=false,page="dashboard.html#inspecao"}={}){
  const settings=el({psUpdate:"61"}),map=Object.fromEntries(["ps-update-banner","ps-update-message","ps-update-apply","ps-update-status","ps-update-permission","ps-update-check","ps-update-toggle"].map(k=>[k,el()]));
  const notifications=[],fetches=[],replaced=[],ls=storage();let permCalls=0,confirmed=false;
  if(optin)ls.setItem("ps-app-update-notify-v1","1");
  const notification={permission,async requestPermission(){permCalls++;this.permission="granted";return "granted"}};
- const window={Notification:notification,isSecureContext:true,confirm:()=>confirmed,addEventListener(){}};
+ const listeners={};const window={Notification:notification,isSecureContext:true,confirm:()=>confirmed,addEventListener:(name,fn)=>listeners[name]=fn};
  const navigator={serviceWorker:{getRegistration:async()=>({active:true,showNotification:async(...args)=>notifications.push(args),getNotifications:async()=>[]})}};
  const document={querySelector:()=>settings,getElementById:id=>map[id],addEventListener(){},hidden:false};
- const location={href:"https://example.test/PASSO-SEGURO/dashboard.html#inspecao",replace:url=>replaced.push(url)};
+ const location={href:"https://example.test/PASSO-SEGURO/"+page,replace:url=>replaced.push(url)};
  const fetch=async(url,opt)=>{fetches.push([url.href,opt]);return {ok:true,json:async()=>({revisao:revision})};};
  vm.runInNewContext(read("js/atualizacoes.js"),{document,window,navigator,location,fetch,URL,localStorage:ls,setInterval(){}});
- return {map,notifications,fetches,replaced,ls,count:()=>permCalls,confirm:()=>{confirmed=true}};
+ return {map,notifications,fetches,replaced,ls,listeners,count:()=>permCalls,confirm:()=>{confirmed=true}};
 }
 test("verifica atualização sem recarregar ou pedir permissão automaticamente",async()=>{
  const x=updates();await tick();assert.equal(x.count(),0);assert.equal(x.notifications.length,0);assert.equal(x.map["ps-update-banner"].hidden,false);
- assert.equal(x.fetches[0][0],"https://example.test/PASSO-SEGURO/versao-app.json");assert.equal(x.fetches[0][1].cache,"no-store");
+ const endpoint=new URL(x.fetches[0][0]);assert.equal(endpoint.pathname,"/PASSO-SEGURO/versao-app.json");assert.ok(endpoint.searchParams.has("v"));assert.equal(x.fetches[0][1].cache,"no-store");
  x.map["ps-update-apply"].onclick();assert.equal(x.replaced.length,0);
- x.confirm();x.map["ps-update-apply"].onclick();assert.equal(new URL(x.replaced[0]).hash,"#inspecao");assert.equal(new URL(x.replaced[0]).searchParams.get("atualizacao"),"62");
+ x.confirm();x.map["ps-update-apply"].onclick();assert.equal(new URL(x.replaced[0]).hash,"#inspecao");assert.equal(new URL(x.replaced[0]).searchParams.get("atualizacao"),"62");assert.ok(new URL(x.replaced[0]).searchParams.has("ps-cache"));
 });
 test("avisos de atualização opt-in, sem repetição e sem dados de saúde",async()=>{
  const x=updates();await tick();await x.map["ps-update-toggle"].onclick();
@@ -71,6 +71,24 @@ test("agenda gera ICS privado, recorrência diária e alarme sem dados pessoais"
 });
 test("dashboard e página pública expõem localizador e lembrete; a revisão é consistente",()=>{
  const dash=read("dashboard.html"),home=read("index.html"),release=JSON.parse(read("versao-app.json"));
- assert.equal(release.revisao,66);assert.match(dash,/data-ps-update="66"/);assert.match(dash,/id="ps-reminder-settings"/);assert.doesNotMatch(dash,/href="unidades.html/);assert.match(home,/href="unidades.html"/);
+ assert.equal(release.revisao,67);assert.match(dash,/data-ps-update="67"/);assert.match(dash,/id="ps-reminder-settings"/);assert.doesNotMatch(dash,/href="unidades.html/);assert.match(home,/href="unidades.html"/);
  assert.match(read("sw.js"),/\["ps-atualizacao-app","ps-lembrete-sandrinha"\]/);
+});
+
+test("painel profissional verifica versão ao abrir e retornar, avisa apenas com autorização e preserva a rota",async()=>{
+ const x=updates({page:"profissional.html",permission:"granted",optin:true});
+ await tick();assert.equal(x.count(),0);assert.equal(x.notifications.length,1);
+ assert.equal(x.notifications[0][1].data.page,"profissional.html");
+ assert.equal(x.map["ps-update-banner"].hidden,false);
+ x.listeners.focus();await tick();assert.ok(x.fetches.length>1);assert.equal(x.notifications.length,1);
+ x.confirm();x.map["ps-update-apply"].onclick();assert.equal(new URL(x.replaced[0]).pathname,"/PASSO-SEGURO/profissional.html");
+ const p=read("profissional.html");assert.match(p,/data-ps-update="67"/);assert.match(p,/js\/atualizacoes\.js\?rev=67/);assert.match(p,/id="ps-update-banner"/);assert.match(p,/Versão 67/);
+});
+test("notificação abre o painel profissional, não desvia para o paciente e rejeita destino arbitrário",async()=>{
+ const events={},opened=[],focused=[];
+ const self={registration:{scope:"https://example.test/PASSO-SEGURO/"},addEventListener:(n,f)=>(events[n]??=[]).push(f),clients:{matchAll:async()=>[{url:"https://example.test/PASSO-SEGURO/dashboard.html",focus:async()=>focused.push("paciente")},{url:"https://example.test/PASSO-SEGURO/profissional.html",focus:async()=>focused.push("profissional")}],openWindow:async url=>opened.push(url)}};
+ vm.runInNewContext(read("sw.js"),{self,URL});
+ async function click(page){let wait;const evt={notification:{tag:"ps-atualizacao-app",data:{page},close(){}},waitUntil:p=>wait=p};for(const fn of events.notificationclick)fn(evt);await wait;}
+ await click("profissional.html");assert.deepEqual(focused,["profissional"]);assert.deepEqual(opened,[]);
+ await click("https://outside.example/");assert.deepEqual(opened,["https://example.test/PASSO-SEGURO/index.html"]);
 });

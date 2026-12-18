@@ -60,7 +60,7 @@
     // O service worker trata apenas a página genérica de falta de conexão.
     if("serviceWorker" in navigator&&window.isSecureContext){
       const base=document.querySelector('link[rel="manifest"]')?.href;
-      if(base)navigator.serviceWorker.register(new URL("sw.js",base),{scope:new URL("./",base).href}).catch(e=>console.warn("PASSO SEGURO: instalação web",e));
+      if(base)navigator.serviceWorker.register(new URL("sw.js",base),{scope:new URL("./",base).href,updateViaCache:"none"}).catch(e=>console.warn("PASSO SEGURO: instalação web",e));
     }
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();

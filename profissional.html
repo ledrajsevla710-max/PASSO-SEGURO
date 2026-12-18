@@ -24,7 +24,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="css/instalacao.css?rev=51">
   <link rel="stylesheet" href="css/fotografias.css?rev=53">
-  <script src="js/instalacao.js?rev=51" defer></script>
+  <link rel="stylesheet" href="css/atualizacoes.css?rev=67">
+  <script src="js/atualizacoes.js?rev=67" defer></script>
+  <script src="js/instalacao.js?rev=67" defer></script>
 <link rel="stylesheet" href="css/amputacao.css?rev=66">
 <link rel="stylesheet" href="css/profissional-compacto.css?rev=66">
 <link rel="stylesheet" href="css/sessao.css?rev=57"></head>
@@ -223,6 +225,7 @@
 
 
             <div class="conteudo-paginas">
+<div id="ps-update-banner" hidden><p id="ps-update-message" role="status" aria-live="polite"></p><button type="button" id="ps-update-apply" class="botao-profissional">Atualizar aplicativo</button></div>
 
 
                 <!-- =================================
@@ -679,6 +682,16 @@
                         </form>
 
                     </div>
+                    <section class="card-profissional ps-update-settings" data-ps-update="67" aria-labelledby="ps-update-title">
+                        <h2 id="ps-update-title">Atualizações do aplicativo</h2>
+                        <p>Versão 67</p>
+                        <p id="ps-update-permission"></p>
+                        <div class="ps-update-actions">
+                            <button type="button" class="ps-vinculo-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button>
+                            <button type="button" class="botao-profissional" id="ps-update-check">Verificar atualização</button>
+                        </div>
+                        <p id="ps-update-status" role="status" aria-live="polite"></p>
+                    </section>
 
                 </section>
 
@@ -694,7 +707,7 @@
 <div data-ps-install hidden></div>
 
                 <p>
-                    Passo Seguro — Ambiente profissional.
+                    Passo Seguro — Ambiente profissional · Versão 67.
                 </p>
 
                 <p>

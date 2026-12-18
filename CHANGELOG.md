@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-17 — Atualização do aplicativo (revisão 67)
+- Verificação de versão e avisos optativos também no painel profissional, com versão visível no perfil e botão de atualização após salvar registros.
+- Consulta de versão com identificador de requisição exclusivo e verificação ao voltar ao aplicativo; navegações consultam a rede sem reutilizar o HTML do cache HTTP local.
+- A notificação de atualização abre ou focaliza o painel de origem. Não há recarregamento automático, nem aviso em segundo plano garantido sem serviço de push de versão.
+- Nenhum dado de saúde, credencial ou página autenticada armazenado pelo service worker. Nenhuma alteração de banco de dados.
+
 ## 2026-12-17 — Painel profissional e Sandrinha (revisão 66)
 - Referência anatômica realista lateral para níveis transversais e dorsal para marcações longitudinais (pododáctilos e raios), com lateralidade e inserção explícita da localização no detalhamento. As linhas são aproximadas e não determinam a classificação clínica.
 - Painel profissional compacto e responsivo, priorizando vínculos autorizados, busca e ações de acompanhamento.
