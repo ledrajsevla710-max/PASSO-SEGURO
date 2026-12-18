@@ -59,7 +59,9 @@ function profissional(db,root){
  const assistente=window.PassoSeguroSandrinhaProfissional?.mount(form,obs,()=>{
   if(!active||!report||report.id!==selector.value||form.hidden)return null;
   const current=f.get(),atual=current.p_situacao==="nao_sei"?"":resumo({situacao:current.p_situacao,lado:current.p_lado,nivel:current.p_nivel,localizacao:current.p_localizacao});
-  return {id:report.id,relato:report.relato?resumo(report.relato):"",anterior:report.anterior?new Date(report.anterior.registrado_em).toLocaleDateString("pt-BR")+" — "+resumo(report.anterior):"",atual,observacoes:obs.value.trim(),retorno:retorno.value?retorno.value.split("-").reverse().join("/"):"",campos:{situacao:current.p_situacao,lado:current.p_lado,nivel:current.p_nivel,localizacao:current.p_localizacao},historico:report.historico,inspecoes:report.inspecoes};
+  const prev=report.anterior, classificacaoAlterada=!!prev&&(current.p_situacao!==prev.situacao||(current.p_situacao==="sim"&&(current.p_lado!==prev.lado||current.p_nivel!==prev.nivel)));
+  const classificacaoAtual=current.p_situacao==="nao_sei"?"":resumo({situacao:current.p_situacao,lado:current.p_lado,nivel:current.p_nivel});
+  return {id:report.id,relato:report.relato?resumo(report.relato):"",anterior:prev?new Date(prev.registrado_em).toLocaleDateString("pt-BR")+" — "+resumo(prev):"",atual,classificacaoAtual,classificacaoAlterada,observacoes:obs.value.trim(),retorno:retorno.value?retorno.value.split("-").reverse().join("/"):"",campos:{situacao:current.p_situacao,lado:current.p_lado,nivel:current.p_nivel,localizacao:current.p_localizacao},historico:report.historico,inspecoes:report.inspecoes};
  });
  const retorno=field(form,"Data sugerida de retorno (opcional)",null,"date");
  form.addEventListener("input",()=>assistente?.refresh());

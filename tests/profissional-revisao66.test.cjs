@@ -58,19 +58,19 @@ test('Sandrinha gera rascunho apenas a partir dos dados existentes, valida mudan
  const w=boot('js/sandrinha-profissional.js'),host=new El(),obs=new El('textarea');let context={id:'a',relato:'Sim — direito — relato inicial',anterior:'16/12/2026 — nível informado',atual:'Sim — direito — nível não definido',observacoes:'Observação escrita'};
  const api=w.PassoSeguroSandrinhaProfissional.mount(host,obs,()=>context);
  get(host,'Gerar sugestão de acompanhamento').onclick();
- const preview=walk(host).find(x=>x.tag==='textarea');assert.match(preview.value,/Relato informado pelo paciente/);assert.match(preview.value,/histórico, não avaliação atual/);assert.match(preview.value,/Observação escrita/);assert.equal(obs.value,'');assert.doesNotMatch(preview.value,/diagnóstico|tratamento|infecção/i);
+ const preview=walk(host).find(x=>x.tag==='textarea');assert.match(preview.value,/Último atendimento registrado: 16\/12\/2026/);assert.doesNotMatch(preview.value,/relato inicial|nível informado/);assert.match(preview.value,/Observação escrita/);assert.equal(obs.value,'');assert.doesNotMatch(preview.value,/diagnóstico|tratamento|infecção/i);
  preview.value='Texto revisto pelo profissional';get(host,'Validar e inserir no rascunho').onclick();assert.equal(obs.value,'Texto revisto pelo profissional');assert.equal(preview.value,'');
  get(host,'Gerar sugestão de acompanhamento').onclick();context={...context,id:'b'};get(host,'Validar e inserir no rascunho').onclick();assert.equal(obs.value,'Texto revisto pelo profissional');api.reset();assert.equal(preview.value,'');
  assert.doesNotMatch(fs.readFileSync('js/sandrinha-profissional.js','utf8'),/\b(fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|supabase)\b/);
- const p=fs.readFileSync('profissional.html','utf8'),d=fs.readFileSync('dashboard.html','utf8');assert.match(p,/sandrinha-profissional.js\?rev=70/);assert.doesNotMatch(d,/sandrinha-profissional.js/);
+ const p=fs.readFileSync('profissional.html','utf8'),d=fs.readFileSync('dashboard.html','utf8');assert.match(p,/sandrinha-profissional.js\?rev=71/);assert.doesNotMatch(d,/sandrinha-profissional.js/);
 });
 
 test('Sandrinha SOAP separa relato e dados pré-carregados de achados, aponta pendências documentais e resume apenas registros disponíveis',()=>{
  const {PassoSeguroSandrinhaProfissional:api}=boot('js/sandrinha-profissional.js');
  const context={relato:'Relato de amputação',atual:'Dados ainda a confirmar',observacoes:'Observações originais',retorno:'20/12/2026',campos:{situacao:'sim',lado:'nao_sei',nivel:'nao_sei',localizacao:''},historico:[{data:'17/12/2026',resumo:'Registro 3'},{data:'16/12/2026',resumo:'Registro 2'},{data:'15/12/2026',resumo:'Registro 1'},{data:'14/12/2026',resumo:'Registro 0'}]};
- const soap=api.soap(context);assert.match(soap,/S — Subjetivo\nRelato registrado no perfil do paciente: Relato de amputação/);
- assert.match(soap,/O — Objetivo\n\nA — Avaliação\n\nP — Plano\nRetorno informado no formulário: 20\/12\/2026/);
- assert.match(soap,/Dados do formulário a conferir: Dados ainda a confirmar/);
+ const soap=api.soap(context);assert.match(soap,/S — Subjetivo/);assert.doesNotMatch(soap,/Relato de amputação/);
+ assert.match(soap,/O — Objetivo\n\nA — Avaliação\n\nP — Plano\nRetorno informado: 20\/12\/2026/);
+ assert.match(soap,/Último atendimento registrado: 17\/12\/2026/);assert.doesNotMatch(soap,/Dados ainda a confirmar/);
  assert.match(soap,/Observações já digitadas.*Observações originais/);
  assert.equal(api.pending(context).length,3);assert.equal(api.summary(context).count,4);assert.equal(api.summary(context).recent.length,3);
  assert.equal(api.pending({...context,campos:{situacao:'nao'}}).length,0);
@@ -100,10 +100,22 @@ test('Sandrinha preserva texto acima do limite, sem truncar nem salvar, e evita 
 test('Sandrinha sugere pontos proporcionais aos registros de inspeção sem diagnóstico ou prescrição',()=>{
  const {PassoSeguroSandrinhaProfissional:api}=boot('js/sandrinha-profissional.js');
  const context={relato:'Amputação relatada',atual:'Nível registrado',campos:{situacao:'sim'},inspecoes:{estado:'disponivel',total:2,alteracoes:1,registros:[{data:'17/12/2026',alteracao:true,trecho:'Observação relatada'},{data:'16/12/2026',alteracao:false,trecho:'Cobertura parcial'}]}};
- const text=api.draft(context);assert.match(text,/Inspeções compartilhadas consultadas: 2; 1 com alteração relatada/);
- assert.match(text,/Sugestão de acompanhamento/);assert.match(text,/Revisar os relatos de alteração/);
- assert.match(text,/sem alteração relatada \(não confirma normalidade\)/);assert.match(text,/Trecho do registro: Observação relatada/);
- assert.match(api.soap(context),/P — Plano\nSugestão de acompanhamento/);
- assert.match(api.suggestions({inspecoes:{estado:'disponivel',total:2,alteracoes:0}}),/sem concluir normalidade/);
- assert.match(api.inspectionText({inspecoes:{estado:'indisponivel'}}),/consulta indisponível/);
+ const text=api.draft(context);assert.match(text,/Inspeções consultadas: 2, 1 com alteração relatada/);
+ assert.match(text,/Acompanhamento sugerido/);assert.match(text,/Revisar as alterações relatadas/);
+ assert.doesNotMatch(text,/Observação relatada|Cobertura parcial/);
+ assert.match(api.soap(context),/P — Plano\nAcompanhamento sugerido/);
+ assert.match(api.suggestions({inspecoes:{estado:'disponivel',total:2,alteracoes:0}}),/Conferir as regiões observadas/);
+ assert.match(api.inspectionText({inspecoes:{estado:'indisponivel'}}),/indisponíveis nesta consulta/);
+ const host=new El(),obs=new El('textarea'),ui=api.mount(host,obs,()=>context);ui.refresh();
+ assert.ok(walk(host).some(n=>n.textContent.includes("Trecho: Observação relatada")));
+ assert.ok(walk(host).some(n=>n.textContent.includes("sem alteração relatada (não confirma normalidade)")));
+});
+test('Sandrinha mantém rascunho conciso com histórico longo e aponta divergência sem copiar marcações anteriores',()=>{
+ const {PassoSeguroSandrinhaProfissional:api}=boot('js/sandrinha-profissional.js');
+ const context={relato:'Relato longo '.repeat(100),anterior:'17/12/2026 — classificação anterior '+ 'detalhes '.repeat(80),atual:'Dados atuais '+ 'regiões '.repeat(80),historico:[{data:'17/12/2026',resumo:'Descrição longa '.repeat(100)}],classificacaoAtual:'Classificação atual',classificacaoAlterada:true,inspecoes:{estado:'disponivel',total:11,alteracoes:11,registros:[{data:'17/12/2026',alteracao:true,trecho:'Trecho detalhado '.repeat(100)}]}};
+ const text=api.draft(context);
+ assert.ok(text.length<650);assert.match(text,/Último atendimento registrado: 17\/12\/2026/);assert.match(text,/11 com alteração relatada/);
+ assert.match(text,/Diverge do registro anterior/);assert.doesNotMatch(text,/Descrição longa|Trecho detalhado|Relato longo|regiões regiões/);
+ assert.ok(api.pending(context).some(t=>t.includes("diverge")));
+ const unchanged=api.draft({...context,classificacaoAlterada:false});assert.doesNotMatch(unchanged,/Classificação atual|Diverge/);
 });

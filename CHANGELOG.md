@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 2026-12-17 — Sandrinha concisa (revisão 71)
+- Rascunho breve com a data do último atendimento, contagem das inspeções compartilhadas e proposta documental de acompanhamento, sem transcrever a anatomia ou descrições de regiões repetidamente.
+- Mantém os detalhes consultáveis separadamente e as observações digitadas integralmente. Indica divergência da classificação atual em relação à anterior para conferência, sem mudar ou excluir histórico.
+
 ## 2026-12-17 — Continuidade no acompanhamento e avisos (revisão 70)
 - Última classificação anatômica profissional recuperada automaticamente, com indicação de origem e conferência; observações e retorno anteriores não são copiados.
 - Sandrinha incorpora inspeções autorizadas do paciente selecionado e sugere pontos documentais de acompanhamento para validação profissional. Não analisa imagens nem indica tratamento.
