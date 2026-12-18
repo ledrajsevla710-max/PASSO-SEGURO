@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 2026-12-17 — Apresentação e primeiros passos (revisão 72)
+- Página pública com ações de acesso, cadastro e instalação, galeria horizontal de sete prévias ilustrativas baseadas nas telas e elementos existentes do aplicativo, sem dados de pacientes.
+- Tutorial de cadastro, inspeção, fotografia opcional, revisão, histórico e orientações, acessível sem entrar na conta.
+- Sem alteração da voz da Sandrinha, autenticação, dados clínicos ou funções dos painéis.
+
 ## 2026-12-17 — Sandrinha concisa (revisão 71)
 - Rascunho breve com a data do último atendimento, contagem das inspeções compartilhadas e proposta documental de acompanhamento, sem transcrever a anatomia ou descrições de regiões repetidamente.
 - Mantém os detalhes consultáveis separadamente e as observações digitadas integralmente. Indica divergência da classificação atual em relação à anterior para conferência, sem mudar ou excluir histórico.

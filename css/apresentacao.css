@@ -1,0 +1,50 @@
+/* Apresentação pública, independente dos painéis autenticados. */
+body{background:#eef6f3;color:#173d36;font-family:system-ui,sans-serif}
+.header-app{background:#14675f;color:#fff}
+.header-app h1,.header-app .subtitulo{color:#fff}
+main>.container{max-width:1080px}
+main>.container>.card{border:1px solid #cde2da;border-radius:18px;box-shadow:0 3px 12px #174b4010}
+.ps-apresentacao-hero{display:grid;grid-template-columns:minmax(130px,210px) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,36px);padding:clamp(20px,4vw,36px)}
+.ps-apresentacao-personagem{display:flex;align-items:center;justify-content:center;background:#edf7f1;border-radius:24px;min-width:0;aspect-ratio:1}
+.ps-apresentacao-personagem img{width:100%;height:auto;max-width:220px;object-fit:contain}
+.ps-apresentacao-copy h2{font-size:clamp(1.6rem,4vw,2.35rem);line-height:1.18;letter-spacing:-.025em;color:#104d47;margin:0 0 12px}
+.ps-apresentacao-copy p{color:#385951;line-height:1.6;max-width:59ch}
+.ps-apresentacao-acoes{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 5px}
+.ps-apresentacao-acoes .btn{flex:1 1 132px;text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center}
+.ps-apresentacao-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:#14675f;text-decoration:underline;text-underline-offset:4px}
+#ps-retomar-status:empty{display:none}
+.ps-apresentacao-galeria,.ps-tutorial{padding:clamp(16px,3vw,28px)}
+.ps-galeria-cabecalho{display:flex;align-items:start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ps-galeria-cabecalho h2,.ps-tutorial h2{font-size:clamp(1.35rem,3vw,1.7rem);color:#104d47;margin:0 0 7px}
+.ps-galeria-cabecalho p{line-height:1.5;margin:0;color:#48665e}
+.ps-galeria-controles{display:flex;gap:7px;flex:none}
+.ps-galeria-controles[hidden],.ps-galeria-posicao[hidden]{display:none!important}
+.ps-galeria-controles button{font:inherit;font-size:1.7rem;font-weight:600;color:#104d47;width:44px;height:44px;border:1px solid #a7c6b8;background:#f2f9f5;border-radius:10px;cursor:pointer;line-height:1}
+.ps-galeria-controles button:disabled{opacity:.38;cursor:default}
+.ps-telas{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-color:#83ad9e #ebf4ef;padding:2px 2px 12px;overscroll-behavior-x:contain}
+.ps-telas figure{flex:0 0 clamp(205px,30%,255px);min-width:0;scroll-snap-align:start;margin:0}
+.ps-telas a{display:block;border-radius:15px;border:1px solid #c8dcd3;overflow:hidden;background:#eef6f3;text-decoration:none}
+.ps-telas a img{display:block;width:100%;height:auto;aspect-ratio:660/1185;object-fit:contain}
+.ps-telas figcaption{font-size:.92rem;font-weight:700;color:#174b40;line-height:1.25;margin:9px 2px 0;overflow-wrap:anywhere}
+.ps-galeria-posicao{margin:8px 0 0;color:#48665e;font-size:.86rem;font-variant-numeric:tabular-nums}
+.ps-tutorial-lista{list-style:none;padding:0;counter-reset:ps-passos;display:grid;grid-template-columns:1fr 1fr;gap:0 26px;margin:12px 0 16px}
+.ps-tutorial-lista li{display:grid;grid-template-columns:36px 1fr;gap:12px;padding:14px 0;border-top:1px solid #dcebe3;counter-increment:ps-passos;align-items:start}
+.ps-tutorial-lista li::before{content:counter(ps-passos);background:#e6f2eb;color:#14675f;border:1px solid #b7d6c8;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-weight:750}
+.ps-tutorial-lista h3{font-size:1.02rem;color:#104d47;margin:3px 0 5px;line-height:1.35}
+.ps-tutorial-lista p{font-size:.96rem;line-height:1.6;color:#385951;margin:0}
+.ps-tutorial-lista a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline}
+.ps-tutorial>.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.ps-apresentacao-hero a:focus-visible,.ps-telas:focus-visible,.ps-telas a:focus-visible,.ps-galeria-controles button:focus-visible,.ps-tutorial a:focus-visible{outline:3px solid #14675f;outline-offset:3px}
+@media(max-width:600px){
+ main>.container{padding-inline:12px}
+ .ps-apresentacao-hero{grid-template-columns:1fr;gap:12px;text-align:center}
+ .ps-apresentacao-personagem{width:112px;margin:auto;border-radius:18px}
+ .ps-apresentacao-copy h2{font-size:1.65rem;max-width:24ch;margin-inline:auto}
+ .ps-apresentacao-copy p{font-size:1rem}
+ .ps-apresentacao-acoes{margin-top:12px}
+ .ps-telas figure{flex-basis:min(74%,240px)}
+ .ps-tutorial-lista{grid-template-columns:1fr}
+ .ps-tutorial>.btn{width:100%}
+ .ps-galeria-cabecalho p{font-size:.92rem}
+}
+@media(max-width:360px){.ps-galeria-cabecalho{flex-direction:column}.ps-galeria-controles{align-self:end}.ps-apresentacao-acoes .btn{flex-basis:100%}}
