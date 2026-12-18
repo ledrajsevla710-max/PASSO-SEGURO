@@ -72,68 +72,65 @@ document.addEventListener("DOMContentLoaded",()=>{
  homeConsent?.addEventListener("click",()=>alterarConsentimento(true));
 
 
- // Resumo na página inicial: leitura apenas, com confirmação individual para cada vínculo.
+ // Convites na página inicial: só aparecem após confirmar a ausência de vínculo ativo.
+ // As permissões e o encerramento dos vínculos permanecem na página Equipe de saúde.
  const homeCard=document.getElementById("ps-integracao-equipe");
  const homeLinkStatus=document.getElementById("ps-vinculo-inicio-texto");
- const homeShareList=document.getElementById("ps-compartilhamento-inicio");
  const homeLinkAction=document.getElementById("ps-equipe-inicio-acao");
- let homeSeq=0,homeActive=false,sharing=false;
- function clearHome(){homeActive=false;++homeSeq;homeShareList?.replaceChildren();if(homeCard)homeCard.hidden=true;}
+ const caregiverCard=document.getElementById("ps-cuidador-inicio");
+ const caregiverStatus=document.getElementById("ps-cuidador-inicio-texto");
+ const caregiverAction=document.getElementById("ps-cuidador-inicio-acao");
+ let homeSeq=0,homeActive=false;
+ function clearHome(){homeActive=false;++homeSeq;if(homeCard)homeCard.hidden=true;if(caregiverCard)caregiverCard.hidden=true;}
+ caregiverAction?.addEventListener("click",()=>setTimeout(()=>{
+  const section=document.getElementById("ps-cuidador-paciente");
+  const heading=section?.querySelector("h3");
+  if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+  section?.scrollIntoView({block:"start"});
+ },0));
  async function consultarVinculosInicio(){
-  if(!homeActive||!homeLinkStatus||!homeShareList||sharing)return;
-  const n=++homeSeq;homeShareList.replaceChildren();homeLinkStatus.textContent="Consultando seus vínculos…";
+  if(!homeActive)return;
+  const n=++homeSeq;
+  const atual=()=>n===homeSeq&&homeActive;
   try{
    const {data:{user},error:ue}=await db.auth.getUser();if(ue||!user)throw Error();
-   const {data,error}=await db.from("vinculos_profissionais").select("id,status,iniciador_id").eq("paciente_id",user.id).order("created_at",{ascending:false}).limit(100);
-   if(error||!Array.isArray(data))throw Error();
-   if(n!==homeSeq||!homeActive)return;
-   const ativos=data.filter(v=>v.status==="ativo"),recebidos=data.filter(v=>v.status==="pendente"&&v.iniciador_id&&v.iniciador_id!==user.id),enviados=data.filter(v=>v.status==="pendente"&&!recebidos.includes(v));
-   const states=await Promise.all(ativos.map(async v=>{try{
-    const {data:estado,error}=await db.rpc("estado_fotos_vinculo",{p_id:v.id});
-    return {v,estado:error?null:estado};
-   }catch{return {v,estado:null};}}));
-   if(n!==homeSeq||!homeActive)return;
-   const pendentes=states.filter(({estado})=>estado?.disponivel&&(!estado.historico||!estado.autorizado));
-   const ok=states.filter(({estado})=>estado?.disponivel&&estado.historico&&estado.autorizado).length;
-   const desconhecidos=states.filter(({estado})=>!estado).length;
-   const indisponiveis=states.filter(({estado})=>estado&&!estado.disponivel).length;
-   // Aviso de início apenas enquanto houver vínculo ou autorização a conferir.
-   // A descoberta pública é opcional e não é exigida para manter o vínculo existente.
-   const concluido=ativos.length>0&&ok===ativos.length&&recebidos.length===0&&enviados.length===0&&data.length<100;
-   if(homeCard)homeCard.hidden=concluido;
-   const messages=[];
-   if(recebidos.length)messages.push(recebidos.length+(recebidos.length===1?" solicitação recebida para você conferir.":" solicitações recebidas para você conferir."));
-   if(!ativos.length)messages.push(enviados.length?"Há solicitação enviada aguardando resposta.":"Você ainda não tem vínculo ativo. Encontre um profissional para solicitar acompanhamento.");
-   if(ativos.length)messages.push(ok+" de "+ativos.length+" vínculos ativos com histórico e fotos autorizados.");
-   if(pendentes.length)messages.push("Você pode autorizar o compartilhamento nos vínculos abaixo.");
-   if(desconhecidos||indisponiveis)messages.push("Há vínculos sem situação de compartilhamento confirmada; consulte a equipe.");
-   if(data.length>=100)messages.push("Consulta limitada aos 100 vínculos mais recentes.");
-   homeLinkStatus.textContent=messages.join(" ");
-   if(homeLinkAction)homeLinkAction.textContent=recebidos.length?"Ver solicitações e vínculos":ativos.length||enviados.length?"Gerenciar vínculos e autorizações":"Encontrar profissional";
-   for(const {v,estado} of pendentes){
-    const item=document.createElement("li"),name=document.createElement("strong"),info=document.createElement("p"),share=document.createElement("button");
-    name.textContent=estado.nome||"Profissional vinculado";
-    info.textContent=estado.historico?"Histórico autorizado. Fotos antigas ainda não incluídas.":"Histórico e fotos ainda não autorizados.";
-    share.type="button";share.className="btn-primary";share.textContent=estado.historico?"Incluir fotos antigas":"Compartilhar histórico e fotos";
-    share.addEventListener("click",async()=>{
-     if(sharing||n!==homeSeq||!homeActive)return;
-     const question=estado.historico?"Autorizar também as fotografias antigas para "+name.textContent+"? Você poderá interromper o compartilhamento.":"Autorizar "+name.textContent+" a consultar seu histórico de inspeções, fotografias e informações de acompanhamento salvas no perfil? Você poderá revogar esta autorização.";
-     if(!window.confirm(question))return;
-     sharing=true;share.disabled=true;
+   if(!atual())return;
+   await Promise.all([
+    (async()=>{
      try{
-      const {error}=await db.rpc("autorizar_historico_e_fotos",{p_id:v.id,p_autorizar:true});
-      if(error)throw Error();
-      sharing=false;
-      if(homeActive)await consultarVinculosInicio();
-     }catch{sharing=false;if(n===homeSeq&&homeActive){homeLinkStatus.textContent="Não foi possível autorizar o compartilhamento. Tente novamente.";share.disabled=false;}else if(homeActive)await consultarVinculosInicio();}
-    });
-    item.append(name,info,share);homeShareList.append(item);
-   }
-  }catch{if(n===homeSeq&&homeActive){if(homeCard)homeCard.hidden=false;homeLinkStatus.textContent="Não foi possível consultar os vínculos. Abra a equipe de saúde para tentar novamente.";if(homeLinkAction)homeLinkAction.textContent="Gerenciar vínculos";}}
+      const {data:ativos,error}=await db.from("vinculos_profissionais").select("id").eq("paciente_id",user.id).eq("status","ativo").limit(1);
+      if(error||!Array.isArray(ativos))throw Error();
+      if(!atual())return;
+      if(ativos.length){if(homeCard)homeCard.hidden=true;return;}
+      const {data:pendentes,error:pe}=await db.from("vinculos_profissionais").select("iniciador_id").eq("paciente_id",user.id).eq("status","pendente").limit(100);
+      if(!atual())return;
+      const recebidos=!pe&&Array.isArray(pendentes)&&pendentes.some(v=>v.iniciador_id&&v.iniciador_id!==user.id);
+      const enviados=!pe&&Array.isArray(pendentes)&&pendentes.length>0;
+      if(homeLinkStatus)homeLinkStatus.textContent=recebidos?"Você recebeu uma solicitação de vínculo. Consulte e responda à sua equipe.":enviados?"Sua solicitação já foi enviada. Aguarde a resposta do profissional.":"Você ainda não possui profissional vinculado. Escolha um profissional de enfermagem e solicite acompanhamento.";
+      if(homeLinkAction)homeLinkAction.textContent=recebidos?"Ver solicitações":enviados?"Acompanhar solicitação":"Encontrar profissional";
+      if(homeCard)homeCard.hidden=false;
+     }catch{if(atual()&&homeCard)homeCard.hidden=true;}
+    })(),
+    (async()=>{
+     try{
+      const {data,error}=await db.rpc("ps_meu_cuidador");
+      if(error||!data)throw Error();
+      const convites=Array.isArray(data.convites)?data.convites:Object.prototype.hasOwnProperty.call(data,"convite")?(data.convite?[data.convite]:[]):null;
+      if(!convites||!convites.every(c=>c&&["ativo","pendente","expirado","encerrado"].includes(c.status)))throw Error();
+      if(!atual())return;
+      if(convites.some(c=>c.status==="ativo")){if(caregiverCard)caregiverCard.hidden=true;return;}
+      const pendente=convites.some(c=>c.status==="pendente");
+      if(caregiverStatus)caregiverStatus.textContent=pendente?"Seu convite aguarda aceitação. Envie-o à pessoa de confiança, se ainda não tiver feito isso.":"Se desejar, convide uma pessoa de confiança para ajudar a acompanhar sua rotina de inspeção dos pés.";
+      if(caregiverAction)caregiverAction.textContent=pendente?"Acompanhar convite":"Convidar cuidador";
+      if(caregiverCard)caregiverCard.hidden=false;
+     }catch{if(atual()&&caregiverCard)caregiverCard.hidden=true;}
+    })()
+   ]);
+  }catch{if(atual()){if(homeCard)homeCard.hidden=true;if(caregiverCard)caregiverCard.hidden=true;}}
  }
+ setInterval(()=>{if(homeActive&&!document.hidden)consultarVinculosInicio();},60000);
 
- 
- let entries=[],catalogVersion=0,ready=false;
+  let entries=[],catalogVersion=0,ready=false;
  const normalize=s=>String(s??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR");
  function render(){if(!ready)return;catalog.replaceChildren();const terms=normalize(search.value).trim().split(/\s+/).filter(Boolean);
  for(const p of entries.filter(p=>terms.every(t=>normalize([p.nome_exibicao,p.especialidade,p.cidade,p.uf].filter(Boolean).join(" ")).includes(t)))){
