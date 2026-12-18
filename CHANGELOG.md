@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 2026-12-18 — Tutorial somente antes do login (revisão 78)
+- Mantém o vídeo da Sandrinha exclusivamente na página pública; remove o player e seus recursos exclusivos do painel do paciente.
+- Preserva os demais tutoriais, a jornada educativa, áudios narrados, dados e funcionalidades existentes.
+
 ## 2026-12-18 — Tutorial em vídeo da Sandrinha (revisão 77)
 - Acrescenta o vídeo educativo fornecido pelo projeto à página pública e à página inicial do painel do paciente, sem remover tutoriais, galeria ou funcionalidades existentes.
 - Player MP4 responsivo, capa do próprio vídeo, controles nativos, sem reprodução automática e carregamento sob demanda. Pausa ao sair da área inicial do paciente.

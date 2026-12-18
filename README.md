@@ -4,7 +4,11 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
-## Versão atual — revisão 77 · 18/12/2026
+## Versão atual — revisão 78 · 18/12/2026
+
+- **Tutorial em vídeo da Sandrinha:** disponível exclusivamente na página inicial pública, antes do login. O painel do paciente permanece sem o vídeo, preservando a jornada educativa, a inspeção narrada e as demais funcionalidades. [Assistir ao vídeo na apresentação](https://ledrajsevla710-max.github.io/PASSO-SEGURO/#video-sandrinha).
+
+## Revisão 77 · 18/12/2026 (histórico)
 
 - **Tutorial em vídeo da Sandrinha:** vídeo educativo original de 1 minuto e 9 segundos, disponível na página pública e na área inicial do paciente. Formato MP4 vertical, controles de reprodução, sem reprodução automática, ilustrado pela própria Sandrinha. Complementa os tutoriais escritos e as telas demonstrativas existentes, sem substituí-los. [Assistir ao vídeo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/assets/videos/sandrinha-tutorial.mp4).
 - **Acessibilidade:** layout adaptado a celulares, controles nativos, compatibilidade com texto ampliado e alto contraste no painel. A reprodução é pausada ao mudar de módulo, evitando interferência com a inspeção narrada.
@@ -220,7 +224,7 @@ Esses mecanismos não equivalem a certificação de segurança ou conformidade i
 
 ## Estado do desenvolvimento
 
-**Atualização do repositório: 18/12/2026 — revisão técnica 77 (tutorial em vídeo da Sandrinha).** Revisão de áudio `sandrinha75`. As revisões técnicas não equivalem a uma versão clínica validada.
+**Atualização do repositório: 18/12/2026 — revisão técnica 78 (vídeo somente na apresentação pública).** Revisão de áudio `sandrinha75`. As revisões técnicas não equivalem a uma versão clínica validada.
 
 | Verificação recente | Estado |
 |---|---|
