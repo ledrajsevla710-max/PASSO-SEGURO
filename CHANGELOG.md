@@ -1,5 +1,12 @@
 # Histórico de alterações
 
+## 2026-12-17 — Painel profissional e Sandrinha (revisão 66)
+- Referência anatômica realista lateral para níveis transversais e dorsal para marcações longitudinais (pododáctilos e raios), com lateralidade e inserção explícita da localização no detalhamento. As linhas são aproximadas e não determinam a classificação clínica.
+- Painel profissional compacto e responsivo, priorizando vínculos autorizados, busca e ações de acompanhamento.
+- Correção ortográfica local ao completar palavras inequívocas, com opção de desfazer e revisão manual complementar.
+- Sandrinha profissional compõe um rascunho editável a partir do relato, histórico e campos digitados, sem análise de fotos, diagnóstico, inferência clínica ou envio de dados a terceiros. O profissional valida e registra.
+- Nenhuma alteração de políticas, tabelas ou registros existentes.
+
 ## 2026-12-17 — Inspeção anatômica e acompanhamento (revisão 65)
 - Vistas realistas originais de planta e dorso dos pés, com espelhamento por lateralidade, limites tracejados e cores distintas por região selecionada, mantendo a lista acessível e a seleção de fotografias.
 - Relato de amputação salvo no perfil pré-carrega os campos de revisão do profissional autorizado, mantendo o nível técnico inicialmente indefinido e sem registrar classificação automática.

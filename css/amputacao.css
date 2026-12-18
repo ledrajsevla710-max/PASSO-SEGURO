@@ -54,3 +54,55 @@
  #ps-acompanhamento-impressao article{border-bottom:1px solid #abc6bb;padding:8pt 0}
  #ps-acompanhamento-impressao .ps-impressao-avaliacao{break-inside:avoid}
 }
+
+/* Clinical workspace: realistic references, accessible controls and local draft assistant. */
+.pagina-profissional .ps-amputacao{padding:clamp(.8rem,2.5vw,1.15rem);min-width:0}
+.pagina-profissional .ps-amputacao label{font-size:.94rem;line-height:1.35}
+.pagina-profissional .ps-amputacao select,.pagina-profissional .ps-amputacao input,.pagina-profissional .ps-amputacao textarea{font-size:1rem;margin:.35rem 0 .65rem}
+.pagina-profissional .ps-mapa-amputacao{background:#f7fbf9;padding:.65rem;margin:.5rem 0 1rem}
+.ps-mapa-amputacao-grafico{max-width:none;background:white;border-radius:9px;overflow:hidden}
+.ps-mapa-amputacao-svg.ps-mapa-lateral{width:100%;max-height:none;display:block}
+.ps-mapa-amputacao-svg.ps-mapa-dorsal{width:min(100%,190px);height:auto;max-height:none;margin:auto}
+.ps-mapa-modos{display:grid;grid-template-columns:1fr 1.35fr;gap:.25rem;padding:.25rem;background:#e0eee9;border-radius:10px;margin:.35rem 0 .65rem}
+.ps-mapa-modos button,.ps-mapa-niveis button,.ps-mapa-raios button{border:1px solid #b7d3c9;background:white;color:#1c5146;border-radius:8px;font:inherit;font-weight:650;min-height:44px;padding:.45rem .35rem;margin:0!important;line-height:1.2}
+.ps-mapa-modos button[aria-pressed=true],.ps-mapa-niveis button[aria-pressed=true],.ps-mapa-raios button[aria-pressed=true]{background:#14675f;border-color:#14675f;color:#fff}
+.ps-mapa-niveis,.ps-mapa-raios{display:grid;gap:.35rem;margin:.65rem 0}
+.ps-mapa-niveis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ps-mapa-niveis button:first-child{grid-column:1/-1}
+.ps-mapa-raios{grid-template-columns:repeat(5,minmax(0,1fr))}
+.ps-amputacao-linhas path{stroke:#fff;stroke-width:13;stroke-dasharray:24 17;stroke-linecap:round;filter:drop-shadow(0 2px 3px #263b35)}
+.ps-amputacao-linhas path.ps-zona-ativa{fill:none;stroke:#14675f;stroke-width:24;stroke-dasharray:24 14;filter:drop-shadow(0 0 3px white)}
+.ps-amputacao-lideres{fill:none;stroke:#315c51;stroke-width:6;stroke-linecap:round}
+.ps-amputacao-labels{font-family:system-ui,sans-serif;fill:#194f44;font-size:52px;font-weight:750;paint-order:stroke;stroke:#fff;stroke-width:8;stroke-linejoin:round}
+.ps-raio-linha{stroke:white;stroke-width:10;stroke-dasharray:19 13;stroke-linecap:round;filter:drop-shadow(0 0 2px #263b35)}
+.ps-raio-linha.ps-raio-ativo{stroke:#087d68;stroke-width:32;stroke-dasharray:19 10;filter:drop-shadow(0 0 3px white)}
+.ps-mapa-aux{font-size:.85rem;color:#45635b;line-height:1.4;margin:.4rem 0;text-align:left}
+.ps-mapa-aux:empty{display:none}
+.ps-mapa-amputacao figcaption{font-size:.8rem;line-height:1.4;margin-top:.45rem}
+.ps-sandrinha-prof{background:linear-gradient(145deg,#e9f6ee,#f5fbf8);border:1px solid #bad8cd;border-radius:14px;padding:.8rem;margin:.75rem 0}
+.ps-sandrinha-prof-header{display:flex;align-items:center;gap:.7rem;margin-bottom:.35rem}
+.ps-sandrinha-prof-header img{width:68px;height:76px;object-fit:contain;flex:0 0 68px}
+.ps-sandrinha-prof-header h4{font-size:1rem;line-height:1.3;margin:0;color:#124d43}
+.ps-sandrinha-prof-header p{margin:.2rem 0;font-size:.85rem;line-height:1.45;color:#365950}
+.ps-sandrinha-prof>button{width:100%;margin:.5rem 0 0!important}
+.ps-sandrinha-prof-draft{margin:.65rem 0;background:white;padding:.65rem;border:1px solid #c8ded6;border-radius:9px}
+.ps-sandrinha-prof-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.ps-sandrinha-prof-actions button{flex:1 1 10rem}
+.ps-sandrinha-prof-status{font-size:.85rem;margin:.45rem 0;color:#365950}
+.ps-sandrinha-prof-status:empty{display:none}
+.ps-revisor-clinico{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
+.ps-revisor-clinico .ps-revisor-status{flex:1 1 100%;margin:0}
+.ps-revisor-clinico .ps-revisor-proposta{flex:1 1 100%}
+.ps-revisor-clinico .ps-revisor-btn{min-height:40px;margin:0;font-size:.85rem;padding:.35rem .6rem}
+.ps-form-acompanhamento{margin:1rem 0;padding:1rem 0;border-top:1px solid #d2e2dc}
+.ps-historico-acompanhamento{margin-top:.75rem;border-top:1px solid #d2e2dc;padding-top:1rem}
+.ps-historico-acompanhamento:empty{display:none}
+@media(min-width:800px){.ps-mapa-niveis{grid-template-columns:repeat(3,minmax(0,1fr))}.ps-mapa-niveis button:first-child{grid-column:auto}}
+
+.ps-mapa-tipos-longitudinais{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.ps-mapa-tipos-longitudinais button:first-child{grid-column:auto}
+.ps-raio-numero{cursor:pointer;fill:#fff;stroke:#174b40;stroke-width:3}
+.ps-raio-numero text{fill:#174b40;stroke:none;font-size:28px;font-weight:800;text-anchor:middle;pointer-events:none}
+.ps-raio-numero.ps-raio-ativo{fill:#14675f;stroke:white}
+.ps-raio-numero.ps-raio-ativo text{fill:white}
+.ps-raio-linha{cursor:pointer}

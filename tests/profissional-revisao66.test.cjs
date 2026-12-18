@@ -1,0 +1,45 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+class El {
+ constructor(tag='div'){this.tag=tag;this.value='';this.children=[];this.hidden=false;this.disabled=false;this.textContent='';this.events={};this.dataset={};this.classes=new Set();this.classList={toggle:(k,v)=>{if(v)this.classes.add(k);else this.classes.delete(k)}};this.maxLength=2000;}
+ append(...items){this.children.push(...items)}
+ replaceChildren(...items){this.children=items}
+ addEventListener(n,f){(this.events[n]??=[]).push(f)}
+ setAttribute(n,v){this[n]=v}
+ querySelectorAll(){return []}
+ setSelectionRange(a,b){this.selectionStart=a;this.selectionEnd=b}
+ dispatchEvent(e){for(const f of this.events[e.type]||[])f(e)}
+}
+const walk=e=>[e,...e.children.flatMap(walk)];
+const get=(e,t)=>walk(e).find(x=>x.textContent===t);
+const boot=f=>{const window={};vm.runInNewContext(fs.readFileSync(f,'utf8'),{window,document:{createElement:t=>new El(t)},Event});return window;};
+test('mapa realista distingue vista lateral transversal de raios longitudinais, com seleção e lateralidade explícitas',()=>{
+ const w=boot('js/mapa-amputacao.js'),h=new El(),nivel=new El('select'),lado=new El('select'),local=new El('textarea');nivel.value='lisfranc';lado.value='direito';
+ const api=w.PassoSeguroMapaAmputacao.mount(h,nivel,lado,local);
+ const graphic=walk(h).find(x=>x.className==='ps-mapa-amputacao-grafico');assert.match(graphic.innerHTML,/pe-lateral-anatomico\.webp/);assert.match(graphic.innerHTML,/Lisfranc/);
+ get(h,'Longitudinal (vertical)').onclick();assert.match(graphic.innerHTML,/vista dorsal/i);assert.match(graphic.innerHTML,/scale\(-1 1\)/);
+ const type=get(h,'Raios');type.onclick();assert.equal(nivel.value,'raio');
+ get(h,'1º').onclick();get(h,'4º').onclick();const apply=get(h,'Inserir localização no registro');assert.equal(apply.disabled,false);apply.onclick();
+ assert.equal(local.value,'Raios selecionados: 1º, 4º — pé direito.');
+ lado.value='bilateral';api.sync();assert.equal(apply.disabled,true);const original=local.value;apply.onclick();assert.equal(local.value,original);
+ lado.value='esquerdo';api.sync();assert.doesNotMatch(graphic.innerHTML,/scale\(-1 1\)/);assert.equal(apply.disabled,true);api.reset();
+ assert.ok(fs.existsSync('assets/imagens/pe-lateral-anatomico.webp'));
+});
+test('corretor automático local preserva negação, números e texto colado; desfazer funciona',()=>{
+ const w=boot('js/revisor-clinico.js'),host=new El(),input=new El('textarea');
+ w.PassoSeguroRevisorClinico.mount(input,host);
+ function type(v,kind='insertText'){input.value=v;input.selectionStart=input.selectionEnd=v.length;input.dispatchEvent({type:'input',inputType:kind});}
+ type('nao 15 mg amputacao ');assert.equal(input.value,'nao 15 mg amputação ');assert.equal(get(host,'Desfazer correção').hidden,false);get(host,'Desfazer correção').onclick();assert.equal(input.value,'nao 15 mg amputacao ');
+ type('amputacao ','insertFromPaste');assert.equal(input.value,'amputacao ');
+ type('inspecao');assert.equal(input.value,'inspecao');
+ type('inspecao ');assert.equal(input.value,'inspeção ');
+});
+test('Sandrinha gera rascunho apenas a partir dos dados existentes, valida mudanças e não salva',()=>{
+ const w=boot('js/sandrinha-profissional.js'),host=new El(),obs=new El('textarea');let context={id:'a',relato:'Sim — direito — relato inicial',anterior:'16/12/2026 — nível informado',atual:'Sim — direito — nível não definido',observacoes:'Observação escrita'};
+ const api=w.PassoSeguroSandrinhaProfissional.mount(host,obs,()=>context);
+ get(host,'Gerar sugestão de acompanhamento').onclick();
+ const preview=walk(host).find(x=>x.tag==='textarea');assert.match(preview.value,/Relato informado pelo paciente/);assert.match(preview.value,/histórico, não avaliação atual/);assert.match(preview.value,/Observação escrita/);assert.equal(obs.value,'');assert.doesNotMatch(preview.value,/diagnóstico|tratamento|infecção/i);
+ preview.value='Texto revisto pelo profissional';get(host,'Validar e inserir no rascunho').onclick();assert.equal(obs.value,'Texto revisto pelo profissional');assert.equal(preview.value,'');
+ get(host,'Gerar sugestão de acompanhamento').onclick();context={...context,id:'b'};get(host,'Validar e inserir no rascunho').onclick();assert.equal(obs.value,'Texto revisto pelo profissional');api.reset();assert.equal(preview.value,'');
+ assert.doesNotMatch(fs.readFileSync('js/sandrinha-profissional.js','utf8'),/\b(fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|supabase)\b/);
+ const p=fs.readFileSync('profissional.html','utf8'),d=fs.readFileSync('dashboard.html','utf8');assert.match(p,/sandrinha-profissional.js\?rev=66/);assert.doesNotMatch(d,/sandrinha-profissional.js/);
+});

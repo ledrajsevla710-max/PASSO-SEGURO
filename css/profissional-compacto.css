@@ -119,3 +119,40 @@
  .pagina-profissional{background:white;color:#222}
  .pagina-profissional .card-profissional,.pagina-profissional .ps-amputacao{box-shadow:none}
 }
+
+/* Revision 66: prioritize authorized patients and clinical workflow. */
+#secao-pacientes.ativa:not([hidden]){min-width:0}
+#secao-pacientes .card-profissional,#secao-pacientes .ps-amputacao{min-width:0;margin:0 0 .8rem}
+#secao-pacientes .card-profissional h2{margin:0 0 .65rem}
+.ps-descoberta-pacientes{margin-top:.9rem;padding:.5rem 0 0;border-top:1px solid #d4e5de}
+.ps-descoberta-pacientes summary{cursor:pointer;color:#14675f;font-weight:700;padding:.5rem 0;min-height:44px}
+.ps-descoberta-pacientes input{width:100%;min-height:44px;border:1px solid #b3d1c6;border-radius:8px;padding:.6rem;margin-bottom:.5rem}
+.ps-descoberta-pacientes ul{padding:0;list-style:none}
+.ps-paciente-linha{border:1px solid #c7ded4;border-radius:12px;padding:.75rem;margin:.5rem 0;background:#fbfefd;display:grid;gap:.5rem}
+.ps-paciente-linha>strong{font-size:1rem;overflow-wrap:anywhere;color:#16493e}
+.ps-paciente-acoes{display:flex;flex-wrap:wrap;gap:.4rem}
+#lista-pacientes .ps-paciente-acoes .botao-profissional,#lista-pacientes .ps-paciente-acoes .ps-vinculo-secundario{margin:0;padding:.5rem .7rem;flex:1 1 auto;min-height:44px;font-size:.86rem;white-space:normal;max-width:100%}
+#secao-pacientes .campo-busca{gap:.4rem}
+#secao-pacientes .campo-busca input{min-width:0}
+@media(min-width:1020px){
+ #secao-pacientes.ativa:not([hidden]){display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr);align-items:start;gap:0 1rem}
+ #secao-pacientes>.cabecalho-secao{grid-column:1/-1}
+ #secao-pacientes>.card-profissional{grid-column:1}
+ #secao-pacientes>#ps-amputacao-profissional{grid-column:2;grid-row:2/span 4;align-self:start}
+}
+@media(max-width:768px){
+ .pagina-profissional .conteudo-paginas{padding:12px 10px}
+ .pagina-profissional .boas-vindas-profissional{padding:16px!important}
+ .pagina-profissional .boas-vindas-profissional h1{font-size:1.35rem!important}
+ .pagina-profissional .indicadores-profissional{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important;margin-top:12px}
+ .pagina-profissional .indicador-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:5px;min-height:95px;padding:9px 7px!important;border-left-width:3px;border-radius:10px}
+ .pagina-profissional .indicador-icone{width:30px;height:30px;font-size:.95rem}
+ .pagina-profissional .indicador-card span:not(.indicador-icone){font-size:.7rem;line-height:1.2;margin:0 0 .2rem;overflow-wrap:anywhere}
+ .pagina-profissional .indicador-card strong{font-size:1.4rem}
+ .pagina-profissional .atalhos-profissional{gap:6px!important}
+ .pagina-profissional .atalho-card{min-height:66px;padding:10px;grid-template-columns:36px minmax(0,1fr);column-gap:9px}
+ .pagina-profissional .atalho-card>span{width:34px;height:34px;font-size:1.1rem}
+ .pagina-profissional .atalho-card small{font-size:.78rem}
+ .pagina-profissional .card-profissional{padding:12px}
+}
+@media(max-width:330px){.pagina-profissional .indicadores-profissional{grid-template-columns:1fr}.pagina-profissional .indicador-card{flex-direction:row;align-items:center;min-height:62px}}

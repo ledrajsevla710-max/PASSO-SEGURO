@@ -1,39 +1,83 @@
-/* Referência anatômica esquemática, não representa um paciente nem indica tratamento. */
+/* Referência visual original, não individualizada. As marcas externas são aproximadas;
+ * não identificam articulações por fotografia nem determinam a classificação clínica. */
 (function(root){
 "use strict";
-const ZONAS={
- dedos:"dedos",raio:"metatarsos",transmetatarsiana:"metatarsos",
- lisfranc:"lisfranc",chopart:"chopart",syme:"tornozelo",
- boyd:"retrope",pirogoff:"retrope"
-};
-const ZONA_NOME={
- dedos:"Pododáctilos (dedos)",metatarsos:"Antepé / metatarsos",
- lisfranc:"Articulação tarsometatarsal",chopart:"Articulação mediotársica",
- retrope:"Retropé e tornozelo",tornozelo:"Tornozelo"
-};
+const ZONAS={dedos:"dedos",raio:"metatarsos",transmetatarsiana:"metatarsos",lisfranc:"lisfranc",chopart:"chopart",syme:"tornozelo",boyd:"retrope",pirogoff:"retrope"};
+const ZONA_NOME={dedos:"Pododáctilos (dedos)",metatarsos:"Antepé / metatarsos",lisfranc:"Articulação tarsometatarsal",chopart:"Articulação mediotársica",retrope:"Retropé e tornozelo",tornozelo:"Tornozelo"};
 const SIDE={direito:"Pé direito",esquerdo:"Pé esquerdo",bilateral:"Ambos os lados",nao_sei:"Lado não definido"};
-const SVG='<svg viewBox="0 0 350 360" class="ps-mapa-amputacao-svg" role="img" aria-label="Desenho esquemático dorsal do pé, com pododáctilos, metatarsos, articulações tarsometatarsal e mediotársica, retropé e tornozelo" xmlns="http://www.w3.org/2000/svg">'+
-'<defs><clipPath id="ps-contorno-pe"><path d="M149 321 C137 287 142 257 137 225 C132 202 113 176 107 151 C100 132 94 111 95 95 C83 94 77 81 81 67 C84 56 96 56 104 64 C99 44 106 33 118 33 C130 33 137 47 138 59 C131 39 135 20 148 18 C161 16 169 29 170 49 C165 25 171 9 186 11 C202 13 207 32 205 55 C204 29 212 9 228 13 C251 17 253 43 246 71 C238 102 245 131 238 157 C226 190 212 212 209 240 C207 272 216 298 208 321 Z"/></clipPath></defs>'+
-'<g clip-path="url(#ps-contorno-pe)" stroke="none"><rect class="ps-zona" data-zona="dedos" x="65" y="0" width="200" height="100" fill="#edf6f1"/><rect class="ps-zona" data-zona="metatarsos" x="65" y="100" width="200" height="84" fill="#d4ebdf"/><rect class="ps-zona" data-zona="lisfranc" x="65" y="184" width="200" height="28" fill="#b9e0d3"/><rect class="ps-zona" data-zona="chopart" x="65" y="212" width="200" height="35" fill="#dcebef"/><rect class="ps-zona" data-zona="retrope" x="65" y="247" width="200" height="44" fill="#b9dae3"/><rect class="ps-zona" data-zona="tornozelo" x="65" y="291" width="200" height="40" fill="#e8ecee"/>'+
-'<g fill="none" stroke="#66958b" stroke-width="1.5" opacity=".8"><path d="M104 65 Q115 94 121 103 M138 60 Q144 85 145 99 M170 49 Q173 82 173 100 M205 55 Q202 81 198 102"/><path d="M123 110 Q136 148 148 178 M147 111 Q154 145 161 178 M175 110 L175 178 M201 111 Q196 147 188 178 M224 110 Q219 145 199 178 M145 228 Q171 218 209 228 M151 268 Q177 279 204 267"/></g>'+
-'<g stroke="#468577" stroke-width="1.6" stroke-dasharray="5 5" opacity=".9"><path d="M88 100H257 M88 184H257 M88 212H257 M88 247H257 M88 291H257"/></g></g>'+
-'<path d="M149 321 C137 287 142 257 137 225 C132 202 113 176 107 151 C100 132 94 111 95 95 C83 94 77 81 81 67 C84 56 96 56 104 64 C99 44 106 33 118 33 C130 33 137 47 138 59 C131 39 135 20 148 18 C161 16 169 29 170 49 C165 25 171 9 186 11 C202 13 207 32 205 55 C204 29 212 9 228 13 C251 17 253 43 246 71 C238 102 245 131 238 157 C226 190 212 212 209 240 C207 272 216 298 208 321 Z" fill="none" stroke="#28584d" stroke-width="3" stroke-linejoin="round"/>'+
-'<g font-family="system-ui,sans-serif" font-weight="700" font-size="12" fill="#174b40" stroke="none"><text x="12" y="74">Dedos</text><text x="247" y="132">Metatarsos</text><text x="10" y="193">Lisfranc</text><text x="248" y="225">Chopart</text><text x="10" y="269">Retropé</text><text x="242" y="310">Tornozelo</text></g>'+
-'<g stroke="#468577" stroke-width="1.5" fill="none"><path d="M59 70H89 M242 128H230 M66 189H132 M243 221H208 M61 265H142 M238 306H211"/></g></svg>';
-function mount(parent,nivel,lado){
- const fig=document.createElement("figure");fig.className="ps-mapa-amputacao";
- const title=document.createElement("h4");title.textContent="Referência anatômica do pé";
- const graphic=document.createElement("div");graphic.className="ps-mapa-amputacao-grafico";graphic.innerHTML=SVG;
- const result=document.createElement("p");result.className="ps-mapa-amputacao-resultado";result.setAttribute("role","status");
- const note=document.createElement("figcaption");note.textContent="Esquema de referência sem lateralidade. Não representa o paciente nem define o nível clínico. Confirme o nível e o lado nos campos do registro.";
- fig.append(title,graphic,result,note);parent.append(fig);
+const LEVELS=[["dedos","Pododáctilos"],["transmetatarsiana","Transmetatarsiana"],["lisfranc","Lisfranc"],["chopart","Chopart"],["syme","Syme"]];
+const LATERAL='<svg viewBox="60 220 1420 780" class="ps-mapa-amputacao-svg ps-mapa-lateral" role="img" aria-label="Vista lateral ilustrativa de pé íntegro com níveis transversais aproximados" xmlns="http://www.w3.org/2000/svg">'+
+'<image href="assets/imagens/pe-lateral-anatomico.webp?rev=66" x="0" y="0" width="1536" height="1024"/>'+
+'<g class="ps-amputacao-linhas" fill="none"><path data-zona="dedos" d="M323 802 Q347 866 352 931"/><path data-zona="metatarsos" d="M502 739 Q546 816 567 927"/><path data-zona="lisfranc" d="M675 642 Q724 744 736 892"/><path data-zona="chopart" d="M835 548 Q890 687 900 871"/><path data-zona="tornozelo" d="M950 441 Q1160 481 1363 465"/><path data-zona="retrope" d="M995 825 Q1120 915 1330 857"/></g>'+
+'<g class="ps-amputacao-lideres"><path d="M254 746 L323 802 M402 665 L502 739 M568 564 L675 642 M725 459 L835 548 M851 375 L950 441"/></g>'+
+'<g class="ps-amputacao-labels"><text x="95" y="735">Pododáctilos</text><text x="105" y="650">Transmetatarsiana</text><text x="378" y="552">Lisfranc</text><text x="540" y="447">Chopart</text><text x="730" y="363">Syme</text></g></svg>';
+const RAYS=[
+ [1,"M1245 80 Q1240 225 1210 420 Q1195 505 1180 600"],
+ [2,"M1142 76 Q1135 235 1143 410 Q1140 510 1130 606"],
+ [3,"M1077 108 Q1080 260 1093 424 Q1102 515 1098 615"],
+ [4,"M1020 158 Q1019 302 1042 472 Q1057 552 1063 629"],
+ [5,"M975 228 Q972 350 994 472 Q1022 565 1035 640"]
+];
+function dorsal(side,mode){
+ const mirror=side==="direito"?' transform="translate(2250 0) scale(-1 1)"':"";
+ const TOES=["M1245 80 Q1243 140 1230 200","M1142 76 Q1138 140 1140 205","M1077 108 Q1080 160 1087 221","M1020 158 Q1018 205 1027 256","M975 228 Q975 265 985 302"];
+ const centers=[[1245,80],[1142,76],[1077,108],[1020,158],[975,228]];
+ const numbers=centers.map(([x,y],i)=>{const cx=side==="direito"?2250-x:x;return '<g data-ray="'+(i+1)+'" class="ps-raio-numero"><circle cx="'+cx+'" cy="'+y+'" r="24"/><text x="'+cx+'" y="'+(y+10)+'">'+(i+1)+'</text></g>';}).join("");
+ const paths=RAYS.map(([i,d])=>'<path data-ray="'+i+'" class="ps-raio-linha" d="'+(mode==="dedos"?TOES[i-1]:d)+'"/>').join("");
+ return '<svg viewBox="910 0 435 900" class="ps-mapa-amputacao-svg ps-mapa-dorsal" role="img" aria-label="Vista dorsal ilustrativa dos cinco raios longitudinais" xmlns="http://www.w3.org/2000/svg"><g'+mirror+'><image href="assets/imagens/pe-vistas-anatomicas.webp?rev=65" width="1536" height="1024" x="0" y="0"/><g fill="none">'+paths+'</g></g>'+numbers+'</svg>';
+}
+const el=(tag,txt)=>{const n=document.createElement(tag);if(txt)n.textContent=txt;return n;};
+function mount(parent,nivel,lado,localizacao){
+ const fig=el("figure");fig.className="ps-mapa-amputacao";
+ const title=el("h4","Mapa anatômico");const graphic=el("div");graphic.className="ps-mapa-amputacao-grafico";
+ const result=el("p");result.className="ps-mapa-amputacao-resultado";result.setAttribute("role","status");
+ const note=el("figcaption","Referência ilustrativa de pé íntegro. Linhas aproximadas; confirme a localização e o nível pelo atendimento e documentação clínica.");
+ const modes=el("div");modes.className="ps-mapa-modos";const transverse=el("button","Transversal"),longitudinal=el("button","Longitudinal (vertical)");
+ const levels=el("div");levels.className="ps-mapa-niveis";const longTypes=el("div");longTypes.className="ps-mapa-niveis ps-mapa-tipos-longitudinais";const rays=el("div");rays.className="ps-mapa-raios";
+ const help=el("p");help.className="ps-mapa-aux";
+ const apply=el("button","Inserir localização no registro");apply.type="button";apply.className="ps-vinculo-secundario";apply.hidden=true;
+ const msg=el("p");msg.setAttribute("role","status");msg.className="ps-mapa-aux";
+ const levelButtons=[],longButtons=[],rayButtons=[];const selection=new Set();let mode="transversal",previousLevel=null,previousSide=null,rendered="";
+ for(const modeButton of [transverse,longitudinal]){modeButton.type="button";modes.append(modeButton);}
+ for(const [value,label] of LEVELS){const b=el("button",label);b.type="button";b.onclick=()=>{if(nivel.disabled)return;nivel.value=value;selection.clear();sync();nivel.dispatchEvent?.(new Event("change",{bubbles:true}));};levelButtons.push([b,value]);levels.append(b);}
+ for(const [value,label] of [["dedos","Pododáctilos"],["raio","Raios"]]){const b=el("button",label);b.type="button";b.onclick=()=>{if(nivel.disabled)return;nivel.value=value;sync();nivel.dispatchEvent?.(new Event("change",{bubbles:true}));};longButtons.push([b,value]);longTypes.append(b);}
+ graphic.addEventListener("click",e=>{const target=e.target?.closest?.("[data-ray]");const n=Number(target?.dataset.ray);if(mode==="longitudinal"&&n)rayButtons.find(([,i])=>i===n)?.[0].onclick();});
+ for(let i=1;i<=5;i++){const b=el("button",i+"º");b.type="button";b.setAttribute("aria-label",i+"º pododáctilo ou raio");b.onclick=()=>{if(nivel.disabled)return;if(selection.has(i))selection.delete(i);else selection.add(i);msg.textContent="";sync();};rayButtons.push([b,i]);rays.append(b);}
+ fig.append(title,modes,graphic,levels,longTypes,rays,help,apply,msg,result,note);parent.append(fig);
+ function show(next){mode=next;selection.clear();msg.textContent="";sync();}
+ transverse.onclick=()=>show("transversal");longitudinal.onclick=()=>show("longitudinal");
  function sync(){
-  const value=nivel.value, zona=ZONAS[value];
-  for(const el of graphic.querySelectorAll("[data-zona]"))el.classList.toggle("ps-zona-ativa",el.dataset.zona===zona||(zona==="retrope"&&el.dataset.zona==="tornozelo"));
-  result.textContent=(SIDE[lado.value]||SIDE.nao_sei)+" · "+(zona?ZONA_NOME[zona]:(value==="nao_sei"?"Selecione o nível anatômico acima.":"Nível não destacado neste mapa do pé; confira o campo selecionado."));
+  const value=nivel.value,side=lado.value,zona=ZONAS[value];
+  if(previousLevel!==value||previousSide!==side){
+   selection.clear();msg.textContent="";
+   if(previousLevel!==value){mode=(value==="raio"||value==="dedos")?"longitudinal":"transversal";}
+   previousLevel=value;previousSide=side;
+  }
+  const key=mode==="transversal"?mode:mode+":"+side+":"+value;
+  if(key!==rendered){graphic.innerHTML=mode==="transversal"?LATERAL:dorsal(side,value);rendered=key;}
+  for(const node of graphic.querySelectorAll("[data-zona]"))node.classList.toggle("ps-zona-ativa",node.dataset.zona===zona||(zona==="retrope"&&node.dataset.zona==="tornozelo"));
+  for(const node of graphic.querySelectorAll("[data-ray]"))node.classList.toggle("ps-raio-ativo",selection.has(Number(node.dataset.ray)));
+  transverse.setAttribute("aria-pressed",String(mode==="transversal"));longitudinal.setAttribute("aria-pressed",String(mode==="longitudinal"));
+  levels.hidden=mode!=="transversal";longTypes.hidden=mode!=="longitudinal";rays.hidden=mode!=="longitudinal";apply.hidden=mode!=="longitudinal"||!localizacao;
+  for(const [button,v] of [...levelButtons,...longButtons])button.setAttribute("aria-pressed",String(value===v));
+  for(const [button,i] of rayButtons)button.setAttribute("aria-pressed",String(selection.has(i)));
+  const canInsert=(value==="raio"||value==="dedos")&&["direito","esquerdo"].includes(side)&&selection.size>0;
+  apply.disabled=!canInsert||nivel.disabled;
+  help.textContent=mode==="longitudinal"?"Escolha os números de 1 (hálux) a 5 (quinto). Selecione o tipo e o lado nos campos; a marcação não é uma classificação automática.":"Marque um nível transversal ou use a lista de tipos acima. A vista lateral é uma referência, não uma simulação cirúrgica.";
+  result.textContent=(SIDE[side]||SIDE.nao_sei)+" · "+(zona?ZONA_NOME[zona]:value==="nao_sei"?"Nível não definido.":"Nível não destacado neste mapa do pé.")+(mode==="longitudinal"&&selection.size?" · Seleção: "+[...selection].sort().map(i=>i+"º").join(", "):"");
  }
+ apply.onclick=()=>{
+  if(apply.disabled||!localizacao)return;
+  const side=lado.value,value=nivel.value;if(!["direito","esquerdo"].includes(side)||!["raio","dedos"].includes(value))return;
+  const marked=[...selection].sort().map(i=>i+"º").join(", ");
+  const part=(value==="raio"?"Raios selecionados: ":"Pododáctilos selecionados: ")+marked+" — pé "+side+".";
+  const text=localizacao.value.trim(),next=text?text+"\n"+part:part;
+  if(text.includes(part)){msg.textContent="A localização já consta no registro.";return;}
+  if(localizacao.maxLength>0&&next.length>localizacao.maxLength){msg.textContent="Limite de texto atingido. Edite o detalhamento manualmente.";return;}
+  localizacao.value=next;localizacao.dispatchEvent?.(new Event("input",{bubbles:true}));msg.textContent="Localização inserida no rascunho. Confira antes de registrar.";
+ };
  nivel.addEventListener("change",sync);lado.addEventListener("change",sync);sync();
- return {sync};
+ return {sync,reset(){selection.clear();msg.textContent="";previousLevel=null;previousSide=null;sync();}};
 }
 root.PassoSeguroMapaAmputacao={mount,ZONAS,ZONA_NOME};
 })(typeof window!=="undefined"?window:globalThis);

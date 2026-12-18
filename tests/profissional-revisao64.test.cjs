@@ -45,6 +45,6 @@ test('perfil ativo atualiza apenas sua área pela RPC, sem identificador ou stat
 });
 test('mapa e corretor são carregados somente na página profissional; edição sem acesso geral',()=>{
  const p=fs.readFileSync('profissional.html','utf8'),d=fs.readFileSync('dashboard.html','utf8'),js=fs.readFileSync('js/amputacao.js','utf8'),sql=fs.readFileSync('docs/sql/perfil-profissional-mapa-amputacao.sql','utf8');
- assert.match(p,/mapa-amputacao.js\?rev=64/);assert.match(p,/revisor-clinico.js\?rev=64/);assert.doesNotMatch(d,/mapa-amputacao.js|revisor-clinico.js|prof-especialidade/);assert.match(js,/const nivel=prof\?field/);assert.match(js,/const mapa=prof\?/);assert.match(js,/prof\?"Detalhamento anatômico/);
+ assert.match(p,/mapa-amputacao.js\?rev=66/);assert.match(p,/revisor-clinico.js\?rev=66/);assert.doesNotMatch(d,/mapa-amputacao.js|revisor-clinico.js|prof-especialidade/);assert.match(js,/const nivel=prof\?field/);assert.match(js,/const mapa=prof\?/);assert.match(js,/prof\?"Detalhamento anatômico/);
  assert.match(sql,/where id=auth.uid\(\) and status='ativo'/);assert.match(sql,/security invoker/);assert.doesNotMatch(sql,/grant update/i);
 });
