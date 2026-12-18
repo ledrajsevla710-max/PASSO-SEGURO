@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 2026-12-18 — Vínculos e notificações profissionais (revisão 79)
+- Mostra avisos separados apenas a pacientes sem vínculo profissional ativo ou sem cuidador ativo; preserva autorizações e gerenciamento existentes.
+- Destaca solicitações recebidas no painel profissional e adiciona Web Push opcional, com aviso genérico, revalidação e fila privada.
+- Utiliza o serviço de notificações existente, com disparo após o cadastro da solicitação e rotina agendada de contingência.
+
 ## 2026-12-18 — Tutorial somente antes do login (revisão 78)
 - Mantém o vídeo da Sandrinha exclusivamente na página pública; remove o player e seus recursos exclusivos do painel do paciente.
 - Preserva os demais tutoriais, a jornada educativa, áudios narrados, dados e funcionalidades existentes.
