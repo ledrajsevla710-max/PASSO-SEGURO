@@ -32,12 +32,8 @@
 
 .ps-revisor-clinico{margin:.15rem 0 .8rem}
 .ps-revisor-clinico .ps-revisor-btn{background:#fff;color:#14675f;border:1px solid #86aba1;padding:.6rem .85rem;font:inherit;font-weight:700;border-radius:8px;min-height:44px;margin:.25rem .45rem .25rem 0;cursor:pointer}
-.ps-revisor-clinico .ps-revisor-aplicar{background:#14675f;color:#fff}
 .ps-revisor-status{font-size:.89rem;color:#385c52;margin:.3rem 0}
 .ps-revisor-status:empty{display:none}
-.ps-revisor-proposta{background:#f0f7f4;border:1px solid #b9d7cc;padding:.7rem;border-radius:9px;margin-top:.3rem}
-.ps-revisor-proposta p,.ps-revisor-proposta ul{margin:.3rem 0 .55rem}
-.ps-revisor-proposta ul{padding-left:1.35rem;overflow-wrap:anywhere}
 
 .ps-area-ajuda{font-size:.9rem;color:#45635b;margin:.2rem 0 .6rem;line-height:1.5}#prof-area-status:empty{display:none}
 
@@ -92,7 +88,6 @@
 .ps-sandrinha-prof-status:empty{display:none}
 .ps-revisor-clinico{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem}
 .ps-revisor-clinico .ps-revisor-status{flex:1 1 100%;margin:0}
-.ps-revisor-clinico .ps-revisor-proposta{flex:1 1 100%}
 .ps-revisor-clinico .ps-revisor-btn{min-height:40px;margin:0;font-size:.85rem;padding:.35rem .6rem}
 .ps-form-acompanhamento{margin:1rem 0;padding:1rem 0;border-top:1px solid #d2e2dc}
 .ps-historico-acompanhamento{margin-top:.75rem;border-top:1px solid #d2e2dc;padding-top:1rem}
@@ -106,3 +101,11 @@
 .ps-raio-numero.ps-raio-ativo{fill:#14675f;stroke:white}
 .ps-raio-numero.ps-raio-ativo text{fill:white}
 .ps-raio-linha{cursor:pointer}
+
+.ps-revisor-clinico[hidden],.ps-revisor-undo[hidden]{display:none!important}
+.ps-transversal-regiao{fill:transparent;stroke:transparent;stroke-width:5;pointer-events:all;cursor:pointer;outline:none}
+.ps-transversal-regiao[aria-pressed=true]{fill:#14675f;fill-opacity:.2}
+.ps-transversal-regiao:focus-visible{stroke:#14675f;stroke-width:13;stroke-dasharray:18 12}
+.ps-transversal-regiao[aria-disabled=true]{cursor:default}
+.ps-amputacao-linhas,.ps-amputacao-lideres{pointer-events:none}
+.ps-amputacao-labels [data-level]{cursor:pointer}

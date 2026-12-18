@@ -61,3 +61,7 @@
 #ps-guia-player .ps-aux-main{min-height:44px;max-width:180px;justify-self:start}
 
 .ps-mapa-alvo[data-regiao^="entre_dedos_"] .ps-mapa-rotulo{font-size:32px}
+
+.ps-mapa-vista-grupo{margin:.8rem 0 1rem;text-align:center}
+.ps-mapa-vista-grupo>.ps-mapa-vista{font-size:1rem;font-weight:750;margin:0 0 .3rem}
+.ps-mapa-vista-grupo>.ps-mapa-grid{margin:.35rem auto}

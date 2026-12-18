@@ -21,15 +21,16 @@ test('mapa classifica regiões, acompanha lado e destaca retropé/tornozelo; SVG
  nivel.value='transtibial';nivel.events.change();assert.equal(graphic.zones.filter(e=>e.classes.has('ps-zona-ativa')).length,0);assert.match(created[3].textContent,/não destacado/);
  for(const [key,zone] of Object.entries({dedos:'dedos',raio:'metatarsos',transmetatarsiana:'metatarsos',lisfranc:'lisfranc',chopart:'chopart',syme:'tornozelo',boyd:'retrope',pirogoff:'retrope'}))assert.equal(w.PassoSeguroMapaAmputacao.ZONAS[key],zone);
 });
-test('revisão ortográfica limitada não altera números, dosagem, negação ou lado; só aplica após confirmação',()=>{
+test('corretor ortográfico limitado não altera números, dosagem, negação ou lado; sem revisão manual',()=>{
  const w=load('js/revisor-clinico.js',{}, {createElement:tag=>new El(tag)});
  const r=w.PassoSeguroRevisorClinico.analisar('INSPECAO: nao, 2,5 mg, membro esquerdo, lesao. Estomaterpia');
  assert.equal(r.corrected,'INSPEÇÃO: nao, 2,5 mg, membro esquerdo, lesão. Estomaterapia');
  const input=new El('textarea'),host=new El();input.maxLength=2000;input.value='avaliacao sem alteracao.';
  const a=w.PassoSeguroRevisorClinico.mount(input,host);const all=walk(host);
- const review=all.find(e=>e.textContent==='Revisar ortografia'),apply=all.find(e=>e.textContent==='Aplicar correções');
- review.onclick();assert.equal(input.value,'avaliacao sem alteracao.');apply.onclick();assert.equal(input.value,'avaliação sem alteração.');
- input.value='inspecao';review.onclick();input.value='outro paciente';a.reset();apply.onclick();assert.equal(input.value,'outro paciente');
+ assert.equal(all.some(e=>e.textContent==='Revisar ortografia'||e.textContent==='Aplicar correções'),false);
+ assert.equal(input.value,'avaliacao sem alteracao.');
+ const undo=all.find(e=>e.textContent==='Desfazer correção');assert.equal(undo.hidden,true);
+ input.value='outro paciente';a.reset();undo.onclick();assert.equal(input.value,'outro paciente');
  assert.equal(input.spellcheck,false);
  assert.doesNotMatch(fs.readFileSync('js/revisor-clinico.js','utf8'),/\b(fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage)\s*[.(]/);
 });
@@ -45,6 +46,6 @@ test('perfil ativo atualiza apenas sua área pela RPC, sem identificador ou stat
 });
 test('mapa e corretor são carregados somente na página profissional; edição sem acesso geral',()=>{
  const p=fs.readFileSync('profissional.html','utf8'),d=fs.readFileSync('dashboard.html','utf8'),js=fs.readFileSync('js/amputacao.js','utf8'),sql=fs.readFileSync('docs/sql/perfil-profissional-mapa-amputacao.sql','utf8');
- assert.match(p,/mapa-amputacao.js\?rev=66/);assert.match(p,/revisor-clinico.js\?rev=66/);assert.doesNotMatch(d,/mapa-amputacao.js|revisor-clinico.js|prof-especialidade/);assert.match(js,/const nivel=prof\?field/);assert.match(js,/const mapa=prof\?/);assert.match(js,/prof\?"Detalhamento anatômico/);
+ assert.match(p,/mapa-amputacao.js\?rev=68/);assert.match(p,/revisor-clinico.js\?rev=68/);assert.doesNotMatch(d,/mapa-amputacao.js|revisor-clinico.js|prof-especialidade/);assert.match(js,/const nivel=prof\?field/);assert.match(js,/const mapa=prof\?/);assert.match(js,/prof\?"Detalhamento anatômico/);
  assert.match(sql,/where id=auth.uid\(\) and status='ativo'/);assert.match(sql,/security invoker/);assert.doesNotMatch(sql,/grant update/i);
 });

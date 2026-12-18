@@ -34,22 +34,28 @@ document.addEventListener("DOMContentLoaded",()=>{
   group.addEventListener("click",activate);group.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();activate();}});
  }
  function view(col,side,kind,photoMode){
-  const isDorso=kind==="dorso",title=document.createElement("h5");title.textContent=isDorso?"Vista de cima (dorso)":"Vista de baixo (planta)";title.className="ps-mapa-vista";col.append(title);
-  const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox",isDorso?"900 0 450 1024":"180 0 450 1024");svg.classList.add("ps-mapa-svg");svg.setAttribute("role","group");svg.setAttribute("aria-label",title.textContent+" — pé "+side);
+  const isDorso=kind==="dorso",viewName=isDorso?"Vista de cima (dorso)":"Vista de baixo (planta)";
+  const svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox",isDorso?"900 0 450 1024":"180 0 450 1024");svg.classList.add("ps-mapa-svg");svg.setAttribute("role","group");svg.setAttribute("aria-label",viewName+" — pé "+side);
   const mirror=side==="direito"?`translate(${isDorso?2250:810} 0) scale(-1 1)`:"";
   const img=document.createElementNS(ns,"image");img.setAttribute("href",imageUrl);img.setAttribute("x","0");img.setAttribute("y","0");img.setAttribute("width","1536");img.setAttribute("height","1024");img.setAttribute("aria-hidden","true");img.setAttribute("class","ps-mapa-anatomia");if(mirror)img.setAttribute("transform",mirror);svg.append(img);
   for(const [area,label,d,x,y] of (isDorso?dorsal:plantar))makeTarget(svg,area,label,d,side,x,y,mirror,photoMode);
   col.append(svg);
  }
  function render(host,photoMode){
-  const grid=document.createElement("div");grid.className="ps-mapa-grid";
-  for(const side of ["esquerdo","direito"]){
-   const col=document.createElement("div");col.className="ps-mapa-col";
-   const title=document.createElement("h4");title.textContent=side==="esquerdo"?"Pé esquerdo":"Pé direito";col.append(title);
-   view(col,side,"planta",photoMode);view(col,side,"dorso",photoMode);
-   grid.append(col);
+  // A planta é observada de baixo: a ordem visual se inverte em relação ao dorso.
+  // O nome, a imagem e o valor clínico do lado permanecem juntos.
+  for(const kind of ["planta","dorso"]){
+   const section=document.createElement("section");section.className="ps-mapa-vista-grupo";
+   const heading=document.createElement("h4");heading.className="ps-mapa-vista";heading.textContent=kind==="planta"?"Vista de baixo (planta)":"Vista de cima (dorso)";
+   const grid=document.createElement("div");grid.className="ps-mapa-grid";
+   const sides=kind==="planta"?["direito","esquerdo"]:["esquerdo","direito"];
+   for(const side of sides){
+    const col=document.createElement("div");col.className="ps-mapa-col";col.dataset.lado=side;col.dataset.vista=kind;
+    const title=document.createElement("h4");title.textContent=side==="esquerdo"?"Pé esquerdo":"Pé direito";col.append(title);
+    view(col,side,kind,photoMode);grid.append(col);
+   }
+   section.append(heading,grid);host.append(section);
   }
-  host.append(grid);
  }
  function sync(){
   for(const [g,c,photoMode] of all){g.setAttribute(photoMode?"aria-pressed":"aria-checked",String(c.checked));g.setAttribute("aria-disabled",String(c.disabled));g.setAttribute("tabindex",c.disabled?"-1":"0");}

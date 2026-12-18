@@ -36,14 +36,11 @@ function mount(campo,host){
  campo.spellcheck=false;campo.lang="pt-BR";campo.setAttribute("autocorrect","off");campo.setAttribute("autocapitalize","sentences");
  const el=(tag,text)=>{const n=document.createElement(tag);if(text)n.textContent=text;return n};
  const box=el("div");box.className="ps-revisor-clinico";
- const review=el("button","Revisar ortografia");review.type="button";review.className="ps-revisor-btn";
  const undo=el("button","Desfazer correção");undo.type="button";undo.className="ps-revisor-btn ps-revisor-undo";undo.hidden=true;
  const status=el("p");status.className="ps-revisor-status";status.setAttribute("role","status");
- const panel=el("div");panel.hidden=true;panel.className="ps-revisor-proposta";
- const list=el("ul"),apply=el("button","Aplicar correções"),cancel=el("button","Manter texto");apply.type=cancel.type="button";apply.className="ps-revisor-btn ps-revisor-aplicar";cancel.className="ps-revisor-btn";
- panel.append(el("p","Confira as sugestões antes de aplicar:"),list,apply,cancel);box.append(status,undo,review,panel);host.append(box);
- let snapshot=null,proposal=null,lastAuto=null;
- function reset(){snapshot=null;proposal=null;lastAuto=null;undo.hidden=true;panel.hidden=true;list.replaceChildren();status.textContent="";}
+ box.hidden=true;box.append(status,undo);host.append(box);
+ let lastAuto=null;
+ function reset(){lastAuto=null;undo.hidden=true;box.hidden=true;status.textContent="";}
  // Somente ao terminar uma única palavra, sem alterar números, abreviações ou negação.
  const normalize=w=>w.normalize("NFD").replace(/\p{M}/gu,"").toLocaleLowerCase("pt-BR");
  const safeTypos=new Set(["estomaterpia","pododáctillo","encaminhameto","pacinte","pacietne"]);
@@ -51,18 +48,15 @@ function mount(campo,host){
   reset();
   if(!e||e.isComposing||campo.disabled||!["insertText","insertLineBreak","insertParagraph"].includes(e.inputType)||typeof campo.selectionStart!=="number"||campo.selectionStart!==campo.selectionEnd)return;
   const end=campo.selectionStart,before=campo.value.slice(0,end);
-  const m=before.match(/(?:^|\s)([\p{L}\p{M}]+)(\s)$/u);if(!m)return;
+  const m=before.match(/(?:^|\s)([\p{L}\p{M}]+)([\s.,;:!?])$/u);if(!m)return;
   const word=m[1],key=word.toLocaleLowerCase("pt-BR"),change=analisar(word);
   if(!change.changes.length||!(normalize(word)===normalize(change.corrected)||safeTypos.has(key)))return;
   const start=end-m[2].length-word.length,old=campo.value,next=old.slice(0,start)+change.corrected+old.slice(start+word.length);
   if(campo.maxLength>0&&next.length>campo.maxLength)return;
   campo.value=next;const cursor=end+change.corrected.length-word.length;campo.setSelectionRange?.(cursor,cursor);
-  lastAuto={old,next,end};undo.hidden=false;status.textContent="Ortografia: "+word+" → "+change.corrected+".";
+  lastAuto={old,next,end};box.hidden=false;undo.hidden=false;status.textContent="Ortografia: "+word+" → "+change.corrected+".";
  });
- undo.onclick=()=>{if(!lastAuto||campo.disabled||campo.value!==lastAuto.next){reset();return;}const {old,end}=lastAuto;campo.value=old;campo.setSelectionRange?.(end,end);reset();status.textContent="Correção desfeita.";campo.focus?.();};
- review.onclick=()=>{reset();if(campo.disabled)return;const value=campo.value;if(!value.trim()){status.textContent="Digite um texto para revisar.";return;}const data=analisar(value);if(!data.changes.length){status.textContent="Nenhuma correção do dicionário local foi encontrada. Revise o texto antes de salvar.";return;}if(campo.maxLength>0&&data.corrected.length>campo.maxLength){status.textContent="As sugestões ultrapassam o limite de texto; revise manualmente.";return;}snapshot=value;proposal=data.corrected;for(const item of new Map(data.changes.map(c=>[c.de,c])).values())list.append(el("li",item.de+" → "+item.para));panel.hidden=false;};
- apply.onclick=()=>{if(snapshot===null||campo.value!==snapshot||campo.disabled){reset();return;}campo.value=proposal;reset();status.textContent="Correções aplicadas. Confira o registro antes de salvar.";};
- cancel.onclick=reset;
+ undo.onclick=()=>{if(!lastAuto||campo.disabled||campo.value!==lastAuto.next){reset();return;}const {old,end}=lastAuto;campo.value=old;campo.setSelectionRange?.(end,end);reset();campo.focus?.();};
  return {reset};
 }
 root.PassoSeguroRevisorClinico={analisar,mount};

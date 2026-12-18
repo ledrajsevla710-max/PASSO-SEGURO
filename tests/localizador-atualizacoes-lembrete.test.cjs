@@ -71,7 +71,7 @@ test("agenda gera ICS privado, recorrência diária e alarme sem dados pessoais"
 });
 test("dashboard e página pública expõem localizador e lembrete; a revisão é consistente",()=>{
  const dash=read("dashboard.html"),home=read("index.html"),release=JSON.parse(read("versao-app.json"));
- assert.equal(release.revisao,67);assert.match(dash,/data-ps-update="67"/);assert.match(dash,/id="ps-reminder-settings"/);assert.doesNotMatch(dash,/href="unidades.html/);assert.match(home,/href="unidades.html"/);
+ assert.equal(release.revisao,68);assert.match(dash,/data-ps-update="68"/);assert.match(dash,/id="ps-reminder-settings"/);assert.doesNotMatch(dash,/href="unidades.html/);assert.match(home,/href="unidades.html"/);
  assert.match(read("sw.js"),/\["ps-atualizacao-app","ps-lembrete-sandrinha"\]/);
 });
 
@@ -82,7 +82,7 @@ test("painel profissional verifica versão ao abrir e retornar, avisa apenas com
  assert.equal(x.map["ps-update-banner"].hidden,false);
  x.listeners.focus();await tick();assert.ok(x.fetches.length>1);assert.equal(x.notifications.length,1);
  x.confirm();x.map["ps-update-apply"].onclick();assert.equal(new URL(x.replaced[0]).pathname,"/PASSO-SEGURO/profissional.html");
- const p=read("profissional.html");assert.match(p,/data-ps-update="67"/);assert.match(p,/js\/atualizacoes\.js\?rev=67/);assert.match(p,/id="ps-update-banner"/);assert.match(p,/Versão 67/);
+ const p=read("profissional.html");assert.match(p,/data-ps-update="68"/);assert.match(p,/js\/atualizacoes\.js\?rev=67/);assert.match(p,/id="ps-update-banner"/);assert.match(p,/Versão 68/);
 });
 test("notificação abre o painel profissional, não desvia para o paciente e rejeita destino arbitrário",async()=>{
  const events={},opened=[],focused=[];

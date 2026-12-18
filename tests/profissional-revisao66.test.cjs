@@ -24,6 +24,21 @@ test('mapa realista distingue vista lateral transversal de raios longitudinais, 
  lado.value='esquerdo';api.sync();assert.doesNotMatch(graphic.innerHTML,/scale\(-1 1\)/);assert.equal(apply.disabled,true);api.reset();
  assert.ok(fs.existsSync('assets/imagens/pe-lateral-anatomico.webp'));
 });
+test('toque e teclado no mapa transversal mantêm a vista e selecionam o nível correto',()=>{
+ const w=boot('js/mapa-amputacao.js'),h=new El(),nivel=new El('select'),lado=new El('select'),local=new El('textarea');nivel.value='nao_sei';lado.value='direito';
+ const api=w.PassoSeguroMapaAmputacao.mount(h,nivel,lado,local);
+ const graphic=walk(h).find(x=>x.className==='ps-mapa-amputacao-grafico');
+ const target=value=>({closest:s=>s==='[data-level]'?{dataset:{level:value}}:null});
+ assert.match(graphic.innerHTML,/data-level="dedos" role="button"/);
+ graphic.dispatchEvent({type:'click',target:target('dedos')});assert.equal(nivel.value,'dedos');
+ assert.match(graphic.innerHTML,/pe-lateral-anatomico/);assert.equal(get(h,'Transversal')['aria-pressed'],'true');
+ graphic.dispatchEvent({type:'keydown',key:'Enter',target:target('lisfranc'),preventDefault(){}});assert.equal(nivel.value,'lisfranc');
+ get(h,'Pododáctilos').onclick();assert.equal(nivel.value,'dedos');assert.match(graphic.innerHTML,/pe-lateral-anatomico/);
+ nivel.disabled=true;graphic.dispatchEvent({type:'click',target:target('syme')});assert.equal(nivel.value,'dedos');nivel.disabled=false;
+ get(h,'Longitudinal (vertical)').onclick();assert.match(graphic.innerHTML,/vista dorsal/i);
+ get(h,'Raios').onclick();get(h,'2º').onclick();assert.equal(nivel.value,'raio');assert.equal(get(h,'2º')['aria-pressed'],'true');
+ api.reset();assert.match(graphic.innerHTML,/vista dorsal/i);
+});
 test('corretor automático local preserva negação, números e texto colado; desfazer funciona',()=>{
  const w=boot('js/revisor-clinico.js'),host=new El(),input=new El('textarea');
  w.PassoSeguroRevisorClinico.mount(input,host);
@@ -32,6 +47,12 @@ test('corretor automático local preserva negação, números e texto colado; de
  type('amputacao ','insertFromPaste');assert.equal(input.value,'amputacao ');
  type('inspecao');assert.equal(input.value,'inspecao');
  type('inspecao ');assert.equal(input.value,'inspeção ');
+ type('Pododactilos,');assert.equal(input.value,'Pododáctilos,');
+ assert.equal(get(host,'Revisar ortografia'),undefined);assert.equal(get(host,'Aplicar correções'),undefined);
+ const box=walk(host).find(x=>x.className==='ps-revisor-clinico');assert.equal(box.hidden,false);
+ type('Pododáctilos, sem alteracao');assert.equal(box.hidden,true);
+ type('pacinte.');assert.equal(input.value,'paciente.');
+ input.value='inspecao ';input.selectionStart=input.selectionEnd=input.value.length;input.dispatchEvent({type:'input',inputType:'insertText',isComposing:true});assert.equal(input.value,'inspecao ');
 });
 test('Sandrinha gera rascunho apenas a partir dos dados existentes, valida mudanças e não salva',()=>{
  const w=boot('js/sandrinha-profissional.js'),host=new El(),obs=new El('textarea');let context={id:'a',relato:'Sim — direito — relato inicial',anterior:'16/12/2026 — nível informado',atual:'Sim — direito — nível não definido',observacoes:'Observação escrita'};

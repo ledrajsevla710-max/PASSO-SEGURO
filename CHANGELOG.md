@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 2026-12-17 — Inspeção e ajustes de acompanhamento (revisão 68)
+- Planta e dorso agrupados em pares com hálux voltados para o centro, preservando rótulos e lateralidade de cada seleção, inclusive na fotografia.
+- Seleção por toque das regiões e nomes no mapa transversal, sem alternância involuntária para a vista longitudinal.
+- Remoção dos botões de revisão ortográfica manual: correção local de termos inequívocos ao concluir a palavra, com desfazer discreto. Sandrinha e registros existentes preservados.
+
 ## 2026-12-17 — Atualização do aplicativo (revisão 67)
 - Verificação de versão e avisos optativos também no painel profissional, com versão visível no perfil e botão de atualização após salvar registros.
 - Consulta de versão com identificador de requisição exclusivo e verificação ao voltar ao aplicativo; navegações consultam a rede sem reutilizar o HTML do cache HTTP local.
