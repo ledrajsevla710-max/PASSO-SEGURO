@@ -4,7 +4,12 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
-## Versão atual — revisão 78 · 18/12/2026
+## Versão atual — revisão 79 · 18/12/2026
+
+- **Página inicial:** orientações de vínculo profissional e de cuidador independentes, destacadas apenas enquanto não houver vínculo ativo correspondente. Solicitações pendentes orientam o paciente a acompanhá-las; gerenciamento e compartilhamento permanecem nas áreas existentes.
+- **Solicitação de vínculo:** painel profissional destaca solicitações recebidas; profissionais aprovados podem ativar notificações Web Push. O servidor envia aviso genérico sem dados pessoais, com revalidação, deduplicação por dispositivo e tentativas limitadas. A entrega depende das permissões, navegador e conexão.
+
+## Revisão 78 · 18/12/2026 (histórico)
 
 - **Tutorial em vídeo da Sandrinha:** disponível exclusivamente na página inicial pública, antes do login. O painel do paciente permanece sem o vídeo, preservando a jornada educativa, a inspeção narrada e as demais funcionalidades. [Assistir ao vídeo na apresentação](https://ledrajsevla710-max.github.io/PASSO-SEGURO/#video-sandrinha).
 

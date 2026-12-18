@@ -14,7 +14,7 @@ function setup(initial=false){
  d.getElementById=id=>({"painel-profissional-paciente":root,"ps-visibilidade-inicio":homeButton,"ps-visibilidade-inicio-texto":homeStatus})[id]||null;d.createElement=t=>new El(t);
  let visible=initial,error=false;const writes=[];
  const db={rpc:async(name,args)=>{if(name==="visibilidade_paciente")return{data:visible};if(name==="publicar_paciente"){writes.push(args.p_publicar);if(error)return{error:Error("failure")};visible=args.p_publicar;return{data:null};}throw Error(name);}};
- vm.runInNewContext(fs.readFileSync("js/equipe-saude.js","utf8"),{document:d,window:{supabaseClient:db}});d.emit("DOMContentLoaded");
+ vm.runInNewContext(fs.readFileSync("js/equipe-saude.js","utf8"),{document:d,window:{supabaseClient:db},setInterval(){},setTimeout(){}});d.emit("DOMContentLoaded");
  const details=root.children.find(x=>x.tag==="details"),teamButton=details.children[2];
  return{homeButton,homeStatus,teamButton,details,writes,nav:async()=>{await d.emit("ps:pagina",{detail:{destino:"inicio"}});await new Promise(r=>setImmediate(r));},error:()=>{error=true}};
 }
@@ -28,54 +28,48 @@ test("paciente já visível não recebe botão; falha não afirma publicação",
  const y=setup();await y.nav();y.error();await y.homeButton.emit("click");assert.equal(y.homeButton.hidden,false);assert.match(y.homeStatus.textContent,/Não foi possível/);
 });
 
-function setupShares({rows=[],states={},confirm=true,readError=false,writeError=false}={}){
- const root=new El(),card=new El("section"),status=new El("p"),list=new El("ul"),action=new El("button"),d=new El("document"),writes=[],scopes=[];card.hidden=true;
+function setupCards({rows=[],convites=[],readError=false,careError=false}={}){
+ const root=new El(),card=new El("section"),status=new El("p"),action=new El("button"),care=new El("section"),careStatus=new El("p"),careAction=new El("button"),d=new El("document"),calls=[],scopes=[];
+ card.hidden=care.hidden=true;
  root.special={"[role=status]":new El("p"),"ul":new El("ul"),"button":new El("button")};
- d.getElementById=id=>({"painel-profissional-paciente":root,"ps-integracao-equipe":card,"ps-vinculo-inicio-texto":status,"ps-compartilhamento-inicio":list,"ps-equipe-inicio-acao":action})[id]||null;d.createElement=t=>new El(t);
- let allowed=confirm;const auth={getUser:async()=>({data:{user:{id:"paciente-teste"}}})};
- const query={select(){return this},eq(k,v){scopes.push([k,v]);return this},order(){return this},async limit(){return readError?{error:Error("failure")}:{data:rows}}};
- const db={auth,from(t){assert.equal(t,"vinculos_profissionais");return query},rpc:async(name,args)=>{
-  if(name==="visibilidade_paciente")return{data:false};
-  if(name==="estado_fotos_vinculo")return{data:states[args.p_id]||null};
-  if(name==="autorizar_historico_e_fotos"){writes.push(args);if(writeError)return{error:Error("failure")};states[args.p_id]={...states[args.p_id],historico:true,autorizado:true};return{data:null};}
-  throw Error(name);
- }};
- vm.runInNewContext(fs.readFileSync("js/equipe-saude.js","utf8"),{document:d,window:{supabaseClient:db,confirm:()=>allowed}});d.emit("DOMContentLoaded");
+ d.getElementById=id=>({"painel-profissional-paciente":root,"ps-integracao-equipe":card,"ps-vinculo-inicio-texto":status,"ps-equipe-inicio-acao":action,"ps-cuidador-inicio":care,"ps-cuidador-inicio-texto":careStatus,"ps-cuidador-inicio-acao":careAction})[id]||null;
+ d.createElement=t=>new El(t);
+ const db={auth:{getUser:async()=>({data:{user:{id:"paciente-teste"}}})},
+ from(t){assert.equal(t,"vinculos_profissionais");let filtro;return {select(){return this},eq(k,v){scopes.push([k,v]);if(k==="status")filtro=v;return this},async limit(){return readError?{error:Error("failure")}:{data:rows.filter(r=>r.status===filtro)}}}},
+ rpc:async(name)=>{calls.push(name);if(name==="visibilidade_paciente")return{data:false};if(name==="ps_meu_cuidador")return careError?{error:Error("failure")}:{data:{convites}};throw Error(name);}};
+ vm.runInNewContext(fs.readFileSync("js/equipe-saude.js","utf8"),{document:d,window:{supabaseClient:db},setInterval(){},setTimeout(){}});
+ d.emit("DOMContentLoaded");
  const nav=async(destino="inicio")=>{await d.emit("ps:pagina",{detail:{destino}});await new Promise(r=>setImmediate(r));};
- return{card,status,list,action,writes,scopes,nav,allow(){allowed=true;}};
+ return{card,status,action,care,careStatus,careAction,calls,scopes,nav};
 }
-test("resumo privado conta vínculos e somente autoriza um vínculo após confirmação",async()=>{
- const x=setupShares({confirm:false,rows:[{id:"a",status:"ativo"},{id:"b",status:"ativo"},{id:"c",status:"pendente",iniciador_id:"prof-teste"}],states:{a:{disponivel:true,historico:false,autorizado:false,nome:"Enfermeira A"},b:{disponivel:true,historico:true,autorizado:true,nome:"Enfermeiro B"}}});
- await x.nav();assert.match(x.status.textContent,/1 de 2/);assert.match(x.status.textContent,/solicitação recebida/);assert.deepEqual(x.scopes[0],["paciente_id","paciente-teste"]);assert.equal(x.list.children.length,1);assert.deepEqual(x.writes,[]);
- const button=x.list.children[0].children[2];await button.emit("click");assert.deepEqual(x.writes,[]);x.allow();await button.emit("click");assert.equal(x.writes.length,1);assert.equal(x.writes[0].p_id,"a");assert.equal(x.writes[0].p_autorizar,true);assert.match(x.status.textContent,/2 de 2/);assert.equal(x.list.children.length,0);
-});
-test("fotos antigas dependem de ação; falha e navegação não liberam acesso",async()=>{
- const x=setupShares({rows:[{id:"a",status:"ativo"}],states:{a:{disponivel:true,historico:true,autorizado:false}},writeError:true});
- await x.nav();const b=x.list.children[0].children[2];assert.match(b.textContent,/Incluir fotos antigas/);await b.emit("click");assert.match(x.status.textContent,/Não foi possível autorizar/);assert.equal(b.disabled,false);await x.nav("perfil");assert.equal(x.list.children.length,0);await b.emit("click");assert.equal(x.writes.length,1);
-});
-test("sem vínculo ou consulta indisponível não exibe autorização",async()=>{
- const x=setupShares();await x.nav();assert.match(x.status.textContent,/ainda não tem vínculo/);assert.equal(x.list.children.length,0);assert.deepEqual(x.writes,[]);
- const y=setupShares({readError:true});await y.nav();assert.match(y.status.textContent,/Não foi possível consultar/);assert.equal(y.list.children.length,0);
-});
-
-
-test("aviso some após todos os vínculos ativos estarem autorizados, mesmo com perfil privado",async()=>{
- const states={a:{disponivel:true,historico:true,autorizado:true}};
- const x=setupShares({rows:[{id:"a",status:"ativo"}],states});
- await x.nav();assert.equal(x.card.hidden,true);assert.deepEqual(x.writes,[]);
- states.a.autorizado=false;await x.nav();assert.equal(x.card.hidden,false);
- await x.list.children[0].children[2].emit("click");assert.equal(x.card.hidden,true);
-});
-test("aviso permanece para solicitações, autorizações desconhecidas ou ausência de vínculo",async()=>{
- const ok={disponivel:true,historico:true,autorizado:true};
- for(const options of [{rows:[]},{rows:[{id:"a",status:"ativo"}]},{rows:[{id:"a",status:"ativo"},{id:"b",status:"pendente",iniciador_id:"prof"}],states:{a:ok}},{rows:[{id:"a",status:"ativo"},{id:"b",status:"pendente",iniciador_id:"paciente-teste"}],states:{a:ok}},{readError:true}]){
-  const x=setupShares(options);await x.nav();assert.equal(x.card.hidden,false);assert.deepEqual(x.writes,[]);
+test("avisos independentes: sem ambos, somente sem profissional, somente sem cuidador, ou com ambos",async()=>{
+ for(const [a,c] of [[false,false],[true,false],[false,true],[true,true]]){
+  const x=setupCards({rows:a?[{id:"a",status:"ativo"}]:[],convites:c?[{status:"ativo"}]:[]});
+  await x.nav();assert.equal(x.card.hidden,a);assert.equal(x.care.hidden,c);
+  assert.deepEqual(x.scopes[0],["paciente_id","paciente-teste"]);
+  assert.ok(!x.calls.includes("autorizar_historico_e_fotos"));
  }
 });
-test("imagem da Sandrinha na inspeção não modifica controles de narração",()=>{
+test("profissional ativo oculta aviso mesmo sem autorização ou com outro convite pendente",async()=>{
+ const x=setupCards({rows:[{id:"a",status:"ativo"},{id:"b",status:"pendente",iniciador_id:"profissional"}]});
+ await x.nav();assert.equal(x.card.hidden,true);assert.equal(x.care.hidden,false);
+ assert.ok(!x.calls.includes("estado_fotos_vinculo"));
+});
+test("solicitações pendentes recebem orientação sem publicação ou compartilhamento automático",async()=>{
+ const x=setupCards({rows:[{id:"b",status:"pendente",iniciador_id:"paciente-teste"}],convites:[{status:"pendente"}]});
+ await x.nav();assert.equal(x.card.hidden,false);assert.equal(x.care.hidden,false);
+ assert.equal(x.action.textContent,"Acompanhar solicitação");assert.equal(x.careAction.textContent,"Acompanhar convite");
+ const y=setupCards({rows:[{status:"pendente",iniciador_id:"profissional"}]});await y.nav();assert.equal(y.action.textContent,"Ver solicitações");
+ assert.ok(!x.calls.includes("autorizar_historico_e_fotos"));assert.ok(!x.calls.includes("publicar_paciente"));
+});
+test("consulta indisponível não afirma ausência de vínculo; sair da página oculta os avisos",async()=>{
+ const x=setupCards({readError:true,careError:true});await x.nav();assert.equal(x.card.hidden,true);assert.equal(x.care.hidden,true);
+ const y=setupCards();await y.nav();assert.equal(y.card.hidden,false);assert.equal(y.care.hidden,false);await y.nav("perfil");assert.equal(y.card.hidden,true);assert.equal(y.care.hidden,true);
+});
+test("avisos começam ocultos e preservam controles de narração",()=>{
  const html=fs.readFileSync("dashboard.html","utf8"),css=fs.readFileSync("css/consentimento-inicio.css","utf8");
- assert.match(html,/id="ps-integracao-equipe" hidden/);
- assert.match(css,/#ps-integracao-equipe\[hidden\]\{display:none!important\}/);
+ assert.match(html,/id="ps-integracao-equipe" hidden/);assert.match(html,/id="ps-cuidador-inicio" hidden/);
+ assert.match(css,/\.ps-integracao-equipe\[hidden\]\{display:none!important\}/);
  assert.match(html,/class="ps-guia-mascote" src="assets\/sandrinha-expressoes-inspecao\.png/);
  for(const id of ["ps-guia-progresso","ps-guia-texto","ps-guia-player"])assert.match(html,new RegExp('id="'+id+'"'));
 });

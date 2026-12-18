@@ -225,6 +225,12 @@
 
 
             <div class="conteudo-paginas">
+<section id="ps-novas-solicitacoes" class="card-profissional" hidden aria-labelledby="ps-novas-solicitacoes-title">
+ <h2 id="ps-novas-solicitacoes-title">Novas solicitações de vínculo</h2>
+ <p id="ps-novas-solicitacoes-texto" role="status" aria-live="polite"></p>
+ <button type="button" id="ps-ver-solicitacoes" data-secao="pacientes" class="botao-profissional">Ver solicitações</button>
+</section>
+<style>#ps-novas-solicitacoes{background:#f0faf5;border:2px solid #287361;border-left-width:5px;margin:0 0 16px;padding:16px;border-radius:12px}#ps-novas-solicitacoes[hidden]{display:none!important}#ps-novas-solicitacoes h2{margin-top:0;color:#164b41}#ps-ver-solicitacoes{min-height:48px}</style>
 <div id="ps-update-banner" hidden><p id="ps-update-message" role="status" aria-live="polite"></p><button type="button" id="ps-update-apply" class="botao-profissional">Atualizar aplicativo</button><button type="button" id="ps-update-dismiss" class="ps-update-dismiss" hidden>Entendi</button></div>
 
 
@@ -254,7 +260,11 @@
 
                     <!-- INDICADORES -->
 
-                    <div class="indicadores-profissional">
+                    <section class="card-profissional" id="ps-push-controles" data-role="profissional" aria-labelledby="ps-push-vinculo-title">
+ <h2 id="ps-push-vinculo-title">Notificações de vínculo</h2>
+ <p>Ative os avisos para receber novas solicitações de acompanhamento no celular.</p>
+</section>
+<div class="indicadores-profissional">
 
                         <article class="indicador-card ps-indicador-pacientes">
 
@@ -682,9 +692,9 @@
                         </form>
 
                     </div>
-                    <section class="card-profissional ps-update-settings" data-ps-update="78" aria-labelledby="ps-update-title">
+                    <section class="card-profissional ps-update-settings" data-ps-update="79" aria-labelledby="ps-update-title">
                         <h2 id="ps-update-title">Atualizações do aplicativo</h2>
-                        <p>Versão 78</p>
+                        <p>Versão 79</p>
                         <p id="ps-update-permission"></p>
                         <div class="ps-update-actions">
                             <button type="button" class="ps-vinculo-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button>
@@ -708,7 +718,7 @@
 <div data-ps-install hidden></div>
 
                 <p>
-                    Passo Seguro — Ambiente profissional · Versão 78.
+                    Passo Seguro — Ambiente profissional · Versão 79.
                 </p>
 
                 <p>
@@ -745,7 +755,8 @@
 <script src="js/amputacao.js?rev=71"></script>
 <script src="js/perfil-profissional-edicao.js?rev=64"></script>
 <script src="js/profissional.js?rev=66"></script>
-<script src="js/solicitacoes-profissional.js?rev=56"></script>
+<script src="js/solicitacoes-profissional.js?rev=79"></script>
+    <script src="js/push-cuidado.js?rev=79"></script>
 
 <script src="js/acompanhamento.js?rev=64"></script>
 <script src="js/relatorios-profissional.js?rev=36"></script><div class="ps-suporte-links" style="text-align:center;padding:12px;overflow-wrap:anywhere"><a href="sobre.html" style="color:inherit;text-decoration:underline">Sobre o PASSO SEGURO</a> · <a href="mailto:jardelalves@id.uff.br" style="color:inherit;text-decoration:underline">Suporte técnico</a></div></body>
