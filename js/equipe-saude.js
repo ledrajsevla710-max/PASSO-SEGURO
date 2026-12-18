@@ -73,11 +73,12 @@ document.addEventListener("DOMContentLoaded",()=>{
 
 
  // Resumo na página inicial: leitura apenas, com confirmação individual para cada vínculo.
+ const homeCard=document.getElementById("ps-integracao-equipe");
  const homeLinkStatus=document.getElementById("ps-vinculo-inicio-texto");
  const homeShareList=document.getElementById("ps-compartilhamento-inicio");
  const homeLinkAction=document.getElementById("ps-equipe-inicio-acao");
  let homeSeq=0,homeActive=false,sharing=false;
- function clearHome(){homeActive=false;++homeSeq;homeShareList?.replaceChildren();}
+ function clearHome(){homeActive=false;++homeSeq;homeShareList?.replaceChildren();if(homeCard)homeCard.hidden=true;}
  async function consultarVinculosInicio(){
   if(!homeActive||!homeLinkStatus||!homeShareList||sharing)return;
   const n=++homeSeq;homeShareList.replaceChildren();homeLinkStatus.textContent="Consultando seus vínculos…";
@@ -96,6 +97,10 @@ document.addEventListener("DOMContentLoaded",()=>{
    const ok=states.filter(({estado})=>estado?.disponivel&&estado.historico&&estado.autorizado).length;
    const desconhecidos=states.filter(({estado})=>!estado).length;
    const indisponiveis=states.filter(({estado})=>estado&&!estado.disponivel).length;
+   // Aviso de início apenas enquanto houver vínculo ou autorização a conferir.
+   // A descoberta pública é opcional e não é exigida para manter o vínculo existente.
+   const concluido=ativos.length>0&&ok===ativos.length&&recebidos.length===0&&enviados.length===0&&data.length<100;
+   if(homeCard)homeCard.hidden=concluido;
    const messages=[];
    if(recebidos.length)messages.push(recebidos.length+(recebidos.length===1?" solicitação recebida para você conferir.":" solicitações recebidas para você conferir."));
    if(!ativos.length)messages.push(enviados.length?"Há solicitação enviada aguardando resposta.":"Você ainda não tem vínculo ativo. Encontre um profissional para solicitar acompanhamento.");
@@ -124,7 +129,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     });
     item.append(name,info,share);homeShareList.append(item);
    }
-  }catch{if(n===homeSeq&&homeActive){homeLinkStatus.textContent="Não foi possível consultar os vínculos. Abra a equipe de saúde para tentar novamente.";if(homeLinkAction)homeLinkAction.textContent="Gerenciar vínculos";}}
+  }catch{if(n===homeSeq&&homeActive){if(homeCard)homeCard.hidden=false;homeLinkStatus.textContent="Não foi possível consultar os vínculos. Abra a equipe de saúde para tentar novamente.";if(homeLinkAction)homeLinkAction.textContent="Gerenciar vínculos";}}
  }
 
  

@@ -610,6 +610,10 @@ body.ps-high-contrast #ps-sandrinha button:focus-visible{outline:3px solid #ffdf
 @media(prefers-reduced-motion:reduce){#ps-sandrinha .ps-audio-switch-track::after{transition:none}}
 </style><style id="ps-inspecao-guia-acessibilidade">
 #ps-inspecao-guia{min-width:0;border:1px solid #b9d9cb;border-radius:15px;background:#f7fbf9;padding:14px;margin:0 0 16px}
+#ps-inspecao-guia .ps-guia-layout{display:grid;grid-template-columns:minmax(100px,160px) minmax(0,1fr);gap:16px;align-items:center;margin-bottom:12px}
+#ps-inspecao-guia .ps-guia-mascote{display:block;width:100%;max-width:160px;height:auto;object-fit:contain;margin:0 auto}
+#ps-inspecao-guia .ps-guia-copy{min-width:0}
+@media(max-width:600px){#ps-inspecao-guia .ps-guia-layout{grid-template-columns:minmax(0,1fr);gap:8px}#ps-inspecao-guia .ps-guia-mascote{max-width:clamp(120px,38vw,170px)}}
 #ps-inspecao-guia legend{color:#104d47;font-weight:750;line-height:1.4;padding:0 5px}
 #ps-inspecao-guia .ps-guia-progresso{color:#17685c;font-size:.95rem;font-weight:700;line-height:1.4;margin:0 0 8px}
 #ps-inspecao-guia #ps-guia-texto{color:#123b35;font-size:1.15rem;line-height:1.55;font-weight:550;overflow-wrap:anywhere;margin:0 0 12px}
@@ -672,7 +676,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
   <link rel="stylesheet" href="css/atualizacoes.css?rev=70">
 <link rel="stylesheet" href="css/amputacao.css?rev=65">
 <link rel="stylesheet" href="css/foto-captura.css?rev=68">
-<link rel="stylesheet" href="css/consentimento-inicio.css?rev=74">
+<link rel="stylesheet" href="css/consentimento-inicio.css?rev=76">
   <script src="js/atualizacoes.js?rev=70" defer></script>
   <script src="js/lembrete-sandrinha.js?rev=56" defer></script>
   <script src="js/instalacao.js?rev=67" defer></script>
@@ -765,7 +769,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <p>Cuide dos seus pés após a cicatrização da úlcera. Registre suas observações e acompanhe seu histórico.</p>
 <button class="btn-primary" type="button" data-page="inspecao"><i class="fas fa-clipboard-check" aria-hidden="true"></i> Iniciar inspeção</button>
 </div>
-<section class="card ps-integracao-equipe" id="ps-integracao-equipe" aria-labelledby="ps-integracao-equipe-title">
+<section class="card ps-integracao-equipe" id="ps-integracao-equipe" hidden aria-labelledby="ps-integracao-equipe-title">
     <h2 id="ps-integracao-equipe-title">Conecte-se à sua equipe de saúde</h2>
     <p>Facilite o acompanhamento pelo profissional de enfermagem que você escolher. Você controla quem pode encontrar seu perfil e consultar seus registros.</p>
     <div class="ps-integracao-passos">
@@ -846,7 +850,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <section class="ps-amputacao" id="ps-amputacao-paciente"><h3>Histórico de amputação</h3><p>Se você salvar estas informações, os profissionais vinculados com compartilhamento de histórico ativo poderão consultá-las.</p></section>
 <div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
                     <section class="ps-amputacao"><h3>Avisos da Sandrinha</h3><p>Os lembretes programados param após uma inspeção registrada no dia. Ative os avisos neste celular.</p><div id="ps-push-controles" data-role="paciente"></div><details><summary>Alternativa: lembrete no aplicativo ou agenda</summary><section class="card ps-update-settings" id="ps-reminder-settings" aria-labelledby="ps-reminder-title"><h2 id="ps-reminder-title">Lembrete diário da Sandrinha</h2><label for="ps-reminder-time">Horário do lembrete</label><input type="time" id="ps-reminder-time" value="08:00" class="form-control"><div class="ps-update-actions"><button type="button" class="btn-primary" id="ps-reminder-calendar">Adicionar à agenda do celular</button><button type="button" class="btn-secundario" id="ps-reminder-toggle" aria-pressed="false">Ativar lembrete no app</button></div><p>Se o celular não aceitar notificações inteligentes, você pode usar a agenda. O evento da agenda não para após registrar a inspeção; remova-o se ativar os avisos inteligentes.</p><p id="ps-reminder-status" role="status" aria-live="polite"></p></section></details></section>
-<section class="ps-update-settings" data-ps-update="75" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 75</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button><button type="button" class="btn-secundario" id="ps-update-test" disabled>Testar notificação</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
+<section class="ps-update-settings" data-ps-update="76" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 76</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button><button type="button" class="btn-secundario" id="ps-update-test" disabled>Testar notificação</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
                 </div>
 
             </section>
@@ -866,7 +870,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
                 </div>
 
                 <div class="card">
-                    <form id="form-inspecao"><fieldset class="ps-foot-map" id="ps-inspecao-guia"><legend>Inspeção guiada pela Sandrinha</legend><p id="ps-guia-progresso" class="ps-guia-progresso"></p><p id="ps-guia-texto" aria-live="polite"></p><div id="ps-guia-player"></div></fieldset>
+                    <form id="form-inspecao"><fieldset class="ps-foot-map" id="ps-inspecao-guia"><legend>Inspeção guiada pela Sandrinha</legend><div class="ps-guia-layout"><img class="ps-guia-mascote" src="assets/sandrinha-expressoes-inspecao.png?rev=76" alt="" onerror="this.onerror=null;this.src='assets/sandrinha-oficial.png'"><div class="ps-guia-copy"><p id="ps-guia-progresso" class="ps-guia-progresso"></p><p id="ps-guia-texto" aria-live="polite"></p></div></div><div id="ps-guia-player"></div></fieldset>
 
                         <div data-ps-etapa="Região">
                         <select id="pe-observado" hidden aria-hidden="true" tabindex="-1"><option value="">Nenhum pé</option><option value="direito">Pé direito</option><option value="esquerdo">Pé esquerdo</option><option value="ambos">Ambos os pés</option></select>
@@ -1060,7 +1064,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <script src="js/sandrinha.js?rev=75"></script>
 <script src="js/inspecao-guiada.js?rev=75"></script>
 
-<script src="js/equipe-saude.js?rev=74"></script>
+<script src="js/equipe-saude.js?rev=76"></script>
 
 <!-- CONTROLE DE NAVEGAÇÃO E SESSÃO DA TELA -->
 <script>

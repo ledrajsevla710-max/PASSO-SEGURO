@@ -4,7 +4,12 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
-## Versão atual — revisão 75 · 18/12/2026
+## Versão atual — revisão 76 · 18/12/2026
+
+- **Página inicial:** aviso de vínculo e autorizações ocultado quando todos os vínculos ativos têm histórico e fotos autorizados, sem solicitações pendentes; gerenciamento permanece na área da equipe de saúde. Visibilidade do catálogo continua opcional.
+- **Inspeção:** ilustração oficial da Sandrinha ao lado das instruções narradas, em layout responsivo sem sobreposição.
+
+## Revisão 75 · 18/12/2026
 
 - **Sandrinha:** 89 gravações MP3 fornecidas pelo projeto (79 da jornada, 4 da inspeção guiada, 6 do material educativo). Narração automática conforme preferência já existente, com voz do dispositivo apenas como alternativa em caso de indisponibilidade.
 
@@ -209,7 +214,7 @@ Esses mecanismos não equivalem a certificação de segurança ou conformidade i
 
 ## Estado do desenvolvimento
 
-**Atualização do repositório: 18/12/2026 — revisão técnica 75 (narração gravada da Sandrinha).** Revisão de áudio `sandrinha75`. As revisões técnicas não equivalem a uma versão clínica validada.
+**Atualização do repositório: 18/12/2026 — revisão técnica 76 (aviso contextual e Sandrinha na inspeção).** Revisão de áudio `sandrinha75`. As revisões técnicas não equivalem a uma versão clínica validada.
 
 | Verificação recente | Estado |
 |---|---|

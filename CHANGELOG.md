@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 2026-12-18 — Página inicial simplificada e Sandrinha na inspeção (revisão 76)
+- Oculta o aviso de vínculo na página inicial quando todos os vínculos ativos estão autorizados e não há solicitações pendentes; gerenciamento e revogação permanecem na equipe de saúde.
+- Ilustração da Sandrinha junto à inspeção narrada, responsiva e sem alterar arquivos de áudio ou o formulário.
+- Nenhuma alteração de tabelas, registros ou permissões.
+
 ## 2026-12-18 — Narração gravada da Sandrinha (revisão 75)
 - Substituição das 79 gravações da jornada educativa e integração de quatro etapas da inspeção e seis orientações do material educativo.
 - Reprodução automática conforme preferência do dispositivo; revisão dos arquivos para evitar cache antigo. Síntese do dispositivo somente como alternativa caso a gravação não possa tocar. Nenhuma alteração de dados, tabelas ou permissões.

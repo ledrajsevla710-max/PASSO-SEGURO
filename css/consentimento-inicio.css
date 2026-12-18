@@ -18,3 +18,5 @@
 body.ps-high-contrast #ps-integracao-equipe,body.ps-high-contrast #ps-integracao-equipe .ps-integracao-passo{background:#000!important;border:2px solid #fff!important}
 body.ps-high-contrast #ps-integracao-equipe :is(h2,h3,p,strong,li){color:#fff!important}
 body.ps-high-contrast #ps-integracao-equipe button:focus-visible{outline-color:#ffdf00}
+
+#ps-integracao-equipe[hidden]{display:none!important}

@@ -29,9 +29,9 @@ test("paciente já visível não recebe botão; falha não afirma publicação",
 });
 
 function setupShares({rows=[],states={},confirm=true,readError=false,writeError=false}={}){
- const root=new El(),status=new El("p"),list=new El("ul"),action=new El("button"),d=new El("document"),writes=[],scopes=[];
+ const root=new El(),card=new El("section"),status=new El("p"),list=new El("ul"),action=new El("button"),d=new El("document"),writes=[],scopes=[];card.hidden=true;
  root.special={"[role=status]":new El("p"),"ul":new El("ul"),"button":new El("button")};
- d.getElementById=id=>({"painel-profissional-paciente":root,"ps-vinculo-inicio-texto":status,"ps-compartilhamento-inicio":list,"ps-equipe-inicio-acao":action})[id]||null;d.createElement=t=>new El(t);
+ d.getElementById=id=>({"painel-profissional-paciente":root,"ps-integracao-equipe":card,"ps-vinculo-inicio-texto":status,"ps-compartilhamento-inicio":list,"ps-equipe-inicio-acao":action})[id]||null;d.createElement=t=>new El(t);
  let allowed=confirm;const auth={getUser:async()=>({data:{user:{id:"paciente-teste"}}})};
  const query={select(){return this},eq(k,v){scopes.push([k,v]);return this},order(){return this},async limit(){return readError?{error:Error("failure")}:{data:rows}}};
  const db={auth,from(t){assert.equal(t,"vinculos_profissionais");return query},rpc:async(name,args)=>{
@@ -42,7 +42,7 @@ function setupShares({rows=[],states={},confirm=true,readError=false,writeError=
  }};
  vm.runInNewContext(fs.readFileSync("js/equipe-saude.js","utf8"),{document:d,window:{supabaseClient:db,confirm:()=>allowed}});d.emit("DOMContentLoaded");
  const nav=async(destino="inicio")=>{await d.emit("ps:pagina",{detail:{destino}});await new Promise(r=>setImmediate(r));};
- return{status,list,action,writes,scopes,nav,allow(){allowed=true;}};
+ return{card,status,list,action,writes,scopes,nav,allow(){allowed=true;}};
 }
 test("resumo privado conta vínculos e somente autoriza um vínculo após confirmação",async()=>{
  const x=setupShares({confirm:false,rows:[{id:"a",status:"ativo"},{id:"b",status:"ativo"},{id:"c",status:"pendente",iniciador_id:"prof-teste"}],states:{a:{disponivel:true,historico:false,autorizado:false,nome:"Enfermeira A"},b:{disponivel:true,historico:true,autorizado:true,nome:"Enfermeiro B"}}});
@@ -56,4 +56,26 @@ test("fotos antigas dependem de ação; falha e navegação não liberam acesso"
 test("sem vínculo ou consulta indisponível não exibe autorização",async()=>{
  const x=setupShares();await x.nav();assert.match(x.status.textContent,/ainda não tem vínculo/);assert.equal(x.list.children.length,0);assert.deepEqual(x.writes,[]);
  const y=setupShares({readError:true});await y.nav();assert.match(y.status.textContent,/Não foi possível consultar/);assert.equal(y.list.children.length,0);
+});
+
+
+test("aviso some após todos os vínculos ativos estarem autorizados, mesmo com perfil privado",async()=>{
+ const states={a:{disponivel:true,historico:true,autorizado:true}};
+ const x=setupShares({rows:[{id:"a",status:"ativo"}],states});
+ await x.nav();assert.equal(x.card.hidden,true);assert.deepEqual(x.writes,[]);
+ states.a.autorizado=false;await x.nav();assert.equal(x.card.hidden,false);
+ await x.list.children[0].children[2].emit("click");assert.equal(x.card.hidden,true);
+});
+test("aviso permanece para solicitações, autorizações desconhecidas ou ausência de vínculo",async()=>{
+ const ok={disponivel:true,historico:true,autorizado:true};
+ for(const options of [{rows:[]},{rows:[{id:"a",status:"ativo"}]},{rows:[{id:"a",status:"ativo"},{id:"b",status:"pendente",iniciador_id:"prof"}],states:{a:ok}},{rows:[{id:"a",status:"ativo"},{id:"b",status:"pendente",iniciador_id:"paciente-teste"}],states:{a:ok}},{readError:true}]){
+  const x=setupShares(options);await x.nav();assert.equal(x.card.hidden,false);assert.deepEqual(x.writes,[]);
+ }
+});
+test("imagem da Sandrinha na inspeção não modifica controles de narração",()=>{
+ const html=fs.readFileSync("dashboard.html","utf8"),css=fs.readFileSync("css/consentimento-inicio.css","utf8");
+ assert.match(html,/id="ps-integracao-equipe" hidden/);
+ assert.match(css,/#ps-integracao-equipe\[hidden\]\{display:none!important\}/);
+ assert.match(html,/class="ps-guia-mascote" src="assets\/sandrinha-expressoes-inspecao\.png/);
+ for(const id of ["ps-guia-progresso","ps-guia-texto","ps-guia-player"])assert.match(html,new RegExp('id="'+id+'"'));
 });
