@@ -680,7 +680,9 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
   <script src="js/atualizacoes.js?rev=70" defer></script>
   <script src="js/lembrete-sandrinha.js?rev=56" defer></script>
   <script src="js/instalacao.js?rev=67" defer></script>
-<link rel="stylesheet" href="css/sessao.css?rev=57"></head>
+<link rel="stylesheet" href="css/sessao.css?rev=57"><link rel="stylesheet" href="css/tutorial-video.css?rev=77">
+<script src="js/tutorial-video.js?rev=77" defer></script>
+</head>
 
 <body>
 
@@ -787,7 +789,19 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
     </div>
     <p class="ps-integracao-privacidade">O perfil de pesquisa mostra somente nome, cidade e UF a profissionais aprovados. Histórico, fotos e informações de acompanhamento não são públicos. Compartilhe apenas com os profissionais que você autorizou; você pode mudar de ideia a qualquer momento.</p>
 </section>
-<section class="card ps-welcome-sandrinha" aria-labelledby="ps-welcome-sandrinha-title"><img src="assets/sandrinha-expressoes-boas-vindas.png?rev=39" alt="Sandrinha acenando" onerror="this.onerror=null;this.src='assets/sandrinha-oficial.png'"><div class="ps-welcome-sandrinha-copy"><h3 id="ps-welcome-sandrinha-title">Olá! Seja bem-vindo(a)!</h3><p>Sou a Sandrinha, sua guia educativa. Vamos aprender juntos a cuidar dos seus pés?</p><button class="btn-primary" type="button" data-page="orientacoes">Aprenda com a Sandrinha</button><div data-ps-install hidden></div></div></section><section class="card" id="ps-calendario" aria-labelledby="ps-calendar-title"><h2 id="ps-calendar-title">Calendário de autocuidado</h2><p>Veja os dias com inspeção registrada. Dias sem registro não indicam ausência de cuidados.</p><div class="ps-calendar-header"><button class="btn-secundario" type="button" data-month="-1" aria-label="Mês anterior">‹</button><h3></h3><button class="btn-secundario" type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="ps-calendar-grid"></div><p role="status" aria-live="polite"></p><p>✓ Dia com registro de inspeção</p><button class="btn-primary" type="button" data-page="inspecao">Registrar inspeção</button></section>
+<section class="card ps-welcome-sandrinha" aria-labelledby="ps-welcome-sandrinha-title"><img src="assets/sandrinha-expressoes-boas-vindas.png?rev=39" alt="Sandrinha acenando" onerror="this.onerror=null;this.src='assets/sandrinha-oficial.png'"><div class="ps-welcome-sandrinha-copy"><h3 id="ps-welcome-sandrinha-title">Olá! Seja bem-vindo(a)!</h3><p>Sou a Sandrinha, sua guia educativa. Vamos aprender juntos a cuidar dos seus pés?</p><button class="btn-primary" type="button" data-page="orientacoes">Aprenda com a Sandrinha</button><div data-ps-install hidden></div></div></section><section class="card ps-video-sandrinha" id="video-sandrinha" aria-labelledby="ps-video-sandrinha-title">
+  <div class="ps-video-sandrinha-copy">
+    <h2 id="ps-video-sandrinha-title">Aprenda a usar o aplicativo com a Sandrinha</h2>
+    <p>Assista ao vídeo para conhecer o Passo Seguro. Você pode pausar e assistir quantas vezes quiser.</p>
+    <p class="ps-video-duracao">Duração: 1 minuto e 9 segundos.</p>
+    <a class="ps-video-link" href="assets/videos/sandrinha-tutorial.mp4" target="_blank" rel="noopener">Abrir vídeo em outra tela</a>
+  </div>
+  <video class="ps-video-player" controls playsinline preload="none" poster="assets/videos/sandrinha-tutorial-capa.jpg" width="1080" height="1920" aria-label="Vídeo educativo de apresentação do Passo Seguro com a Sandrinha">
+    <source src="assets/videos/sandrinha-tutorial.mp4" type="video/mp4">
+    Seu navegador não suporta a reprodução deste vídeo. <a href="assets/videos/sandrinha-tutorial.mp4">Abrir o vídeo diretamente</a>.
+  </video>
+</section>
+<section class="card" id="ps-calendario" aria-labelledby="ps-calendar-title"><h2 id="ps-calendar-title">Calendário de autocuidado</h2><p>Veja os dias com inspeção registrada. Dias sem registro não indicam ausência de cuidados.</p><div class="ps-calendar-header"><button class="btn-secundario" type="button" data-month="-1" aria-label="Mês anterior">‹</button><h3></h3><button class="btn-secundario" type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="ps-calendar-grid"></div><p role="status" aria-live="polite"></p><p>✓ Dia com registro de inspeção</p><button class="btn-primary" type="button" data-page="inspecao">Registrar inspeção</button></section>
 <section id="ps-reminder-banner" class="card ps-reminder-banner" hidden aria-live="polite"><h2>Sandrinha: já inspecionou seus pés hoje?</h2><div class="ps-update-actions"><button type="button" class="btn-primary" data-page="inspecao">Inspecionar meus pés</button><button type="button" class="btn-secundario" id="ps-reminder-dismiss">Fechar lembrete</button></div></section>
 
 
@@ -850,7 +864,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <section class="ps-amputacao" id="ps-amputacao-paciente"><h3>Histórico de amputação</h3><p>Se você salvar estas informações, os profissionais vinculados com compartilhamento de histórico ativo poderão consultá-las.</p></section>
 <div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
                     <section class="ps-amputacao"><h3>Avisos da Sandrinha</h3><p>Os lembretes programados param após uma inspeção registrada no dia. Ative os avisos neste celular.</p><div id="ps-push-controles" data-role="paciente"></div><details><summary>Alternativa: lembrete no aplicativo ou agenda</summary><section class="card ps-update-settings" id="ps-reminder-settings" aria-labelledby="ps-reminder-title"><h2 id="ps-reminder-title">Lembrete diário da Sandrinha</h2><label for="ps-reminder-time">Horário do lembrete</label><input type="time" id="ps-reminder-time" value="08:00" class="form-control"><div class="ps-update-actions"><button type="button" class="btn-primary" id="ps-reminder-calendar">Adicionar à agenda do celular</button><button type="button" class="btn-secundario" id="ps-reminder-toggle" aria-pressed="false">Ativar lembrete no app</button></div><p>Se o celular não aceitar notificações inteligentes, você pode usar a agenda. O evento da agenda não para após registrar a inspeção; remova-o se ativar os avisos inteligentes.</p><p id="ps-reminder-status" role="status" aria-live="polite"></p></section></details></section>
-<section class="ps-update-settings" data-ps-update="76" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 76</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button><button type="button" class="btn-secundario" id="ps-update-test" disabled>Testar notificação</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
+<section class="ps-update-settings" data-ps-update="77" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 77</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button><button type="button" class="btn-secundario" id="ps-update-test" disabled>Testar notificação</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
                 </div>
 
             </section>

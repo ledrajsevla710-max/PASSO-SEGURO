@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 2026-12-18 — Tutorial em vídeo da Sandrinha (revisão 77)
+- Acrescenta o vídeo educativo fornecido pelo projeto à página pública e à página inicial do painel do paciente, sem remover tutoriais, galeria ou funcionalidades existentes.
+- Player MP4 responsivo, capa do próprio vídeo, controles nativos, sem reprodução automática e carregamento sob demanda. Pausa ao sair da área inicial do paciente.
+- Hospedagem no próprio repositório; nenhuma mudança de banco de dados, permissões ou registros clínicos.
+
 ## 2026-12-18 — Página inicial simplificada e Sandrinha na inspeção (revisão 76)
 - Oculta o aviso de vínculo na página inicial quando todos os vínculos ativos estão autorizados e não há solicitações pendentes; gerenciamento e revogação permanecem na equipe de saúde.
 - Ilustração da Sandrinha junto à inspeção narrada, responsiva e sem alterar arquivos de áudio ou o formulário.
