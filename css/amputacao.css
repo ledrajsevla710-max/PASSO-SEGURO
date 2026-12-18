@@ -109,3 +109,18 @@
 .ps-transversal-regiao[aria-disabled=true]{cursor:default}
 .ps-amputacao-linhas,.ps-amputacao-lideres{pointer-events:none}
 .ps-amputacao-labels [data-level]{cursor:pointer}
+
+/* Sandrinha: resumo compacto e rascunho responsivo. */
+.ps-sandrinha-prof [hidden]{display:none!important}
+.ps-sandrinha-overview{padding:.7rem;background:#fff;border:1px solid #c8ded6;border-radius:10px;margin:.65rem 0}
+.ps-sandrinha-overview strong{color:#174b40;font-size:.95rem}
+.ps-sandrinha-overview p{color:#365950;font-size:.85rem;margin:.25rem 0;line-height:1.45}
+.ps-sandrinha-overview details{margin:.35rem 0 0;border-top:1px solid #dce9e3;padding:.35rem 0}
+.ps-sandrinha-overview summary{font-weight:650;color:#174b40;min-height:44px;line-height:1.4;display:list-item;cursor:pointer;padding:.55rem .15rem}
+.ps-sandrinha-overview ul{padding-left:1.25rem;margin:.15rem 0;font-size:.86rem;color:#365950;overflow-wrap:anywhere}
+.ps-sandrinha-overview li+li{margin-top:.4rem}
+.ps-sandrinha-prof>label{display:block;margin:.65rem 0 .2rem}
+.ps-sandrinha-prof select{display:block;width:100%;max-width:100%;min-height:44px}
+.ps-sandrinha-instructions,.ps-sandrinha-length{font-size:.85rem;color:#365950;line-height:1.4;margin:.25rem 0}
+.ps-sandrinha-length{text-align:right;font-variant-numeric:tabular-nums}
+.ps-sandrinha-prof textarea{width:100%;box-sizing:border-box}

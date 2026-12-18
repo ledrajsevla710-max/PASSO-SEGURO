@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-17 — Sandrinha profissional (revisão 69)
+- Resumo dos atendimentos autorizados, com contagem, data mais recente e até três registros anteriores.
+- Conferência de campos anatômicos em branco, sem alertas de risco ou classificação automática.
+- Rascunho narrativo ou modelo SOAP editável, distinguindo relato e campos a conferir de achados profissionais. Regeração evita repetir rascunhos inseridos; controle de comprimento sem cortar texto.
+- Sem análise clínica de imagens, alteração de registros, modelos externos ou serviços pagos.
+
 ## 2026-12-17 — Inspeção e ajustes de acompanhamento (revisão 68)
 - Planta e dorso agrupados em pares com hálux voltados para o centro, preservando rótulos e lateralidade de cada seleção, inclusive na fotografia.
 - Seleção por toque das regiões e nomes no mapa transversal, sem alternância involuntária para a vista longitudinal.

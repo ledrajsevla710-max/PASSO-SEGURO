@@ -62,5 +62,37 @@ test('Sandrinha gera rascunho apenas a partir dos dados existentes, valida mudan
  preview.value='Texto revisto pelo profissional';get(host,'Validar e inserir no rascunho').onclick();assert.equal(obs.value,'Texto revisto pelo profissional');assert.equal(preview.value,'');
  get(host,'Gerar sugestão de acompanhamento').onclick();context={...context,id:'b'};get(host,'Validar e inserir no rascunho').onclick();assert.equal(obs.value,'Texto revisto pelo profissional');api.reset();assert.equal(preview.value,'');
  assert.doesNotMatch(fs.readFileSync('js/sandrinha-profissional.js','utf8'),/\b(fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|supabase)\b/);
- const p=fs.readFileSync('profissional.html','utf8'),d=fs.readFileSync('dashboard.html','utf8');assert.match(p,/sandrinha-profissional.js\?rev=66/);assert.doesNotMatch(d,/sandrinha-profissional.js/);
+ const p=fs.readFileSync('profissional.html','utf8'),d=fs.readFileSync('dashboard.html','utf8');assert.match(p,/sandrinha-profissional.js\?rev=69/);assert.doesNotMatch(d,/sandrinha-profissional.js/);
+});
+
+test('Sandrinha SOAP separa relato e dados pré-carregados de achados, aponta pendências documentais e resume apenas registros disponíveis',()=>{
+ const {PassoSeguroSandrinhaProfissional:api}=boot('js/sandrinha-profissional.js');
+ const context={relato:'Relato de amputação',atual:'Dados ainda a confirmar',observacoes:'Observações originais',retorno:'20/12/2026',campos:{situacao:'sim',lado:'nao_sei',nivel:'nao_sei',localizacao:''},historico:[{data:'17/12/2026',resumo:'Registro 3'},{data:'16/12/2026',resumo:'Registro 2'},{data:'15/12/2026',resumo:'Registro 1'},{data:'14/12/2026',resumo:'Registro 0'}]};
+ const soap=api.soap(context);assert.match(soap,/S — Subjetivo\nRelato registrado no perfil do paciente: Relato de amputação/);
+ assert.match(soap,/O — Objetivo\n\nA — Avaliação\n\nP — Plano\nRetorno informado no formulário: 20\/12\/2026/);
+ assert.match(soap,/Dados do formulário a conferir: Dados ainda a confirmar/);
+ assert.match(soap,/Observações já digitadas.*Observações originais/);
+ assert.equal(api.pending(context).length,3);assert.equal(api.summary(context).count,4);assert.equal(api.summary(context).recent.length,3);
+ assert.equal(api.pending({...context,campos:{situacao:'nao'}}).length,0);
+ assert.equal(api.summary({}).count,0);
+ const host=new El(),obs=new El('textarea');obs.value=context.observacoes;
+ const view=api.mount(host,obs,()=>({...context,observacoes:obs.value}));view.refresh();
+ assert.ok(get(host,'4 atendimentos registrados'));assert.ok(get(host,'3 itens a conferir'));
+ const format=walk(host).find(e=>e.tag==='select');format.value='soap';get(host,'Gerar sugestão de acompanhamento').onclick();
+ const preview=walk(host).find(e=>e.tag==='textarea');assert.match(preview.value,/S — Subjetivo/);assert.equal(obs.value,'Observações originais');
+ preview.value+='\nObservação editada pelo profissional';get(host,'Validar e inserir no rascunho').onclick();
+ assert.match(obs.value,/Observação editada/);
+ format.value='narrativa';get(host,'Gerar sugestão de acompanhamento').onclick();assert.match(preview.value,/Observação editada/);
+ assert.equal(preview.value,obs.value,'regeneração não descarta a edição clínica');
+ view.reset();assert.equal(preview.value,'');assert.equal(walk(host).find(e=>e.className==='ps-sandrinha-overview').hidden,true);
+});
+test('Sandrinha preserva texto acima do limite, sem truncar nem salvar, e evita duplicação ao regenerar',()=>{
+ const {PassoSeguroSandrinhaProfissional:api}=boot('js/sandrinha-profissional.js'),host=new El(),obs=new El('textarea');
+ const text='c'.repeat(1990);obs.value=text;let ctx={id:'a',relato:'Relato registrado',atual:'Dados preenchidos'};
+ api.mount(host,obs,()=>({...ctx,observacoes:obs.value}));
+ const generate=get(host,'Gerar sugestão de acompanhamento'),apply=get(host,'Validar e inserir no rascunho'),preview=walk(host).find(e=>e.tag==='textarea');
+ generate.onclick();assert.ok(preview.value.length>2000);assert.match(preview.value,new RegExp(text));assert.equal(apply.disabled,true);apply.onclick();assert.equal(obs.value,text);
+ obs.value='Observação inicial';generate.onclick();const first=preview.value;apply.onclick();assert.equal(obs.value,first);
+ generate.onclick();assert.equal(preview.value,first);
+ ctx={...ctx,id:'b'};apply.onclick();assert.equal(obs.value,first);assert.equal(preview.value,'');
 });
