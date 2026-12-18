@@ -9,7 +9,7 @@
 const OrientacoesModule = {
   escalaFonte: 1.15, // Padrão ampliado para facilitar a leitura
   players: new Map(),
-  gravacoes: Object.freeze({}),
+  gravacoes: Object.freeze({"1":"assets/audio/sandrinha/material/orientacao-01.mp3","2":"assets/audio/sandrinha/material/orientacao-02.mp3","3":"assets/audio/sandrinha/material/orientacao-03.mp3","4":"assets/audio/sandrinha/material/orientacao-04.mp3","5":"assets/audio/sandrinha/material/orientacao-05.mp3","6":"assets/audio/sandrinha/material/orientacao-06.mp3"}),
 
   diretrizes: [
     {

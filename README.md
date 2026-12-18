@@ -4,7 +4,11 @@
 
 [Acessar o aplicativo](https://ledrajsevla710-max.github.io/PASSO-SEGURO/)
 
-## Versão atual — revisão 74 · 17/12/2026
+## Versão atual — revisão 75 · 18/12/2026
+
+- **Sandrinha:** 89 gravações MP3 fornecidas pelo projeto (79 da jornada, 4 da inspeção guiada, 6 do material educativo). Narração automática conforme preferência já existente, com voz do dispositivo apenas como alternativa em caso de indisponibilidade.
+
+## Revisão 74 · 17/12/2026
 
 - **Página inicial do paciente:** cartão Conecte-se à sua equipe de saúde, com visibilidade do catálogo, solicitações recebidas, situação de vínculos e compartilhamento individual do histórico e das fotos. Nome, cidade e UF podem ser pesquisados somente por profissionais aprovados quando o paciente permite; registros clínicos não são públicos. Não há autorização automática; o paciente pode gerenciar/revogar na equipe de saúde.
 - **Apresentação e tutorial:** galeria ilustrativa, instalação, cadastro, inspeção, histórico, orientações e tutorial de cadastro/vínculo do cuidador; Sandrinha ampliada sem cobrir o texto.
@@ -156,7 +160,7 @@ A jornada reúne 44 orientações, 12 perguntas objetivas e feedback educativo. 
 
 A orientação acompanha as quatro etapas reais do formulário (região, observação, fotografia opcional e revisão). A navegação do formulário é a única navegação por etapas; o reprodutor apresenta ouvir/pausar/retomar, repetir e preferência de narração automática. Ao entrar na inspeção por um botão de navegação ou avançar de etapa, a leitura é solicitada automaticamente se estiver ativada. A leitura não deve ser iniciada sem gesto em navegadores que bloqueiam reprodução automática.
 
-O material educativo completo apresenta seis cartões expansíveis. A abertura de uma orientação inicia sua leitura quando a narração automática está ativada; somente um áudio toca por vez. A preferência é compartilhada com a jornada. Quando a voz não está disponível, um aviso separado preserva o texto. As 79 gravações Helena atuais são específicas da jornada; as dez gravações complementares (quatro da inspeção e seis do material) estão previstas no arquivo `assets/audio/sandrinha/complementares-textos.json` e aguardam geração e integração. Até lá, os dois recursos usam a voz em português do dispositivo quando disponível.
+O material educativo completo apresenta seis cartões expansíveis. A abertura de uma orientação inicia sua leitura quando a narração automática está ativada; somente um áudio toca por vez. A preferência é compartilhada com a jornada. Quando a voz não está disponível, um aviso separado preserva o texto. As 89 gravações incluem 79 da jornada, quatro da inspeção e seis do material educativo; os mapas de áudio complementares estão integrados. Em caso de falha na reprodução, a voz do dispositivo pode ser usada como alternativa.
 
 Os áudios da jornada educativa são arquivos estáticos distribuídos com a aplicação; não é necessário consultar um serviço externo de síntese de voz nem fornecer chave de API para reproduzi-los. O primeiro carregamento depende da disponibilidade dos arquivos pela hospedagem. Verificar e documentar os termos de licença do modelo de voz para a distribuição e o uso institucional.
 
@@ -205,7 +209,7 @@ Esses mecanismos não equivalem a certificação de segurança ou conformidade i
 
 ## Estado do desenvolvimento
 
-**Atualização do repositório: 17/12/2026 — revisão técnica 74 (visibilidade e compartilhamento na página inicial).** A jornada educativa mantém a revisão de interface e narração `helena50`. As revisões técnicas não equivalem a uma versão clínica validada.
+**Atualização do repositório: 18/12/2026 — revisão técnica 75 (narração gravada da Sandrinha).** Revisão de áudio `sandrinha75`. As revisões técnicas não equivalem a uma versão clínica validada.
 
 | Verificação recente | Estado |
 |---|---|

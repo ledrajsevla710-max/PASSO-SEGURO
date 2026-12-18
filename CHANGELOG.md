@@ -1,5 +1,9 @@
 # Histórico de alterações
 
+## 2026-12-18 — Narração gravada da Sandrinha (revisão 75)
+- Substituição das 79 gravações da jornada educativa e integração de quatro etapas da inspeção e seis orientações do material educativo.
+- Reprodução automática conforme preferência do dispositivo; revisão dos arquivos para evitar cache antigo. Síntese do dispositivo somente como alternativa caso a gravação não possa tocar. Nenhuma alteração de dados, tabelas ou permissões.
+
 ## 2026-12-17 — Visibilidade e compartilhamento na página inicial (revisão 74)
 - Card em destaque para descoberta por profissionais aprovados, solicitações de vínculo e autorizações pendentes. Permite autorizar histórico e fotos diretamente para cada profissional vinculado, mediante confirmação individual.
 - Esclarece que nome e cidade no catálogo não tornam histórico ou fotografias públicos. Nenhuma publicação ou autorização automática; revogação preservada.

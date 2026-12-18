@@ -4,7 +4,7 @@ const PS_INSPECAO_GUIA_FALAS=Object.freeze([
   "Você pode inspecionar várias regiões. Indique abaixo qual foi fotografada. A imagem serve para documentação, não para diagnóstico.",
   "Revise as informações e registre. Se perceber ferida nova, calor, vermelhidão ou inchaço, procure avaliação profissional prontamente."
 ]);
-const PS_INSPECAO_GUIA_GRAVACOES=Object.freeze({});
+const PS_INSPECAO_GUIA_GRAVACOES=Object.freeze({"1":"assets/audio/sandrinha/inspecao/etapa-01.mp3","2":"assets/audio/sandrinha/inspecao/etapa-02.mp3","3":"assets/audio/sandrinha/inspecao/etapa-03.mp3","4":"assets/audio/sandrinha/inspecao/etapa-04.mp3"});
 document.addEventListener("DOMContentLoaded",()=>{
   const root=document.getElementById("ps-inspecao-guia"),form=document.getElementById("form-inspecao"),txt=document.getElementById("ps-guia-texto"),progress=document.getElementById("ps-guia-progresso"),host=document.getElementById("ps-guia-player");
   if(!root||!form||!txt||!progress||!host||!window.PSNarracaoAuxiliar)return;

@@ -1,7 +1,8 @@
 // Player auxiliar para a inspeção e o material educativo. Sem API remota.
 (function(){
   const KEY="ps-sandrinha-auto-audio";
-  const RITMO=1; // Ritmo natural dos MP3 Helena (Piper), sem alteração temporal.
+  const AUDIO_REVISION="sandrinha75";
+  const RITMO=1; // Ritmo original das gravações fornecidas.
   const RITMO_DISPOSITIVO=0.95; // Síntese alternativa levemente mais pausada.
   const speech=window.speechSynthesis;
   const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
@@ -44,7 +45,7 @@
       set("loading");speech.resume?.();speech.speak(u);
     }catch{unavailable(v);}}
     function playMedia(a,v,t){if(v!==version||media!==a)return;set("loading");const n=++attempt;const fail=()=>{if(v===version&&media===a&&n===attempt&&state!=="paused"){dispose();speakDevice(v,t);}};try{const p=a.play();if(p&&typeof p.catch==="function")p.catch(fail);}catch{fail();}}
-    function start(){stop();const t=getText(),src=getSrc(),v=version;if(!t)return;anunciar(origem);if(!src||!window.Audio){speakDevice(v,t);return;}try{const a=ritmo(new Audio(src));media=a;a.onplaying=()=>{if(v===version&&media===a&&state!=="paused")set("playing");};a.onended=()=>{if(v===version&&media===a){dispose();set("idle");}};a.onerror=()=>{if(v===version&&media===a&&state!=="paused"){dispose();speakDevice(v,t);}};playMedia(a,v,t);}catch{dispose();speakDevice(v,t);}}
+    function start(){stop();const t=getText(),src=getSrc(),v=version;if(!t)return;anunciar(origem);if(!src||!window.Audio){speakDevice(v,t);return;}try{const a=ritmo(new Audio(src+"?rev="+AUDIO_REVISION));media=a;a.onplaying=()=>{if(v===version&&media===a&&state!=="paused")set("playing");};a.onended=()=>{if(v===version&&media===a){dispose();set("idle");}};a.onerror=()=>{if(v===version&&media===a&&state!=="paused"){dispose();speakDevice(v,t);}};playMedia(a,v,t);}catch{dispose();speakDevice(v,t);}}
     function pause(){if(state!=="playing"&&state!=="loading")return;attempt++;set("paused");if(media)media.pause();else if(utterance)speech?.pause();}
     function resume(){if(state!=="paused")return;if(media)playMedia(media,version,getText());else if(utterance){set("playing");speech?.resume();}else start();}
     main.onclick=()=>{if(state==="playing"||state==="loading")pause();else if(state==="paused")resume();else start();};

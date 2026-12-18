@@ -97,7 +97,7 @@ const recordings=Object.freeze({
   "Vamos revisar. Resposta correta: Sim": "assets/audio/sandrinha/modulo-06/bccfee9d28247929b106.mp3",
   "O aplicativo substitui avaliação clínica?. Alternativa 1: Sim. Alternativa 2: Não": "assets/audio/sandrinha/modulo-06/df3baaf6a5e033546c6f.mp3"
 });
-const AUDIO_REVISION="helena47";
+const AUDIO_REVISION="sandrinha75";
 let activeRecording=null,playerView=null,playbackState="idle";
 const speech=window.speechSynthesis;let topic=0,step=0,answer=-1,checked=false,correct=0,mode="map",done=new Set(),key=null,version=0;
 const db=window.supabaseClient||window.PASSO_SEGURO?.supabaseClient;
