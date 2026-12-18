@@ -676,7 +676,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
   <link rel="stylesheet" href="css/atualizacoes.css?rev=70">
 <link rel="stylesheet" href="css/amputacao.css?rev=65">
 <link rel="stylesheet" href="css/foto-captura.css?rev=68">
-<link rel="stylesheet" href="css/consentimento-inicio.css?rev=76">
+<link rel="stylesheet" href="css/consentimento-inicio.css?rev=77">
   <script src="js/atualizacoes.js?rev=70" defer></script>
   <script src="js/lembrete-sandrinha.js?rev=56" defer></script>
   <script src="js/instalacao.js?rev=67" defer></script>
@@ -771,21 +771,26 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 </div>
 <section class="card ps-integracao-equipe" id="ps-integracao-equipe" hidden aria-labelledby="ps-integracao-equipe-title">
     <h2 id="ps-integracao-equipe-title">Conecte-se à sua equipe de saúde</h2>
-    <p>Facilite o acompanhamento pelo profissional de enfermagem que você escolher. Você controla quem pode encontrar seu perfil e consultar seus registros.</p>
+    <p><strong>Você ainda não possui vínculo profissional ativo.</strong> Solicite o acompanhamento de um profissional de enfermagem de sua escolha.</p>
     <div class="ps-integracao-passos">
         <div class="ps-integracao-passo">
             <h3>Permitir que me encontrem</h3>
             <p id="ps-visibilidade-inicio-texto" role="status">Consultando a visibilidade do seu perfil…</p>
-            <button id="ps-visibilidade-inicio" class="btn-primary" type="button" aria-describedby="ps-visibilidade-inicio-texto" hidden>Permitir que me encontrem</button>
+            <button id="ps-visibilidade-inicio" class="btn-secundario" type="button" aria-describedby="ps-visibilidade-inicio-texto" hidden>Permitir que me encontrem</button>
         </div>
         <div class="ps-integracao-passo">
-            <h3>Vincular e compartilhar</h3>
-            <p id="ps-vinculo-inicio-texto" role="status">Consultando os vínculos e autorizações…</p>
-            <ul id="ps-compartilhamento-inicio" class="ps-integracao-vinculos" aria-label="Profissionais com compartilhamento a conferir"></ul>
-            <button id="ps-equipe-inicio-acao" class="btn-secundario" type="button" data-page="profissional">Encontrar profissional ou gerenciar vínculos</button>
+            <h3>Solicitar acompanhamento</h3>
+            <p id="ps-vinculo-inicio-texto" role="status"></p>
+            <button id="ps-equipe-inicio-acao" class="btn-primary" type="button" data-page="profissional">Encontrar profissional</button>
         </div>
     </div>
-    <p class="ps-integracao-privacidade">O perfil de pesquisa mostra somente nome, cidade e UF a profissionais aprovados. Histórico, fotos e informações de acompanhamento não são públicos. Compartilhe apenas com os profissionais que você autorizou; você pode mudar de ideia a qualquer momento.</p>
+    <p class="ps-integracao-privacidade">Você escolhe quem pode encontrar seu perfil e consultar seu histórico e fotos.</p>
+</section>
+<section class="card ps-integracao-equipe" id="ps-cuidador-inicio" hidden aria-labelledby="ps-cuidador-inicio-title">
+    <h2 id="ps-cuidador-inicio-title">Conte com o apoio de um cuidador</h2>
+    <p><strong>Você ainda não possui cuidador vinculado.</strong></p>
+    <p id="ps-cuidador-inicio-texto" role="status"></p>
+    <button id="ps-cuidador-inicio-acao" class="btn-primary" type="button" data-page="perfil">Convidar cuidador</button>
 </section>
 <section class="card ps-welcome-sandrinha" aria-labelledby="ps-welcome-sandrinha-title"><img src="assets/sandrinha-expressoes-boas-vindas.png?rev=39" alt="Sandrinha acenando" onerror="this.onerror=null;this.src='assets/sandrinha-oficial.png'"><div class="ps-welcome-sandrinha-copy"><h3 id="ps-welcome-sandrinha-title">Olá! Seja bem-vindo(a)!</h3><p>Sou a Sandrinha, sua guia educativa. Vamos aprender juntos a cuidar dos seus pés?</p><button class="btn-primary" type="button" data-page="orientacoes">Aprenda com a Sandrinha</button><div data-ps-install hidden></div></div></section><section class="card" id="ps-calendario" aria-labelledby="ps-calendar-title"><h2 id="ps-calendar-title">Calendário de autocuidado</h2><p>Veja os dias com inspeção registrada. Dias sem registro não indicam ausência de cuidados.</p><div class="ps-calendar-header"><button class="btn-secundario" type="button" data-month="-1" aria-label="Mês anterior">‹</button><h3></h3><button class="btn-secundario" type="button" data-month="1" aria-label="Próximo mês">›</button></div><div class="ps-calendar-grid"></div><p role="status" aria-live="polite"></p><p>✓ Dia com registro de inspeção</p><button class="btn-primary" type="button" data-page="inspecao">Registrar inspeção</button></section>
 <section id="ps-reminder-banner" class="card ps-reminder-banner" hidden aria-live="polite"><h2>Sandrinha: já inspecionou seus pés hoje?</h2><div class="ps-update-actions"><button type="button" class="btn-primary" data-page="inspecao">Inspecionar meus pés</button><button type="button" class="btn-secundario" id="ps-reminder-dismiss">Fechar lembrete</button></div></section>
@@ -1064,7 +1069,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <script src="js/sandrinha.js?rev=75"></script>
 <script src="js/inspecao-guiada.js?rev=75"></script>
 
-<script src="js/equipe-saude.js?rev=76"></script>
+<script src="js/equipe-saude.js?rev=77"></script>
 
 <!-- CONTROLE DE NAVEGAÇÃO E SESSÃO DA TELA -->
 <script>
