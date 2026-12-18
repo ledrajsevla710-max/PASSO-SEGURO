@@ -6,7 +6,7 @@
   <title>Passo Seguro – Apoio ao autocuidado na remissão de úlcera nos pés</title>
   <meta name="description" content="Protótipo de apoio à inspeção regular dos pés, registro de alterações e continuidade do acompanhamento para pessoas com úlcera recentemente cicatrizada.">
   <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/apresentacao.css?rev=72">
+<link rel="stylesheet" href="css/apresentacao.css?rev=73">
   <script src="js/apresentacao.js?rev=72" defer></script>
   <meta name="theme-color" content="#14675f">
 
@@ -69,7 +69,7 @@
             <button type="button" id="ps-galeria-proxima" aria-label="Próxima tela" aria-controls="ps-telas">›</button>
           </div>
         </div>
-        <div class="ps-telas" id="ps-telas" role="region" aria-label="Sete telas demonstrativas do Passo Seguro" tabindex="0">
+        <div class="ps-telas" id="ps-telas" role="region" aria-label="Nove telas demonstrativas do Passo Seguro" tabindex="0">
           <figure><a href="assets/demonstracao/cadastro.webp" target="_blank" rel="noopener" aria-label="Ampliar prévia do cadastro"><img src="assets/demonstracao/cadastro.webp" width="660" height="1185" alt="Prévia de cadastro de paciente com campos de nome, e-mail e senha" loading="lazy" decoding="async"></a><figcaption>Criar conta</figcaption></figure>
           <figure><a href="assets/demonstracao/inicio.webp" target="_blank" rel="noopener" aria-label="Ampliar prévia do painel inicial"><img src="assets/demonstracao/inicio.webp" width="660" height="1185" alt="Prévia do início com botão de inspeção e Sandrinha" loading="lazy" decoding="async"></a><figcaption>Meu autocuidado</figcaption></figure>
           <figure><a href="assets/demonstracao/regioes.webp" target="_blank" rel="noopener" aria-label="Ampliar prévia da seleção de regiões"><img src="assets/demonstracao/regioes.webp" width="660" height="1185" alt="Prévia do mapa plantar com regiões tracejadas dos dois pés" loading="lazy" decoding="async"></a><figcaption>Inspecionar os pés</figcaption></figure>
@@ -77,6 +77,8 @@
           <figure><a href="assets/demonstracao/fotografia.webp" target="_blank" rel="noopener" aria-label="Ampliar prévia da fotografia opcional"><img src="assets/demonstracao/fotografia.webp" width="660" height="1185" alt="Prévia da escolha de região e fotografia opcional" loading="lazy" decoding="async"></a><figcaption>Anexar fotografia</figcaption></figure>
           <figure><a href="assets/demonstracao/revisao.webp" target="_blank" rel="noopener" aria-label="Ampliar prévia da revisão de inspeção"><img src="assets/demonstracao/revisao.webp" width="660" height="1185" alt="Prévia da conferência do registro antes de salvar" loading="lazy" decoding="async"></a><figcaption>Revisar e registrar</figcaption></figure>
           <figure><a href="assets/demonstracao/sandrinha.webp" target="_blank" rel="noopener" aria-label="Ampliar prévia da jornada da Sandrinha"><img src="assets/demonstracao/sandrinha.webp" width="660" height="1185" alt="Prévia da jornada educativa da Sandrinha com temas de autocuidado" loading="lazy" decoding="async"></a><figcaption>Aprender com a Sandrinha</figcaption></figure>
+          <figure><a href="assets/demonstracao/convite-cuidador.webp" target="_blank" rel="noopener" aria-label="Ampliar prévia do convite para cuidador"><img src="assets/demonstracao/convite-cuidador.webp" width="660" height="1185" alt="Prévia do Meu perfil e Meus cuidadores, com campo de e-mail e botão Convidar cuidador" loading="lazy" decoding="async"></a><figcaption>Convidar cuidador</figcaption></figure>
+          <figure><a href="assets/demonstracao/cadastro-cuidador.webp" target="_blank" rel="noopener" aria-label="Ampliar prévia do primeiro acesso do cuidador"><img src="assets/demonstracao/cadastro-cuidador.webp" width="660" height="1185" alt="Prévia da área do cuidador e primeiro acesso com o e-mail convidado" loading="lazy" decoding="async"></a><figcaption>Cadastrar cuidador</figcaption></figure>
         </div>
         <p class="ps-galeria-posicao" id="ps-galeria-posicao" aria-live="polite" hidden></p>
       </section>
@@ -92,6 +94,17 @@
           <li><div><h3>Acompanhe e aprenda</h3><p>Consulte o histórico, configure seus lembretes e abra as orientações da Sandrinha. Em Minha equipe de saúde, encontre profissionais cadastrados e acompanhe os vínculos autorizados.</p></div></li>
         </ol>
         <a href="login.html" data-ps-conta class="btn btn-primario">Acessar meu acompanhamento</a>
+        <section class="ps-cuidador-tutorial" id="como-cadastrar-cuidador" aria-labelledby="ps-cuidador-tutorial-titulo">
+          <h2 id="ps-cuidador-tutorial-titulo">Como cadastrar um cuidador</h2>
+          <p>O paciente pode convidar até três pessoas de confiança para acompanhar se a inspeção do dia foi registrada.</p>
+          <ol class="ps-tutorial-lista">
+            <li><div><h3>Paciente: crie o convite</h3><p>Entre na sua conta, abra Meu perfil e vá até Meus cuidadores. Informe o e-mail da pessoa de confiança e toque em Convidar cuidador.</p></div></li>
+            <li><div><h3>Compartilhe o convite</h3><p>Toque em Enviar pelo WhatsApp ou Enviar por e-mail. Você também pode usar Copiar link. Envie o convite diretamente à pessoa convidada.</p></div></li>
+            <li><div><h3>Cuidador: crie sua conta</h3><p>Abra o link recebido, toque em Primeiro acesso, use o mesmo e-mail informado pelo paciente, crie sua própria senha e aceite os termos. Confirme o e-mail, se solicitado. Se já possui conta, escolha Já tenho conta.</p></div></li>
+            <li><div><h3>Aceite e acompanhe</h3><p>Após entrar na área do cuidador, toque em Aceitar convite. Você poderá acompanhar se a inspeção de hoje foi registrada. O paciente pode gerenciar ou desvincular o cuidador em Meu perfil.</p></div></li>
+          </ol>
+          <a href="cuidador.html" class="btn btn-secundario">Recebi um convite de cuidador</a>
+        </section>
       </section>
 
       <section class="card" aria-labelledby="ps-atendimento-publico"><h3 class="card-titulo" id="ps-atendimento-publico">Precisa de atendimento?</h3><p>Localize uma UPA ou UBS; em emergência, acesse o SAMU 192.</p><a href="unidades.html" class="btn btn-primario">Encontrar atendimento</a></section>

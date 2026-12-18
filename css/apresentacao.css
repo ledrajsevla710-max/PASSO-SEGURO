@@ -4,9 +4,10 @@ body{background:#eef6f3;color:#173d36;font-family:system-ui,sans-serif}
 .header-app h1,.header-app .subtitulo{color:#fff}
 main>.container{max-width:1080px}
 main>.container>.card{border:1px solid #cde2da;border-radius:18px;box-shadow:0 3px 12px #174b4010}
-.ps-apresentacao-hero{display:grid;grid-template-columns:minmax(130px,210px) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,36px);padding:clamp(20px,4vw,36px)}
-.ps-apresentacao-personagem{display:flex;align-items:center;justify-content:center;background:#edf7f1;border-radius:24px;min-width:0;aspect-ratio:1}
-.ps-apresentacao-personagem img{width:100%;height:auto;max-width:220px;object-fit:contain}
+.ps-apresentacao-hero{display:grid;grid-template-columns:minmax(180px,280px) minmax(0,1fr);align-items:center;gap:clamp(16px,4vw,36px);padding:clamp(20px,4vw,36px)}
+.ps-apresentacao-personagem{display:flex;align-items:center;justify-content:center;background:#edf7f1;border-radius:24px;min-width:0;width:100%;aspect-ratio:1;overflow:hidden}
+.ps-apresentacao-personagem img{width:100%;height:auto;max-width:280px;object-fit:contain;display:block}
+.ps-apresentacao-copy{min-width:0;overflow-wrap:break-word}
 .ps-apresentacao-copy h2{font-size:clamp(1.6rem,4vw,2.35rem);line-height:1.18;letter-spacing:-.025em;color:#104d47;margin:0 0 12px}
 .ps-apresentacao-copy p{color:#385951;line-height:1.6;max-width:59ch}
 .ps-apresentacao-acoes{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 5px}
@@ -37,8 +38,8 @@ main>.container>.card{border:1px solid #cde2da;border-radius:18px;box-shadow:0 3
 .ps-apresentacao-hero a:focus-visible,.ps-telas:focus-visible,.ps-telas a:focus-visible,.ps-galeria-controles button:focus-visible,.ps-tutorial a:focus-visible{outline:3px solid #14675f;outline-offset:3px}
 @media(max-width:600px){
  main>.container{padding-inline:12px}
- .ps-apresentacao-hero{grid-template-columns:1fr;gap:12px;text-align:center}
- .ps-apresentacao-personagem{width:112px;margin:auto;border-radius:18px}
+ .ps-apresentacao-hero{grid-template-columns:minmax(0,1fr);gap:20px;text-align:center}
+ .ps-apresentacao-personagem{width:clamp(185px,58vw,236px);max-width:100%;margin:auto;border-radius:18px}
  .ps-apresentacao-copy h2{font-size:1.65rem;max-width:24ch;margin-inline:auto}
  .ps-apresentacao-copy p{font-size:1rem}
  .ps-apresentacao-acoes{margin-top:12px}
@@ -48,3 +49,8 @@ main>.container>.card{border:1px solid #cde2da;border-radius:18px;box-shadow:0 3
  .ps-galeria-cabecalho p{font-size:.92rem}
 }
 @media(max-width:360px){.ps-galeria-cabecalho{flex-direction:column}.ps-galeria-controles{align-self:end}.ps-apresentacao-acoes .btn{flex-basis:100%}}
+
+.ps-cuidador-tutorial{margin-top:24px;padding-top:20px;border-top:1px solid #cde2da}
+.ps-cuidador-tutorial>p{color:#385951;line-height:1.6;margin:0 0 8px}
+.ps-cuidador-tutorial>.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;text-align:center}
+@media(max-width:600px){.ps-cuidador-tutorial>.btn{width:100%}}

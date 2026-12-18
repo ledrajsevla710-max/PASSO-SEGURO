@@ -1,5 +1,10 @@
 # Histórico de alterações
 
+## 2026-12-17 — Tutorial do cuidador e apresentação (revisão 73)
+- Sandrinha ampliada na página pública, com layout responsivo que mantém imagem e texto separados.
+- Tutorial de convite, primeiro acesso, aceitação e gerenciamento do cuidador, com duas prévias ilustrativas adicionais e acesso à área do cuidador.
+- Nenhuma alteração nos cadastros, vínculos, voz ou registros existentes.
+
 ## 2026-12-17 — Apresentação e primeiros passos (revisão 72)
 - Página pública com ações de acesso, cadastro e instalação, galeria horizontal de sete prévias ilustrativas baseadas nas telas e elementos existentes do aplicativo, sem dados de pacientes.
 - Tutorial de cadastro, inspeção, fotografia opcional, revisão, histórico e orientações, acessível sem entrar na conta.
