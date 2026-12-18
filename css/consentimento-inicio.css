@@ -1,5 +1,5 @@
 /* Controles voluntários de privacidade: nenhuma confirmação automática. */
-.ps-integracao-equipe{border:1px solid #9ebfb4!important;background:#f7fbf8!important;padding:clamp(16px,3vw,24px)!important;margin:0 0 16px!important}
+.ps-integracao-equipe{border:1px solid #9ebfb4!important;border-left:5px solid #287361!important;background:#f7fbf8!important;padding:clamp(16px,3vw,24px)!important;margin:0 0 16px!important}
 .ps-integracao-equipe h2{font-size:1.28rem;color:#164b41;margin:0 0 8px}
 .ps-integracao-equipe>p{color:#3c5e54;font-size:.96rem;line-height:1.55;margin:0 0 12px}
 .ps-integracao-passos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -15,8 +15,10 @@
 .ps-integracao-equipe p.ps-integracao-privacidade{margin:12px 0 0;font-size:.86rem;color:#48665e}
 .ps-integracao-equipe button:focus-visible{outline:3px solid #14675f;outline-offset:3px}
 @media(max-width:700px){.ps-integracao-passos{grid-template-columns:minmax(0,1fr)}}
-body.ps-high-contrast #ps-integracao-equipe,body.ps-high-contrast #ps-integracao-equipe .ps-integracao-passo{background:#000!important;border:2px solid #fff!important}
-body.ps-high-contrast #ps-integracao-equipe :is(h2,h3,p,strong,li){color:#fff!important}
-body.ps-high-contrast #ps-integracao-equipe button:focus-visible{outline-color:#ffdf00}
+body.ps-high-contrast .ps-integracao-equipe,body.ps-high-contrast .ps-integracao-equipe .ps-integracao-passo{background:#000!important;border:2px solid #fff!important}
+body.ps-high-contrast .ps-integracao-equipe :is(h2,h3,p,strong,li){color:#fff!important}
+body.ps-high-contrast .ps-integracao-equipe button:focus-visible{outline-color:#ffdf00}
 
-#ps-integracao-equipe[hidden]{display:none!important}
+.ps-integracao-equipe[hidden]{display:none!important}
+
+#ps-cuidador-inicio-acao{min-height:48px;white-space:normal}
