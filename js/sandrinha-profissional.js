@@ -3,14 +3,38 @@
 (function(root){
 "use strict";
 const asText=v=>typeof v==="string"?v.trim():"";
+function inspectionText(context){
+ const i=context?.inspecoes;
+ if(!i||i.estado!=="disponivel")return "Inspeções compartilhadas: consulta indisponível; não foi possível verificá-las.";
+ if(!i.total)return "Nenhuma inspeção compartilhada localizada nesta consulta (não confirma ausência de inspeções).";
+ const parts=["Inspeções compartilhadas consultadas: "+i.total+(i.limitado?" (limite da consulta pode ter sido atingido)":"")+"; "+i.alteracoes+" com alteração relatada."];
+ for(const r of i.registros||[]){
+  const state=r.alteracao===true?"alteração relatada":r.alteracao===false?"sem alteração relatada (não confirma normalidade)":"situação não informada";
+  parts.push(asText(r.data)+" — "+state+(asText(r.trecho)?" · Trecho do registro: "+asText(r.trecho):"")+".");
+ }
+ return parts.join("\n");
+}
+function suggestions(context){
+ const i=context?.inspecoes,f=context?.campos||{},items=[];
+ if(i?.estado==="disponivel"&&i.total>0){
+  if(i.alteracoes>0)items.push("Revisar os relatos de alteração com o paciente e esclarecer localização, evolução e cobertura da inspeção; registrar o que for confirmado pelo profissional.");
+  else items.push("Revisar as inspeções e as regiões efetivamente observadas, sem concluir normalidade pela ausência de relato de alteração.");
+ }else items.push("Conferir com o paciente se houve inspeções não compartilhadas e registrar as informações disponíveis.");
+ if(f.situacao==="sim")items.push("Confirmar se a classificação anatômica registrada permanece aplicável; atualizar apenas se necessário.");
+ items.push("Investigar e registrar dificuldades relatadas na rotina de autocuidado; documentar o plano individual e as orientações definidos pelo profissional.");
+ items.push(asText(context?.retorno)?"Conferir o retorno informado no formulário.":"Definir e registrar o retorno conforme a avaliação profissional.");
+ return "Sugestão de acompanhamento — pontos para confirmar (não são condutas prescritas):\n"+items.map(x=>"• "+x).join("\n");
+}
 function draft(context){
  const report=asText(context?.relato),previous=asText(context?.anterior),current=asText(context?.atual),notes=asText(context?.observacoes),retorno=asText(context?.retorno);
  const parts=[];
  if(report)parts.push("Relato informado pelo paciente: "+report);
  if(previous)parts.push("Avaliação anterior registrada (histórico, não avaliação atual): "+previous);
  if(current)parts.push("Dados preenchidos neste atendimento (a conferir): "+current);
+ if(context?.inspecoes)parts.push(inspectionText(context));
  if(notes)parts.push("Observações do profissional: "+notes);
  if(retorno)parts.push("Retorno informado no formulário: "+retorno);
+ if(context?.inspecoes)parts.push(suggestions(context));
  return parts.join("\n\n");
 }
 function soap(context){
@@ -18,10 +42,10 @@ function soap(context){
  const report=asText(context.relato),current=asText(context.atual),notes=asText(context.observacoes),retorno=asText(context.retorno);
  // Nenhum dado pré-carregado é transformado em achado objetivo ou avaliação.
  return [
-  "S — Subjetivo"+(report?"\nRelato registrado no perfil do paciente: "+report:""),
+  "S — Subjetivo"+(report?"\nRelato registrado no perfil do paciente: "+report:"")+(context.inspecoes?"\n"+inspectionText(context):""),
   "O — Objetivo",
   "A — Avaliação",
-  "P — Plano"+(retorno?"\nRetorno informado no formulário: "+retorno:""),
+  "P — Plano"+(retorno?"\nRetorno informado no formulário: "+retorno:"")+(context.inspecoes?"\n"+suggestions(context):""),
   current?"Dados do formulário a conferir: "+current:"",
   notes?"Observações já digitadas (reorganize conforme sua avaliação): "+notes:""
  ].filter(Boolean).join("\n\n");
@@ -50,11 +74,11 @@ function mount(host,field,getContext){
  const copy=el("div");copy.append(el("h4","Sandrinha · Assistente de registro"),el("p","Prepare um acompanhamento com base no relato e nos registros disponíveis."));
  header.append(img,copy);
  const overview=el("div");overview.className="ps-sandrinha-overview";overview.hidden=true;
- const count=el("strong"),last=el("p");last.className="ps-sandrinha-last";
+ const count=el("strong"),last=el("p"),inspectionInfo=el("p");last.className="ps-sandrinha-last";
  const details=el("details"),historyList=el("ul");details.append(el("summary","Registros recentes"),historyList);
  const missing=el("details"),missingTitle=el("summary","Conferir preenchimento"),missingList=el("ul");
  missing.append(missingTitle,missingList,el("p","Os campos pendentes não são alertas clínicos e não impedem o registro."));
- overview.append(count,last,details,missing);
+ overview.append(count,last,inspectionInfo,details,missing);
  const formatLabel=el("label","Formato do acompanhamento"),format=el("select");
  for(const [value,label] of [["narrativa","Narrativa"],["soap","SOAP — Subjetivo, Objetivo, Avaliação e Plano"]]){const o=el("option",label);o.value=value;format.append(o);}
  format.value="narrativa";formatLabel.append(format);
@@ -70,7 +94,7 @@ function mount(host,field,getContext){
  actions.append(apply,discard);panel.append(instructions,label,length,actions);card.append(header,overview,formatLabel,generate,panel,status);host.append(card);
  let source=null,lastInserted=null,originalNotes="",generatedText="",reusable=false,generatedFresh=false;
  function closeDraft(){source=null;generatedText="";generatedFresh=false;preview.value="";panel.hidden=true;status.textContent="";}
- function reset(){closeDraft();lastInserted=null;originalNotes="";reusable=false;overview.hidden=true;count.textContent="";last.textContent="";historyList.replaceChildren();missingList.replaceChildren();details.open=false;missing.open=false;format.value="narrativa";generate.disabled=true;}
+ function reset(){closeDraft();lastInserted=null;originalNotes="";reusable=false;overview.hidden=true;count.textContent="";last.textContent="";inspectionInfo.textContent="";historyList.replaceChildren();missingList.replaceChildren();details.open=false;missing.open=false;format.value="narrativa";generate.disabled=true;}
  function refresh(){
   const context=getContext();
   if(!context||field.disabled){overview.hidden=true;generate.disabled=true;return;}
@@ -78,6 +102,7 @@ function mount(host,field,getContext){
   const stats=summary(context),items=pending(context);
   count.textContent=stats.count?(stats.limit?"50 registros recentes":stats.count+(stats.count===1?" atendimento registrado":" atendimentos registrados")):"Nenhum atendimento registrado";
   last.textContent=stats.latest?"Último registro: "+asText(stats.latest.data):"";
+  const i=context.inspecoes;inspectionInfo.textContent=i?.estado==="disponivel"?i.total+" inspeções consultadas · "+i.alteracoes+" com alteração relatada":i?"Inspeções compartilhadas indisponíveis.":"";
   details.hidden=!stats.recent.length;
   historyList.replaceChildren(...stats.recent.map(rec=>el("li",asText(rec.data)+" — "+asText(rec.resumo))));
   missingTitle.textContent=items.length?items.length+(items.length===1?" item a conferir":" itens a conferir"):"Nenhuma pendência nos campos essenciais";
@@ -112,5 +137,5 @@ function mount(host,field,getContext){
  };
  return {reset,refresh};
 }
-root.PassoSeguroSandrinhaProfissional={draft,soap,pending,summary,mount};
+root.PassoSeguroSandrinhaProfissional={draft,soap,pending,summary,inspectionText,suggestions,mount};
 })(typeof window!=="undefined"?window:globalThis);

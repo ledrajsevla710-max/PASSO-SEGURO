@@ -1,5 +1,11 @@
 # Histórico de alterações
 
+## 2026-12-17 — Continuidade no acompanhamento e avisos (revisão 70)
+- Última classificação anatômica profissional recuperada automaticamente, com indicação de origem e conferência; observações e retorno anteriores não são copiados.
+- Sandrinha incorpora inspeções autorizadas do paciente selecionado e sugere pontos documentais de acompanhamento para validação profissional. Não analisa imagens nem indica tratamento.
+- Aviso persistente de versão atualizada, verificação mais frequente enquanto aberto, botão de teste de notificação e mensagens explícitas sobre permissões e limite de avisos locais. Não há push remoto de versões com app fechado.
+- Sem alterações de banco, vínculos ou registros existentes.
+
 ## 2026-12-17 — Sandrinha profissional (revisão 69)
 - Resumo dos atendimentos autorizados, com contagem, data mais recente e até três registros anteriores.
 - Conferência de campos anatômicos em branco, sem alertas de risco ou classificação automática.

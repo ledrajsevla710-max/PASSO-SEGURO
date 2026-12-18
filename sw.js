@@ -24,13 +24,13 @@ self.addEventListener("fetch",event=>{
 // Notificação genérica de atualização: não inclui informações de pacientes.
 // Não há serviço de push no servidor; avisos são criados na sessão pelo aplicativo.
 self.addEventListener("notificationclick",event=>{
-  if(!["ps-atualizacao-app","ps-lembrete-sandrinha"].includes(event.notification.tag))return;
+  if(!["ps-atualizacao-app","ps-lembrete-sandrinha","ps-atualizacao-teste"].includes(event.notification.tag))return;
   event.notification.close();
   event.waitUntil((async()=>{
     const base=new URL(self.registration.scope);
     const pages=await self.clients.matchAll({type:"window",includeUncontrolled:true});
     const allowed=["dashboard.html","profissional.html","cuidador.html","index.html"];
-    const route=event.notification.tag==="ps-atualizacao-app"&&allowed.includes(event.notification.data?.page)?event.notification.data.page:"index.html";
+    const route=["ps-atualizacao-app","ps-atualizacao-teste"].includes(event.notification.tag)&&allowed.includes(event.notification.data?.page)?event.notification.data.page:"index.html";
     const target=new URL(route,base);
     for(const client of pages){
       const url=new URL(client.url);

@@ -15,3 +15,6 @@
 #ps-reminder-time{max-width:190px;min-height:48px;font-size:1.1rem;margin-top:8px}
 #ps-reminder-settings label{display:block;font-weight:650;color:inherit}
 #ps-reminder-banner h2{color:inherit}
+
+#ps-update-banner button[hidden]{display:none!important}
+.ps-update-dismiss{border:1px solid #7fb99a;background:white;color:#164a36;border-radius:8px;padding:.55rem 1rem;min-height:44px;font:inherit;font-weight:650;cursor:pointer}

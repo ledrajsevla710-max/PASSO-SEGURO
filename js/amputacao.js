@@ -59,7 +59,7 @@ function profissional(db,root){
  const assistente=window.PassoSeguroSandrinhaProfissional?.mount(form,obs,()=>{
   if(!active||!report||report.id!==selector.value||form.hidden)return null;
   const current=f.get(),atual=current.p_situacao==="nao_sei"?"":resumo({situacao:current.p_situacao,lado:current.p_lado,nivel:current.p_nivel,localizacao:current.p_localizacao});
-  return {id:report.id,relato:report.relato?resumo(report.relato):"",anterior:report.anterior?new Date(report.anterior.registrado_em).toLocaleDateString("pt-BR")+" — "+resumo(report.anterior):"",atual,observacoes:obs.value.trim(),retorno:retorno.value?retorno.value.split("-").reverse().join("/"):"",campos:{situacao:current.p_situacao,lado:current.p_lado,nivel:current.p_nivel,localizacao:current.p_localizacao},historico:report.historico};
+  return {id:report.id,relato:report.relato?resumo(report.relato):"",anterior:report.anterior?new Date(report.anterior.registrado_em).toLocaleDateString("pt-BR")+" — "+resumo(report.anterior):"",atual,observacoes:obs.value.trim(),retorno:retorno.value?retorno.value.split("-").reverse().join("/"):"",campos:{situacao:current.p_situacao,lado:current.p_lado,nivel:current.p_nivel,localizacao:current.p_localizacao},historico:report.historico,inspecoes:report.inspecoes};
  });
  const retorno=field(form,"Data sugerida de retorno (opcional)",null,"date");
  form.addEventListener("input",()=>assistente?.refresh());
@@ -68,7 +68,7 @@ function profissional(db,root){
  const relBox=el("section"),relTitle=el("h3","Histórico informado pelo paciente");relBox.className="ps-relato-clinico";relBox.append(relTitle,relato);relBox.hidden=true;
  const prefillNotice=el("p");prefillNotice.className="ps-relato-confirmar";prefillNotice.hidden=true;
  const printBtn=el("button","Imprimir acompanhamento");printBtn.type="button";printBtn.className="botao-profissional";printBtn.hidden=true;printBtn.disabled=true;
- const last=el("p"),reuse=el("button","Usar classificação da última avaliação");reuse.type="button";reuse.className="ps-vinculo-secundario";reuse.hidden=true;last.hidden=true;
+ const last=el("p"),reuse=el("button","Restaurar última classificação");reuse.type="button";reuse.className="ps-vinculo-secundario";reuse.hidden=true;last.hidden=true;
  form.prepend(title,prefillNotice,last,reuse);form.append(save);root.append(status,relBox,printBtn,form,history);
  let seq=0,listSeq=0,busy=false,active=false,report=null,names=new Map();
  function cleanPrint(){const sheet=document.getElementById("ps-acompanhamento-impressao");if(sheet)sheet.remove();document.body?.classList.remove("ps-imprimir-acompanhamento");}
@@ -104,13 +104,36 @@ function profissional(db,root){
  };
  function clear(){++seq;report=null;printBtn.hidden=true;printBtn.disabled=true;prefillNotice.hidden=true;prefillNotice.textContent="";form.hidden=true;save.disabled=true;relato.textContent="";relBox.hidden=true;last.textContent="";last.hidden=true;reuse.hidden=true;reuse.onclick=null;history.replaceChildren();f.set();obs.value="";revisaoObs?.reset();assistente?.reset();retorno.value="";}
  function close(){active=false;++listSeq;clear();names.clear();selector.replaceChildren(new Option("Selecione um paciente",""));status.textContent="";}
- async function load(){const id=selector.value;clear();const mine=seq;if(!active||!id){status.textContent="Selecione um paciente.";return;}status.textContent="Consultando acompanhamento…";try{const {data,error}=await db.rpc("acompanhamento_amputacao",{p_paciente:id});if(mine!==seq||id!==selector.value||!active)return;if(error||!data)throw Error();if(!data.autorizado){status.textContent="O paciente ainda não compartilha o histórico ou o vínculo não está ativo.";return;}status.textContent="";relBox.hidden=false;relato.textContent=data.relato?resumo(data.relato):"O paciente ainda não confirmou o relato no perfil. Registre a avaliação profissional conforme o atendimento.";form.hidden=false;save.disabled=busy;report={id,relato:data.relato,anterior:data.avaliacoes?.[0],historico:(data.avaliacoes||[]).map(a=>({data:new Date(a.registrado_em).toLocaleDateString("pt-BR"),resumo:resumo(a)}))};printBtn.hidden=false;printBtn.disabled=false;
+ // A mesma consulta autorizada usada pelo painel de registros, filtrada pelo paciente selecionado.
+ async function consultarInspecoes(id){
+  try{
+   const consulta=db.rpc("inspecoes_autorizadas");
+   let {data,error}=await (typeof consulta.eq==="function"?consulta.eq("paciente_id",id):consulta);
+   if(error&&typeof consulta.eq==="function")({data,error}=await db.rpc("inspecoes_autorizadas"));
+   if(error||!Array.isArray(data))return {estado:"indisponivel"};
+   const rows=data.filter(r=>r.paciente_id===id).sort((a,b)=>String(b.data_inspecao).localeCompare(String(a.data_inspecao)));
+   const humanizar=t=>String(t||"").trim().replace(/\b(entre_dedos|planta|dorso|calcanhar|lateral|medial|dedos)_(direita|direito|esquerda|esquerdo)\b/gi,(_,regiao,lado)=>regiao.replaceAll("_"," ")+" do pé "+(lado.startsWith("direit")?"direito":"esquerdo"));
+   return {estado:"disponivel",total:rows.length,limitado:data.length>=500,alteracoes:rows.filter(r=>r.identificou_alteracao===true).length,registros:rows.slice(0,3).map(r=>{
+    const obs=humanizar(r.observacoes),date=new Date(r.data_inspecao);
+    return {data:Number.isNaN(date.getTime())?"Data não disponível":date.toLocaleDateString("pt-BR"),alteracao:r.identificou_alteracao===true?true:r.identificou_alteracao===false?false:null,trecho:obs.length>220?obs.slice(0,220)+"…":obs};
+   })};
+  }catch{return {estado:"indisponivel"};}
+ }
+ async function load(){const id=selector.value;clear();const mine=seq;if(!active||!id){status.textContent="Selecione um paciente.";return;}status.textContent="Consultando acompanhamento…";try{const {data,error}=await db.rpc("acompanhamento_amputacao",{p_paciente:id});if(mine!==seq||id!==selector.value||!active)return;if(error||!data)throw Error();if(!data.autorizado){status.textContent="O paciente ainda não compartilha o histórico ou o vínculo não está ativo.";return;}const inspecoes=await consultarInspecoes(id);if(mine!==seq||id!==selector.value||!active)return;
+ status.textContent="";relBox.hidden=false;relato.textContent=data.relato?resumo(data.relato):"O paciente ainda não confirmou o relato no perfil. Registre a avaliação profissional conforme o atendimento.";form.hidden=false;save.disabled=busy;report={id,relato:data.relato,anterior:data.avaliacoes?.[0],historico:(data.avaliacoes||[]).map(a=>({data:new Date(a.registrado_em).toLocaleDateString("pt-BR"),resumo:resumo(a)})),inspecoes};printBtn.hidden=false;printBtn.disabled=false;
  // Relato pré-carregado apenas para facilitar a revisão, sem inferir nível técnico.
- if(data.relato?.situacao==="sim"){
+ if(!data.avaliacoes?.length&&data.relato?.situacao==="sim"){
   f.set({situacao:"sim",lado:data.relato.lado||"nao_sei",localizacao:data.relato.localizacao||"",nivel:"nao_sei"});
   prefillNotice.hidden=false;prefillNotice.textContent="Relato pré-carregado. Confirme o lado, o tipo e o nível anatômico no atendimento.";
  }
- const anterior=data.avaliacoes?.[0];if(anterior){last.hidden=false;last.textContent="Última avaliação: "+resumo(anterior);reuse.hidden=false;reuse.onclick=()=>{if(!active||mine!==seq)return;f.set(anterior);last.textContent="Classificação anterior carregada para revisão. Confirme ou corrija antes de registrar.";assistente?.refresh();};}
+ const anterior=data.avaliacoes?.[0];if(anterior){
+  // Recupera apenas classificação e localização, nunca copia observações ou data de retorno.
+  f.set(anterior);last.hidden=false;last.textContent="Classificação da última avaliação ("+new Date(anterior.registrado_em).toLocaleDateString("pt-BR")+") recuperada. Confirme ou corrija para este atendimento.";
+  if(data.relato&&(data.relato.situacao!==anterior.situacao||(data.relato.situacao==="sim"&&data.relato.lado!==anterior.lado))){
+   prefillNotice.hidden=false;prefillNotice.textContent="O relato atual do paciente e a classificação anterior diferem. Confira ambos antes de registrar.";
+  }
+  reuse.hidden=false;reuse.onclick=()=>{if(!active||mine!==seq)return;f.set(anterior);assistente?.refresh();};
+ }
  history.append(el("h3","Histórico de atendimentos"));
  for(const a of data.avaliacoes||[]){const item=el("article");item.className="ps-avaliacao-item";item.append(el("strong",new Date(a.registrado_em).toLocaleString("pt-BR")+" · "+a.profissional),el("p",resumo(a)));if(a.observacoes)item.append(el("p",a.observacoes));if(a.retorno)item.append(el("p","Retorno sugerido: "+a.retorno.split("-").reverse().join("/")));history.append(item);}if(!data.avaliacoes?.length)history.append(el("p","Nenhuma avaliação registrada."));assistente?.refresh();
  }catch{if(mine===seq)status.textContent="Não foi possível consultar o acompanhamento.";}

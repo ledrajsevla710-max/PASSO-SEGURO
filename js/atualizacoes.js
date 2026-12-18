@@ -12,9 +12,11 @@
  const perm=document.getElementById("ps-update-permission");
  const checkBtn=document.getElementById("ps-update-check");
  const toggle=document.getElementById("ps-update-toggle");
+ const testBtn=document.getElementById("ps-update-test");
+ const dismiss=document.getElementById("ps-update-dismiss");
  const page=new URL(location.href).pathname.split("/").pop();
  const notificationPage=["profissional.html","dashboard.html","cuidador.html","index.html"].includes(page)?page:"index.html";
- const pref="ps-app-update-notify-v1",seenKey="ps-app-version-seen-v1",notifiedKey="ps-app-version-notified-v1";
+ const pref="ps-app-update-notify-v1",seenKey="ps-app-version-seen-v1",notifiedKey="ps-app-version-notified-v1",pendingKey="ps-app-update-pending-v1",dismissKey="ps-app-update-dismissed-v1";
  const memory=new Map();
  function get(k){try{return localStorage.getItem(k)??memory.get(k)??null;}catch{return memory.get(k)??null;}}
  function put(k,v){memory.set(k,String(v));try{localStorage.setItem(k,String(v));}catch{}}
@@ -22,29 +24,31 @@
  const enabled=()=>supported()&&get(pref)==="1"&&window.Notification.permission==="granted";
  let remote=build,busy=false;
  const seen=Number(get(seenKey)||0);
- const updated=seen>0&&build>seen;
+ if(seen>0&&build>seen)put(pendingKey,build);
  put(seenKey,Math.max(seen,build));
+ const updated=()=>Number(get(pendingKey)||0)===build;
  function sync(){
    toggle.setAttribute("aria-pressed",String(enabled()));
    toggle.textContent=enabled()?"Desativar avisos no celular":"Ativar avisos no celular";
+   if(testBtn)testBtn.disabled=!enabled();
    if(!supported()){
      toggle.disabled=true;perm.textContent="Avisos do sistema indisponíveis neste navegador. A verificação no aplicativo continua disponível.";
    }else if(window.Notification.permission==="denied"){
      toggle.disabled=true;perm.textContent="Notificações bloqueadas pelo celular. A verificação no aplicativo continua disponível; altere a permissão nas configurações do navegador se desejar.";
    }else{
-     toggle.disabled=false;perm.textContent=enabled()?"Avisos ativados ao abrir ou usar o aplicativo.":"Receba um aviso de versão nova ao abrir ou usar o aplicativo.";
+     toggle.disabled=false;perm.textContent=enabled()?"Avisos locais ativados. A verificação acontece ao abrir ou usar o aplicativo; com ele fechado ainda não há envio remoto de versões.":"Ative os avisos locais ao abrir ou usar o aplicativo.";
    }
  }
  async function notify(revision,installed){
-   if(!enabled()||Number(get(notifiedKey)||0)>=revision)return;
+   if(!enabled()||Number(get(notifiedKey)||0)>=revision)return false;
    try{
      const registration=await navigator.serviceWorker.getRegistration();
-     if(!registration?.active||!enabled()||Number(get(notifiedKey)||0)>=revision)return;
+     if(!registration?.active||!enabled()||Number(get(notifiedKey)||0)>=revision)return false;
      const title=installed?"Passo Seguro atualizado":"Nova atualização do Passo Seguro";
-     const body=installed?"Uma nova versão está disponível neste dispositivo.":"Abra o aplicativo e toque em Atualizar quando terminar seus registros.";
-     await registration.showNotification(title,{body,icon:new URL("assets/icones/passo-seguro-v2-192.png",location.href).href,tag:"ps-atualizacao-app",renotify:false,data:{page:notificationPage}});
-     put(notifiedKey,revision);
-   }catch{/* A mensagem no aplicativo permanece disponível. */}
+     const body=installed?"Versão "+revision+" disponível neste dispositivo.":"Versão "+revision+" disponível. Atualize quando terminar seus registros.";
+     await registration.showNotification(title,{body,icon:new URL("assets/icones/passo-seguro-v2-192.png",location.href).href,tag:"ps-atualizacao-app",renotify:true,data:{page:notificationPage}});
+     put(notifiedKey,revision);return true;
+   }catch{return false; /* O aviso no aplicativo permanece disponível. */}
  }
  async function check(manual=false){
    if(busy)return;
@@ -59,13 +63,16 @@
      if(!Number.isSafeInteger(data.revisao)||data.revisao<1)throw Error("Versão inválida");
      remote=data.revisao;
      if(remote>build){
-       banner.hidden=false;bannerText.textContent="Uma nova versão está disponível. Atualize depois de salvar seus registros.";
+       banner.hidden=false;apply.hidden=false;if(dismiss)dismiss.hidden=true;bannerText.textContent="Versão "+remote+" disponível. Atualize depois de salvar seus registros.";
        status.textContent="Atualização disponível.";
        await notify(remote,false);
      }else{
-       banner.hidden=true;
-       status.textContent=remote===build?(updated?"Aplicativo atualizado.":"Seu aplicativo está atualizado."):"Aguarde a sincronização da publicação.";
-       if(updated&&remote===build)await notify(build,true);
+       const recentlyUpdated=remote===build&&updated();
+       const showReceipt=recentlyUpdated&&Number(get(dismissKey)||0)<build;
+       banner.hidden=!showReceipt;apply.hidden=true;if(dismiss)dismiss.hidden=!showReceipt;
+       if(showReceipt)bannerText.textContent="Passo Seguro atualizado para a versão "+build+".";
+       status.textContent=remote===build?(recentlyUpdated?"Aplicativo atualizado para a versão "+build+".":"Seu aplicativo está atualizado (versão "+build+")."):"Aguarde a sincronização da publicação.";
+       if(recentlyUpdated)await notify(build,true);
      }
    }catch{if(manual)status.textContent="Não foi possível verificar. Confira a internet e tente novamente."; }
    finally{checkBtn.disabled=false;busy=false;}
@@ -92,11 +99,24 @@
      if(result==="granted")await check();
    }catch{put(pref,"0");sync();}
  };
+ if(dismiss)dismiss.onclick=()=>{put(dismissKey,build);banner.hidden=true;};
+ if(testBtn)testBtn.onclick=async()=>{
+  if(!enabled())return;
+  testBtn.disabled=true;status.textContent="Enviando uma notificação de teste…";
+  try{
+   const registration=await navigator.serviceWorker.getRegistration();
+   if(!registration?.active)throw Error();
+   await registration.showNotification("Passo Seguro · Teste de aviso",{body:"Se você recebeu esta mensagem, os avisos locais estão habilitados.",icon:new URL("assets/icones/passo-seguro-v2-192.png",location.href).href,tag:"ps-atualizacao-teste",renotify:true,data:{page:notificationPage}});
+   status.textContent="Notificação de teste solicitada ao celular. Se não aparecer, confira as permissões do navegador e do aplicativo.";
+  }catch{status.textContent="Não foi possível enviar o teste. Reabra o aplicativo e confira as permissões de notificação.";}
+  finally{sync();}
+ };
  checkBtn.onclick=()=>check(true);
  sync();check();
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync();check();}});
  window.addEventListener("pageshow",()=>{if(!document.hidden){sync();check();}});
  window.addEventListener("focus",()=>{if(!document.hidden){sync();check();}});
  window.addEventListener("online",()=>{if(!document.hidden)check();});
- setInterval(()=>{if(!document.hidden)check();},2*60*1000);
+ navigator.serviceWorker?.addEventListener?.("controllerchange",()=>{if(!document.hidden)check();});
+ setInterval(()=>{if(!document.hidden)check();},60*1000);
 })();

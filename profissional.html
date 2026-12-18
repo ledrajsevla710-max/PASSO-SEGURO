@@ -24,8 +24,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="stylesheet" href="css/instalacao.css?rev=51">
   <link rel="stylesheet" href="css/fotografias.css?rev=53">
-  <link rel="stylesheet" href="css/atualizacoes.css?rev=67">
-  <script src="js/atualizacoes.js?rev=67" defer></script>
+  <link rel="stylesheet" href="css/atualizacoes.css?rev=70">
+  <script src="js/atualizacoes.js?rev=70" defer></script>
   <script src="js/instalacao.js?rev=67" defer></script>
 <link rel="stylesheet" href="css/amputacao.css?rev=69">
 <link rel="stylesheet" href="css/profissional-compacto.css?rev=66">
@@ -225,7 +225,7 @@
 
 
             <div class="conteudo-paginas">
-<div id="ps-update-banner" hidden><p id="ps-update-message" role="status" aria-live="polite"></p><button type="button" id="ps-update-apply" class="botao-profissional">Atualizar aplicativo</button></div>
+<div id="ps-update-banner" hidden><p id="ps-update-message" role="status" aria-live="polite"></p><button type="button" id="ps-update-apply" class="botao-profissional">Atualizar aplicativo</button><button type="button" id="ps-update-dismiss" class="ps-update-dismiss" hidden>Entendi</button></div>
 
 
                 <!-- =================================
@@ -682,13 +682,14 @@
                         </form>
 
                     </div>
-                    <section class="card-profissional ps-update-settings" data-ps-update="69" aria-labelledby="ps-update-title">
+                    <section class="card-profissional ps-update-settings" data-ps-update="70" aria-labelledby="ps-update-title">
                         <h2 id="ps-update-title">Atualizações do aplicativo</h2>
-                        <p>Versão 69</p>
+                        <p>Versão 70</p>
                         <p id="ps-update-permission"></p>
                         <div class="ps-update-actions">
                             <button type="button" class="ps-vinculo-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button>
                             <button type="button" class="botao-profissional" id="ps-update-check">Verificar atualização</button>
+                            <button type="button" class="ps-vinculo-secundario" id="ps-update-test" disabled>Testar notificação</button>
                         </div>
                         <p id="ps-update-status" role="status" aria-live="polite"></p>
                     </section>
@@ -707,7 +708,7 @@
 <div data-ps-install hidden></div>
 
                 <p>
-                    Passo Seguro — Ambiente profissional · Versão 69.
+                    Passo Seguro — Ambiente profissional · Versão 70.
                 </p>
 
                 <p>
@@ -740,8 +741,8 @@
     <script src="js/fotos-profissional.js?rev=53"></script>
     <script src="js/mapa-amputacao.js?rev=68"></script>
 <script src="js/revisor-clinico.js?rev=68"></script>
-<script src="js/sandrinha-profissional.js?rev=69"></script>
-<script src="js/amputacao.js?rev=69"></script>
+<script src="js/sandrinha-profissional.js?rev=70"></script>
+<script src="js/amputacao.js?rev=70"></script>
 <script src="js/perfil-profissional-edicao.js?rev=64"></script>
 <script src="js/profissional.js?rev=66"></script>
 <script src="js/solicitacoes-profissional.js?rev=56"></script>

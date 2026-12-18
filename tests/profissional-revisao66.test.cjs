@@ -62,7 +62,7 @@ test('Sandrinha gera rascunho apenas a partir dos dados existentes, valida mudan
  preview.value='Texto revisto pelo profissional';get(host,'Validar e inserir no rascunho').onclick();assert.equal(obs.value,'Texto revisto pelo profissional');assert.equal(preview.value,'');
  get(host,'Gerar sugestão de acompanhamento').onclick();context={...context,id:'b'};get(host,'Validar e inserir no rascunho').onclick();assert.equal(obs.value,'Texto revisto pelo profissional');api.reset();assert.equal(preview.value,'');
  assert.doesNotMatch(fs.readFileSync('js/sandrinha-profissional.js','utf8'),/\b(fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|supabase)\b/);
- const p=fs.readFileSync('profissional.html','utf8'),d=fs.readFileSync('dashboard.html','utf8');assert.match(p,/sandrinha-profissional.js\?rev=69/);assert.doesNotMatch(d,/sandrinha-profissional.js/);
+ const p=fs.readFileSync('profissional.html','utf8'),d=fs.readFileSync('dashboard.html','utf8');assert.match(p,/sandrinha-profissional.js\?rev=70/);assert.doesNotMatch(d,/sandrinha-profissional.js/);
 });
 
 test('Sandrinha SOAP separa relato e dados pré-carregados de achados, aponta pendências documentais e resume apenas registros disponíveis',()=>{
@@ -95,4 +95,15 @@ test('Sandrinha preserva texto acima do limite, sem truncar nem salvar, e evita 
  obs.value='Observação inicial';generate.onclick();const first=preview.value;apply.onclick();assert.equal(obs.value,first);
  generate.onclick();assert.equal(preview.value,first);
  ctx={...ctx,id:'b'};apply.onclick();assert.equal(obs.value,first);assert.equal(preview.value,'');
+});
+
+test('Sandrinha sugere pontos proporcionais aos registros de inspeção sem diagnóstico ou prescrição',()=>{
+ const {PassoSeguroSandrinhaProfissional:api}=boot('js/sandrinha-profissional.js');
+ const context={relato:'Amputação relatada',atual:'Nível registrado',campos:{situacao:'sim'},inspecoes:{estado:'disponivel',total:2,alteracoes:1,registros:[{data:'17/12/2026',alteracao:true,trecho:'Observação relatada'},{data:'16/12/2026',alteracao:false,trecho:'Cobertura parcial'}]}};
+ const text=api.draft(context);assert.match(text,/Inspeções compartilhadas consultadas: 2; 1 com alteração relatada/);
+ assert.match(text,/Sugestão de acompanhamento/);assert.match(text,/Revisar os relatos de alteração/);
+ assert.match(text,/sem alteração relatada \(não confirma normalidade\)/);assert.match(text,/Trecho do registro: Observação relatada/);
+ assert.match(api.soap(context),/P — Plano\nSugestão de acompanhamento/);
+ assert.match(api.suggestions({inspecoes:{estado:'disponivel',total:2,alteracoes:0}}),/sem concluir normalidade/);
+ assert.match(api.inspectionText({inspecoes:{estado:'indisponivel'}}),/consulta indisponível/);
 });
