@@ -295,3 +295,9 @@ O responsável pelo projeto mantém a decisão final sobre alterações, publica
 - O acesso discreto Administração está disponível na página inicial e na tela de login, com [entrada administrativa própria](https://ledrajsevla710-max.github.io/PASSO-SEGURO/admin.html).
 - A autenticação é verificada pelo Supabase e somente contas autorizadas em `ps_administradores` acessam a validação de profissionais e a auditoria; as políticas RLS existentes permanecem inalteradas. O botão não concede permissões.
 
+
+## Segurança do acesso — 19/12/2026
+- A navegação Voltar mantém a sessão autenticada e não dispara logout; Sair solicita confirmação.
+- A tela de login possui Esqueci minha senha; pacientes, profissionais, cuidadores e administradores podem abrir Alterar senha. A troca autenticada confirma a senha atual. A nova senha exige ao menos 12 caracteres e confirmação. Ao salvar, o app solicita o encerramento das sessões pelo Supabase.
+- Recuperação por e-mail: configurar em Supabase Authentication > URL Configuration a URL exata `https://ledrajsevla710-max.github.io/PASSO-SEGURO/senha.html?modo=nova` e manter a URL inicial correta. O aplicativo também direciona links de recuperação recebidos na entrada. Verificar SMTP, limites e entrega com conta de teste autorizada. Links vencidos ou inválidos não liberam a alteração de senha.
+- Os tokens de recuperação são retirados da URL antes do carregamento do SDK e não há armazenamento de senhas no aplicativo. Revisão 80; nenhuma conta ou registro existente é excluído.

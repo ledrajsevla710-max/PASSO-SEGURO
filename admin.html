@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
+<head><script>(function(){const u=new URL(location.href),h=new URLSearchParams(u.hash.slice(1)),q=u.searchParams;if(h.get("type")==="recovery"||q.get("type")==="recovery"||q.has("code")&&q.get("modo")==="nova"){const v=new URL("senha.html",u);v.search=u.search;v.searchParams.set("modo","nova");v.hash=u.hash;location.replace(v.href);}})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Passo Seguro | Administração</title>
@@ -31,7 +31,7 @@
   </header>
   <main class="admin-main">
     <p id="status" role="status" aria-live="polite">Verificando autorização…</p>
-    <button id="sair-admin" class="btn btn-secundario" type="button" hidden>Sair / trocar conta</button>
+    <a href="senha.html?modo=alterar" style="display:inline-block;margin:8px 0;color:inherit;text-decoration:underline">Alterar senha</a><button id="sair-admin" class="btn btn-secundario" type="button" hidden>Sair / trocar conta</button>
     <section id="entrada-admin" class="card" hidden>
       <h2>Entrar na administração</h2>
       <p>Acesso restrito a contas previamente autorizadas.</p>
@@ -39,7 +39,7 @@
         <div class="form-grupo"><label for="email-admin">E-mail</label><input id="email-admin" type="email" required autocomplete="username"></div>
         <div class="form-grupo"><label for="senha-admin">Senha</label><input id="senha-admin" type="password" required autocomplete="current-password"></div>
         <button id="entrar-admin" class="btn btn-primario" type="submit">Entrar</button>
-      </form>
+      </form><p style="margin:14px 0"><a href="senha.html?modo=recuperar">Esqueci minha senha</a></p>
     </section>
     <section id="painel" hidden>
       <div class="card">
