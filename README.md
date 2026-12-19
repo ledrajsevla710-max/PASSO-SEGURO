@@ -303,3 +303,8 @@ O responsável pelo projeto mantém a decisão final sobre alterações, publica
 - Os tokens de recuperação são retirados da URL antes do carregamento do SDK e não há armazenamento de senhas no aplicativo. Revisão 81; nenhuma conta ou registro existente é excluído.
 
 - Para facilitar o uso por idosos, o mínimo de seis caracteres é mantido no cadastro e na definição de novas senhas. Recomenda-se escolher uma senha longa e exclusiva sempre que possível; contas existentes permanecem válidas.
+
+## Encerramento e exclusão de conta — 19/12/2026
+- Excluir minha conta fica junto de Alterar senha. A senha atual é confirmada no servidor; o usuário confirma explicitamente o encerramento. A última conta administrativa ativa é protegida.
+- O pedido bloqueia acesso à API e às tabelas protegidas, encerra permissões e vínculos aplicáveis, revoga sessões de atualização e tenta o soft-delete da credencial Auth, preservando as referências de atendimento. Se não for possível excluir a credencial, a função tenta bloqueá-la e registra a pendência; os prontuários não são apagados automaticamente. A administração consulta solicitações e analisa os dados remanescentes conforme a política aplicável. Nunca há chave de serviço no cliente.
+- As solicitações são restritas à administração e não exibem dados clínicos. A instalação não apaga contas. Antes de processar dados de saúde, validar as regras de conservação e eliminação com o responsável pelo tratamento e testar com uma conta fictícia autorizada.
