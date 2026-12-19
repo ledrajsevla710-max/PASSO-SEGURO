@@ -298,6 +298,8 @@ O responsável pelo projeto mantém a decisão final sobre alterações, publica
 
 ## Segurança do acesso — 19/12/2026
 - A navegação Voltar mantém a sessão autenticada e não dispara logout; Sair solicita confirmação.
-- A tela de login possui Esqueci minha senha; pacientes, profissionais, cuidadores e administradores podem abrir Alterar senha. A troca autenticada confirma a senha atual. A nova senha exige ao menos 12 caracteres e confirmação. Ao salvar, o app solicita o encerramento das sessões pelo Supabase.
+- A tela de login possui Esqueci minha senha; pacientes, profissionais, cuidadores e administradores podem abrir Alterar senha. A troca autenticada confirma a senha atual. A nova senha exige ao menos 6 caracteres e confirmação. Ao salvar, o app solicita o encerramento das sessões pelo Supabase.
 - Recuperação por e-mail: configurar em Supabase Authentication > URL Configuration a URL exata `https://ledrajsevla710-max.github.io/PASSO-SEGURO/senha.html?modo=nova` e manter a URL inicial correta. O aplicativo também direciona links de recuperação recebidos na entrada. Verificar SMTP, limites e entrega com conta de teste autorizada. Links vencidos ou inválidos não liberam a alteração de senha.
-- Os tokens de recuperação são retirados da URL antes do carregamento do SDK e não há armazenamento de senhas no aplicativo. Revisão 80; nenhuma conta ou registro existente é excluído.
+- Os tokens de recuperação são retirados da URL antes do carregamento do SDK e não há armazenamento de senhas no aplicativo. Revisão 81; nenhuma conta ou registro existente é excluído.
+
+- Para facilitar o uso por idosos, o mínimo de seis caracteres é mantido no cadastro e na definição de novas senhas. Recomenda-se escolher uma senha longa e exclusiva sempre que possível; contas existentes permanecem válidas.
