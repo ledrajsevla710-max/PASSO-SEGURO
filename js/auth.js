@@ -278,6 +278,7 @@
                 throw new Error("Usuário não encontrado.");
             }
 
+            document.getElementById("senha").value="";
             if(await encaminharProfissional(supabase,data.user))return;
             if(await encaminharCuidador(supabase,data.user))return;
             const perfil = await garantirPerfil(supabase, data.user);

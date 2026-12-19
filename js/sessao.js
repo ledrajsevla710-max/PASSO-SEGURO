@@ -109,29 +109,8 @@ function historico({chave,raiz="inicio",validar,render}){
 }
 window.PassoSeguroSessao=Object.freeze({confirmarSaida,sair,sessaoAtual,retomar,vigiarSessao,historico});
 document.addEventListener("DOMContentLoaded",()=>{
- const home=document.getElementById("ps-retomar-inicio"),box=document.getElementById("ps-retomar-login");
- if(!home&&!box)return;
- const links=[...document.querySelectorAll("[data-ps-conta]")],form=document.getElementById("form-login"),status=document.getElementById("ps-retomar-status"),continuar=document.getElementById("ps-continuar-conta"),trocar=document.getElementById("ps-trocar-conta");
- let temSessao=false,busy=false,autoTentado=false;
- async function abrir(){
-  if(busy)return;busy=true;if(continuar)continuar.disabled=true;
-  try{if(!await retomar()){temSessao=false;if(home)location.href="login.html";else await verificar(false);}}
-  catch{if(status)status.textContent="Não foi possível retomar a sessão. Confira a conexão e tente novamente.";}
-  finally{busy=false;if(continuar)continuar.disabled=false;}
- }
- async function verificar(auto=false){
-  try{
-   temSessao=!!await sessaoAtual();
-   if(home){for(const a of links){if(!a.dataset.original)a.dataset.original=a.textContent.trim();a.textContent=temSessao?"Continuar minha conta":a.dataset.original;}home.hidden=!temSessao;}
-   if(box){box.hidden=!temSessao;if(form)form.hidden=temSessao;}
-   if(temSessao&&home&&auto&&!autoTentado&&new URLSearchParams(location.search).get("app")==="1"){autoTentado=true;await abrir();}
-  }catch{if(status)status.textContent="Não foi possível verificar a sessão. Confira a conexão.";}
- }
- for(const a of links)a.addEventListener("click",e=>{if(!temSessao)return;e.preventDefault();abrir();});
- if(continuar)continuar.onclick=abrir;
- if(trocar)trocar.onclick=()=>sair();
- window.addEventListener("pageshow",()=>verificar(false));
- document.addEventListener("visibilitychange",()=>{if(!document.hidden)verificar(false);});
- verificar(true);
+ const form=document.getElementById("form-login"),box=document.getElementById("ps-retomar-login"),home=document.getElementById("ps-retomar-inicio");
+ if(box)box.hidden=true;if(home)home.hidden=true;if(form)form.hidden=false;
+ // Uma entrada pública nunca redireciona nem oculta o formulário por sessão anterior.
 });
 })();

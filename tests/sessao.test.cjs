@@ -51,5 +51,5 @@ test("retomada usa apenas sessão existente e retorna ao painel correto",async()
 test("página inicial é pública e login não envia senha automaticamente",()=>{
  const home=fs.readFileSync("index.html","utf8"),login=fs.readFileSync("login.html","utf8");
  assert.match(home,/data-ps-conta/);assert.match(login,/id="ps-retomar-login" hidden/);
- assert.doesNotMatch(source,/signInWithPassword|\.submit\(|localStorage\.setItem/);
+ assert.doesNotMatch(source,/signInWithPassword|\.submit\(|localStorage\.setItem/);assert.doesNotMatch(source,/autoTentado|continuar\.onclick=abrir/);assert.match(fs.readFileSync("js/config.js","utf8"),/storage: armazenamentoSessao/);
 });

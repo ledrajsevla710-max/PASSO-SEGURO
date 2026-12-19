@@ -14,9 +14,20 @@
 
     if (typeof supabase !== "undefined" && typeof supabase.createClient === "function") {
         try {
+            
+// Sessão restrita à aba/janela do aplicativo. Nunca grava tokens de autenticação em localStorage.
+const chaveSessaoAntiga="sb-"+new URL(SUPABASE_URL).hostname.split(".")[0]+"-auth-token";
+try { window.localStorage.removeItem(chaveSessaoAntiga); window.localStorage.removeItem(chaveSessaoAntiga+"-code-verifier"); } catch {}
+const memoriaSessao=new Map();
+let armazenamentoSessao;
+try { armazenamentoSessao=window.sessionStorage; const teste=chaveSessaoAntiga+"-teste"; armazenamentoSessao.setItem(teste,"1");armazenamentoSessao.removeItem(teste); }
+catch { armazenamentoSessao={getItem:k=>memoriaSessao.get(k)||null,setItem:(k,v)=>{memoriaSessao.set(k,v)},removeItem:k=>{memoriaSessao.delete(k)}}; }
+
             supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
                 auth: {
                     persistSession: true,
+                    storage: armazenamentoSessao,
+                    storageKey: chaveSessaoAntiga+"-sessao-tab-v1",
                     autoRefreshToken: true,
                     detectSessionInUrl: true
                 }

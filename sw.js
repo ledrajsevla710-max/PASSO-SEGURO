@@ -1,7 +1,7 @@
 // Cache exclusivo da página pública de indisponibilidade. Não guarda páginas autenticadas,
 // dados de saúde, fotografias, respostas da API, sessões ou credenciais.
 const CACHE_PREFIX="passo-seguro-offline-";
-const CACHE_NAME=CACHE_PREFIX+"v1";
+const CACHE_NAME=CACHE_PREFIX+"v2";
 const OFFLINE_URL=new URL("offline.html",self.registration.scope).href;
 self.addEventListener("install",event=>{
   event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await cache.add(new Request(OFFLINE_URL,{cache:"reload"}));await self.skipWaiting();})());
