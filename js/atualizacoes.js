@@ -5,9 +5,11 @@
  if(!settings)return;
  const build=Number(settings.dataset.psUpdate);
  if(!Number.isSafeInteger(build)||build<1)return;
+ for(const label of document.querySelectorAll?.("[data-ps-current-version]")||[])label.textContent=String(build);
  const banner=document.getElementById("ps-update-banner");
  const bannerText=document.getElementById("ps-update-message");
  const apply=document.getElementById("ps-update-apply");
+ const applySettings=document.getElementById("ps-update-apply-settings");
  const status=document.getElementById("ps-update-status");
  const perm=document.getElementById("ps-update-permission");
  const checkBtn=document.getElementById("ps-update-check");
@@ -63,13 +65,13 @@
      if(!Number.isSafeInteger(data.revisao)||data.revisao<1)throw Error("Versão inválida");
      remote=data.revisao;
      if(remote>build){
-       banner.hidden=false;apply.hidden=false;if(dismiss)dismiss.hidden=true;bannerText.textContent="Versão "+remote+" disponível. Atualize depois de salvar seus registros.";
+       banner.hidden=false;apply.hidden=false;if(applySettings)applySettings.hidden=false;if(dismiss)dismiss.hidden=true;bannerText.textContent="Versão "+remote+" disponível. Atualize depois de salvar seus registros.";
        status.textContent="Atualização disponível.";
        await notify(remote,false);
      }else{
        const recentlyUpdated=remote===build&&updated();
        const showReceipt=recentlyUpdated&&Number(get(dismissKey)||0)<build;
-       banner.hidden=!showReceipt;apply.hidden=true;if(dismiss)dismiss.hidden=!showReceipt;
+       banner.hidden=!showReceipt;apply.hidden=true;if(applySettings)applySettings.hidden=true;if(dismiss)dismiss.hidden=!showReceipt;
        if(showReceipt)bannerText.textContent="Passo Seguro atualizado para a versão "+build+".";
        status.textContent=remote===build?(recentlyUpdated?"Aplicativo atualizado para a versão "+build+".":"Seu aplicativo está atualizado (versão "+build+")."):"Aguarde a sincronização da publicação.";
        if(recentlyUpdated)await notify(build,true);
@@ -77,7 +79,7 @@
    }catch{if(manual)status.textContent="Não foi possível verificar. Confira a internet e tente novamente."; }
    finally{checkBtn.disabled=false;busy=false;}
  }
- apply.onclick=()=>{
+ const aplicarAtualizacao=()=>{
    if(remote<=build)return;
    if(!window.confirm("Atualizar o aplicativo agora? Salve qualquer registro em andamento antes de continuar."))return;
    const url=new URL(location.href);
@@ -86,6 +88,7 @@
    // Preserva âncora e sessão; não recarrega quando o usuário não confirma.
    location.replace(url.href);
  };
+ apply.onclick=aplicarAtualizacao;if(applySettings)applySettings.onclick=aplicarAtualizacao;
  toggle.onclick=async()=>{
    if(!supported())return;
    if(enabled()){

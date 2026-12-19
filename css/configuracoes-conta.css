@@ -1,0 +1,18 @@
+/* Preferências discretas; os controles só aparecem ao abrir os grupos. */
+.ps-config-grupo{margin:16px 0;padding:0;border:1px solid #d1ded8;border-radius:12px;background:#fff;color:#194a44;min-width:0;overflow-wrap:anywhere}
+.ps-config-grupo[hidden]{display:none!important}
+.ps-config-grupo>summary,.ps-config-interno>summary,.ps-config-exclusao>summary{cursor:pointer;min-height:48px;padding:14px 16px;font-weight:650;line-height:1.5;color:#14574e}
+.ps-config-grupo[open]>summary{border-bottom:1px solid #d1ded8}
+.ps-config-conteudo{padding:14px 16px;min-width:0}
+.ps-config-conteudo>button,.ps-config-conteudo .ps-update-actions>button{margin:8px 0;min-height:48px;width:100%;white-space:normal}
+.ps-config-interno,.ps-config-exclusao{border:1px solid #d1ded8;border-radius:10px;margin:12px 0;padding:0}
+.ps-config-interno>p,.ps-config-exclusao>p{margin:8px 14px;color:#405a55}
+.ps-config-interno>.ps-update-actions{padding:0 12px 12px}
+.ps-config-links{display:grid;gap:8px}
+.ps-config-links a,.ps-config-danger{display:block;padding:12px 14px;min-height:48px;border-radius:8px;text-decoration:underline;color:#14574e;font-weight:650;line-height:1.45}
+.ps-config-danger,.ps-config-exclusao>summary{color:#96362d}
+.ps-config-danger{margin:6px 12px 12px;border:1px solid #d7aaa4;background:#fff8f7}
+.ps-config-grupo summary:focus-visible,.ps-config-grupo a:focus-visible{outline:3px solid #0873ac;outline-offset:2px}
+.ps-config-grupo #ps-push-controles{margin:0;padding:0;border:0;box-shadow:none}
+.ps-config-grupo #ps-push-controles button{min-height:48px;max-width:100%;white-space:normal}
+.ps-config-grupo button[hidden]{display:none!important}

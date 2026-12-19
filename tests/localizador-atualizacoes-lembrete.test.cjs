@@ -18,7 +18,7 @@ test("localizador usa categorias, consulta manual codificada e retorno ao painel
  assert.match(read("unidades.html"),/href="tel:192"/);assert.match(read("unidades.html"),/estabelecimentos\.saude\.gov\.br/);assert.doesNotMatch(read("js/unidades.js"),/geolocation|localStorage|fetch\(/);
 });
 function updates({revision=62,permission="default",optin=false,page="dashboard.html#inspecao",build=61,seen=0,storageInstance=null,active=true}={}){
- const settings=el({psUpdate:String(build)}),map=Object.fromEntries(["ps-update-banner","ps-update-message","ps-update-apply","ps-update-status","ps-update-permission","ps-update-check","ps-update-toggle","ps-update-test","ps-update-dismiss"].map(k=>[k,el()]));
+ const settings=el({psUpdate:String(build)}),map=Object.fromEntries(["ps-update-banner","ps-update-message","ps-update-apply","ps-update-apply-settings","ps-update-status","ps-update-permission","ps-update-check","ps-update-toggle","ps-update-test","ps-update-dismiss"].map(k=>[k,el()]));
  const notifications=[],fetches=[],replaced=[],ls=storageInstance||storage();let permCalls=0,confirmed=false;
  if(optin)ls.setItem("ps-app-update-notify-v1","1");if(seen)ls.setItem("ps-app-version-seen-v1",seen);
  const notification={permission,async requestPermission(){permCalls++;this.permission="granted";return "granted"}};
@@ -82,7 +82,7 @@ test("painel profissional verifica versão ao abrir e retornar, avisa apenas com
  assert.equal(x.map["ps-update-banner"].hidden,false);
  x.listeners.focus();await tick();assert.ok(x.fetches.length>1);assert.equal(x.notifications.length,1);
  x.confirm();x.map["ps-update-apply"].onclick();assert.equal(new URL(x.replaced[0]).pathname,"/PASSO-SEGURO/profissional.html");
- const p=read("profissional.html");assert.match(p,new RegExp('data-ps-update="'+JSON.parse(read("versao-app.json")).revisao+'"'));assert.match(p,/js\/atualizacoes\.js\?rev=70/);assert.match(p,/id="ps-update-banner"/);assert.match(p,/Versão 79/);
+ const p=read("profissional.html");assert.match(p,new RegExp('data-ps-update="'+JSON.parse(read("versao-app.json")).revisao+'"'));assert.match(p,/js\/atualizacoes\.js\?rev=\d+/);assert.match(p,/id="ps-update-banner"/);assert.match(p,new RegExp('data-ps-current-version>'+JSON.parse(read("versao-app.json")).revisao+'<'));
 });
 test("notificação abre o painel profissional, não desvia para o paciente e rejeita destino arbitrário",async()=>{
  const events={},opened=[],focused=[];
@@ -103,3 +103,5 @@ test("aviso de versão já instalada sobrevive à reabertura até ser dispensado
  y.map["ps-update-dismiss"].onclick();assert.equal(y.map["ps-update-banner"].hidden,true);
  await y.map["ps-update-check"].onclick();assert.equal(y.map["ps-update-banner"].hidden,true);assert.equal(y.notifications.length,2);
 });
+
+test("atualização tem ação no próprio menu e confirmação, além do banner",async()=>{const x=updates();await tick();assert.equal(x.map["ps-update-apply-settings"].hidden,false);x.map["ps-update-apply-settings"].onclick();assert.equal(x.replaced.length,0);x.confirm();x.map["ps-update-apply-settings"].onclick();assert.equal(x.replaced.length,1);assert.equal(new URL(x.replaced[0]).searchParams.get("atualizacao"),"62");const y=updates({revision:61});await tick();assert.equal(y.map["ps-update-apply-settings"].hidden,true);});

@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
    gate.setAttribute("aria-busy","false");if(spinner)spinner.hidden=true;
    msg.textContent=texto;if(entrar)entrar.hidden=!login;if(tentar)tentar.hidden=!retry;if(sairGate)sairGate.hidden=!logout;
    if(acoesGate)acoesGate.hidden=!(login||retry||logout);
+   const configGate=document.getElementById("ps-prof-gate-conta");if(configGate){configGate.hidden=!(autenticado&&logout);if(configGate.hidden)configGate.open=false;}
  }
  try{
  if(!db)throw Error("Conexão indisponível");

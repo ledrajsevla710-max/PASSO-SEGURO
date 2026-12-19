@@ -23,7 +23,7 @@
     #entrada-admin{max-width:480px;margin:0 auto 16px}
     #sair-admin{margin-bottom:16px}
   </style>
-<link rel="stylesheet" href="css/sessao.css?rev=57"></head>
+<link rel="stylesheet" href="css/sessao.css?rev=57"><link rel="stylesheet" href="css/configuracoes-conta.css?rev=84"></head>
 <body>
   <header class="header-app">
     <div><h1>Passo Seguro</h1><p class="subtitulo">Administração de acessos</p></div>
@@ -31,7 +31,7 @@
   </header>
   <main class="admin-main">
     <p id="status" role="status" aria-live="polite">Verificando autorização…</p>
-    <a href="senha.html?modo=alterar" style="display:inline-block;margin:8px 0;color:inherit;text-decoration:underline">Alterar senha</a><a href="excluir-conta.html" style="display:inline-block;margin:8px 0;color:inherit;text-decoration:underline">Excluir minha conta</a><button id="sair-admin" class="btn btn-secundario" type="button" hidden>Sair / trocar conta</button>
+    <button id="sair-admin" class="btn btn-secundario" type="button" hidden>Sair / trocar conta</button>
     <section id="entrada-admin" class="card" hidden>
       <h2>Entrar na administração</h2>
       <p>Acesso restrito a contas previamente autorizadas.</p>
@@ -48,13 +48,13 @@
         <button id="atualizar" class="btn btn-secundario" type="button">Atualizar lista</button>
         <div id="lista"></div>
       </div>
-      <div class="card"><h2>Auditoria</h2><div id="auditoria"></div></div><details id="exclusoes-admin" class="card"><summary style="font-weight:700;cursor:pointer">Solicitações de exclusão de conta</summary><p>Solicitações confirmadas pelos próprios titulares. A revisão dos dados restantes deve preservar os registros necessários; não há exclusão automática de prontuários.</p><button type="button" id="exclusoes-atualizar" class="btn btn-secundario">Consultar solicitações</button><p id="exclusoes-status" role="status" aria-live="polite"></p><ul id="exclusoes-lista" style="padding-left:20px;overflow-wrap:anywhere"></ul></details>
+      <div class="card"><h2>Auditoria</h2><div id="auditoria"></div></div><details id="exclusoes-admin" class="card"><summary style="font-weight:700;cursor:pointer">Solicitações de exclusão de conta</summary><p>Solicitações confirmadas pelos próprios titulares. A revisão dos dados restantes deve preservar os registros necessários; não há exclusão automática de prontuários.</p><button type="button" id="exclusoes-atualizar" class="btn btn-secundario">Consultar solicitações</button><p id="exclusoes-status" role="status" aria-live="polite"></p><ul id="exclusoes-lista" style="padding-left:20px;overflow-wrap:anywhere"></ul></details><details id="ps-admin-conta-config" class="ps-config-grupo card"><summary>Segurança da conta</summary><div class="ps-config-conteudo"><nav class="ps-config-links" aria-label="Configurações de segurança"><a href="senha.html?modo=alterar">Alterar senha</a></nav><details class="ps-config-exclusao"><summary>Excluir minha conta</summary><p>Encerra seu acesso ao aplicativo. Você deverá confirmar a senha antes de continuar.</p><a class="ps-config-danger" href="excluir-conta.html">Solicitar exclusão da conta</a></details></div></details>
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js?rev=83"></script>
 <script src="js/sessao.js?rev=83"></script>
-  <script src="js/admin.js?rev=57"></script>
+  <script src="js/admin.js?rev=84"></script>
 <script src="js/admin-exclusoes.js?v=1"></script></body>
 </html>
 

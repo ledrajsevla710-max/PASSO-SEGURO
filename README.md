@@ -312,3 +312,8 @@ O responsável pelo projeto mantém a decisão final sobre alterações, publica
 ### Revisão 83 — entrada protegida e atualização
 - Sessão Auth restrita à aba ou janela (sessionStorage), não persistida no armazenamento permanente. A migração remove apenas a sessão antiga deste aplicativo, podendo exigir um novo login uma vez. A entrada pública sempre exige e-mail e senha, sem botão para entrar automaticamente. Voltar entre módulos mantém a sessão. Um aplicativo ainda aberto pode retomar sua tela; use Sair ao terminar em aparelho compartilhado.
 - O número de revisão nas duas telas de atualização e em versao-app.json é idêntico, evitando avisos repetidos de atualização. A navegação do worker não guarda dados autenticados.
+
+### Revisão 84 — organização do perfil e atualização
+- Segurança da conta fica recolhida em Meu perfil; a exclusão exige abrir sua seção e confirmar senha. A tela pública de administração, cadastro e recuperação não exibe ações de exclusão ou alteração de senha. A tela administrativa autorizada e a entrada profissional autenticada para cadastros pendentes continuam oferecendo o controle de conta sob Configurações.
+- Avisos de vínculo foram movidos da visão geral profissional para Meu perfil > Notificações. Alertas de novas solicitações e inscrições existentes são preservados. Atualizações e avisos de atualização são recolhidos, com botão local para atualizar apenas quando há nova versão.
+- A revisão 84 é igual no manifesto público e nas duas telas de configurações; o texto da versão é preenchido a partir do atributo de revisão, evitando números obsoletos.

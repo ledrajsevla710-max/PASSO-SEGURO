@@ -677,10 +677,10 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <link rel="stylesheet" href="css/amputacao.css?rev=65">
 <link rel="stylesheet" href="css/foto-captura.css?rev=68">
 <link rel="stylesheet" href="css/consentimento-inicio.css?rev=79">
-  <script src="js/atualizacoes.js?rev=70" defer></script>
+  <script src="js/atualizacoes.js?rev=84" defer></script>
   <script src="js/lembrete-sandrinha.js?rev=56" defer></script>
   <script src="js/instalacao.js?rev=67" defer></script>
-<link rel="stylesheet" href="css/sessao.css?rev=57"></head>
+<link rel="stylesheet" href="css/sessao.css?rev=57"><link rel="stylesheet" href="css/configuracoes-conta.css?rev=84"></head>
 
 <body>
 
@@ -732,7 +732,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
         <div class="sidebar-bottom">
             <button class="btn-sair" id="btn-sair" type="button">
                 <i class="fas fa-sign-out-alt"></i> Sair da conta
-            </button><a href="senha.html?modo=alterar" style="display:inline-block;margin:8px 0;color:inherit;text-decoration:underline">Alterar senha</a><a href="excluir-conta.html" style="display:inline-block;margin:8px 0;color:inherit;text-decoration:underline">Excluir minha conta</a>
+            </button>
         </div>
 
     </aside>
@@ -855,7 +855,7 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <section class="ps-amputacao" id="ps-amputacao-paciente"><h3>Histórico de amputação</h3><p>Se você salvar estas informações, os profissionais vinculados com compartilhamento de histórico ativo poderão consultá-las.</p></section>
 <div class="ps-foto-controles"><button type="button" class="btn-secundario" data-page="fotos">Minhas fotografias</button></div>
                     <section class="ps-amputacao"><h3>Avisos da Sandrinha</h3><p>Os lembretes programados param após uma inspeção registrada no dia. Ative os avisos neste celular.</p><div id="ps-push-controles" data-role="paciente"></div><details><summary>Alternativa: lembrete no aplicativo ou agenda</summary><section class="card ps-update-settings" id="ps-reminder-settings" aria-labelledby="ps-reminder-title"><h2 id="ps-reminder-title">Lembrete diário da Sandrinha</h2><label for="ps-reminder-time">Horário do lembrete</label><input type="time" id="ps-reminder-time" value="08:00" class="form-control"><div class="ps-update-actions"><button type="button" class="btn-primary" id="ps-reminder-calendar">Adicionar à agenda do celular</button><button type="button" class="btn-secundario" id="ps-reminder-toggle" aria-pressed="false">Ativar lembrete no app</button></div><p>Se o celular não aceitar notificações inteligentes, você pode usar a agenda. O evento da agenda não para após registrar a inspeção; remova-o se ativar os avisos inteligentes.</p><p id="ps-reminder-status" role="status" aria-live="polite"></p></section></details></section>
-<section class="ps-update-settings" data-ps-update="83" aria-labelledby="ps-update-title"><h3 id="ps-update-title">Atualizações do aplicativo</h3><p>Versão 79</p><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-check">Verificar atualização</button><button type="button" class="btn-secundario" id="ps-update-test" disabled>Testar notificação</button></div><p id="ps-update-status" role="status" aria-live="polite"></p></section>
+<details class="ps-config-grupo  ps-update-settings" data-ps-update="84" aria-labelledby="ps-update-title"><summary id="ps-update-title">Atualizações do aplicativo · versão <span data-ps-current-version>84</span></summary><div class="ps-config-conteudo"><p id="ps-update-status" role="status" aria-live="polite"></p><button type="button" class="btn-primary" id="ps-update-check">Verificar atualização</button><button type="button" class="btn-primary" id="ps-update-apply-settings" hidden>Atualizar aplicativo</button><details class="ps-config-interno"><summary>Avisos de atualização</summary><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="btn-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="btn-secundario" id="ps-update-test" disabled>Testar notificação</button></div></details></div></details><details id="ps-paciente-conta-config" class="ps-config-grupo "><summary>Segurança da conta</summary><div class="ps-config-conteudo"><nav class="ps-config-links" aria-label="Configurações de segurança"><a href="senha.html?modo=alterar">Alterar senha</a></nav><details class="ps-config-exclusao"><summary>Excluir minha conta</summary><p>Encerra seu acesso ao aplicativo. Você deverá confirmar a senha antes de continuar.</p><a class="ps-config-danger" href="excluir-conta.html">Solicitar exclusão da conta</a></details></div></details>
                 </div>
 
             </section>

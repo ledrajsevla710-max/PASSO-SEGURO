@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   function limpar(){
     ++geracao;
     painel.hidden=true; entrada.hidden=true; sair.hidden=true;
+    for(const id of ["ps-admin-conta-config","exclusoes-admin"]){const d=$(id);if(d)d.open=false;}
     lista.replaceChildren(); auditoria.replaceChildren();
     return geracao;
   }
