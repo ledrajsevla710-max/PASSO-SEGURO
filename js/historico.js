@@ -393,7 +393,7 @@ function renderizarListaHistorico(lista) {
             </div>
             <div class="historico-body" style="font-size:13px;color:#334155;">
                 <p class="historico-resumo" style="margin:4px 0;">
-                    <strong><i class="fas fa-exclamation-triangle"></i> Alterações:</strong> ${totalAlteracoes}
+                    <strong><i class="fas fa-exclamation-triangle"></i> Alterações:</strong> ${totalAlteracoes} ${observacaoIncompleta(item) ? "· Inspeção incompleta" : ""}
                 </p>
                 <p class="historico-resumo" style="margin:4px 0;">
                     <strong><i class="fas fa-camera"></i> Fotografias:</strong> ${totalFotos}
@@ -470,7 +470,7 @@ function renderizarModalDetalhes(inspecao, alteracoes, fotos = []) {
 
     let htmlAlteracoes = "";
     if (alteracoes.length === 0) {
-        htmlAlteracoes = `<p style="color:#15803d;"><i class="fas fa-check-circle"></i> Nenhuma alteração registrada.</p>`;
+        htmlAlteracoes = observacaoIncompleta(inspecao) ? "<p>Inspeção incompleta</p>" : `<p style="color:#15803d;"><i class="fas fa-check-circle"></i> Nenhuma alteração registrada.</p>`;
     } else {
         htmlAlteracoes = `<ul style="padding-left:18px;margin:8px 0;">`;
         alteracoes.forEach((alt) => {
@@ -857,7 +857,7 @@ async function imprimirHistorico(selecionados) {
         const classeStatus = qtdAlt > 0 ? "badge badge-alerta" : "badge";
         const textoStatus = qtdAlt > 0
             ? `${qtdAlt} ${qtdAlt === 1 ? "alteração" : "alterações"}`
-            : "Sem alteração registrada";
+            : observacaoIncompleta(item) ? "Inspeção incompleta" : "Sem alteração registrada";
 
         let blocoAlteracoes = "";
         if (alts.length > 0) {
@@ -877,7 +877,7 @@ async function imprimirHistorico(selecionados) {
         } else if (qtdAlt > 0) {
             blocoAlteracoes = `<div class="linha"><strong>Alterações identificadas:</strong> ${qtdAlt}</div>`;
         } else {
-            blocoAlteracoes = `<div class="sem-alt">Nenhuma alteração registrada nesta inspeção.</div>`;
+            blocoAlteracoes = observacaoIncompleta(item) ? "<p>Observação incompleta.</p>" : `<div class="sem-alt">Nenhuma alteração registrada nesta inspeção.</div>`;
         }
 
         const blocoFotos = fotos.length > 0
@@ -967,6 +967,8 @@ function resolverPeAvaliado(item = {}, alteracoes = []) {
     return "nao_informado";
 }
 
+function observacaoIncompleta(item){return /^Cobertura declarada: (observação parcial|região não observada)/.test(item.observacoes);}
+
 function gerarOrientacaoOQueFazer(item = {}, alteracoes = [], qtdAlt = 0, peResolvido = "") {
     const alts = Array.isArray(alteracoes) ? alteracoes : [];
     const total = qtdAlt || alts.length || (item.identificou_alteracao ? 1 : 0);
@@ -982,6 +984,7 @@ function gerarOrientacaoOQueFazer(item = {}, alteracoes = [], qtdAlt = 0, peReso
         return "Evite sobrecarga e atrito no local afetado, mantenha a área limpa/protegida conforme orientação da equipe e procure avaliação profissional de saúde para acompanhar a evolução.";
     }
 
+    if (observacaoIncompleta(item)) return "Inspeção incompleta. Peça ajuda para verificar o que faltou.";
     if (item.observacoes && String(item.observacoes).trim().length > 0) {
         return "Acompanhe diariamente a evolução da observação relatada, evite calçados apertados ou andar descalço e comunique a equipe de saúde se surgirem vermelhidão, calor, inchaço, dor ou secreção.";
     }
@@ -1090,3 +1093,4 @@ function htmlCoberturaRegional(item) {
     const labels = {observada:"Observada",parcial:"Parcialmente observada",nao_observada:"Não observada"};
     return '<div><strong>Cobertura regional ('+item.regioes.length+'/10 regiões registradas)</strong><ul>'+item.regioes.map(r=>'<li>'+escaparHTML(traduzirLocalPe(r.local_pe))+': '+escaparHTML(labels[r.cobertura] || "Não informada")+(r.observacoes?' — '+escaparHTML(r.observacoes):'')+'</li>').join("")+'</ul><p>Regiões não listadas não têm cobertura registrada.</p></div>';
 }
+

@@ -333,7 +333,7 @@
             const peObservado = obterPeObservado();
             if (!["direito","esquerdo","ambos"].includes(peObservado)) throw new Error("Selecione o pé observado.");
             const regioesSelecionadas = obterRegioesSelecionadas();
-            if(!regioesSelecionadas.length)throw new Error("Marque pelo menos uma região observada.");
+            if(!regioesSelecionadas.length)throw new Error("Marque pelo menos uma região da inspeção.");
             const locaisExpandidos = expandirPeERegioes(peObservado, regioesSelecionadas);
 
             const observacaoOriginal =
@@ -356,6 +356,8 @@
             if(identificouAlteracao && !locaisExpandidos.includes(localAlteracao)) throw new Error("Volte à etapa Observação e indique a região das alterações selecionadas. Se forem diferentes, registre separadamente.");
             const cobertura = document.getElementById("ps-cobertura")?.value;
             if (!["observada","parcial","nao_observada"].includes(cobertura)) throw new Error("Informe se conseguiu observar a região.");
+            if (cobertura === "observada" && !document.getElementById("ps-confirma-visao")?.checked)
+                throw new Error("Confirme se viu todas as regiões marcadas ou volte e informe o que faltou.");
             if (cobertura === "nao_observada" && identificouAlteracao) throw new Error("Selecione observação parcial se percebeu alguma alteração.");
             const observacoes = ["Cobertura declarada: "+({observada:"região observada",parcial:"observação parcial; avaliação incompleta",nao_observada:"região não observada; condição desconhecida"}[cobertura]), "Região selecionada: "+locaisExpandidos.join(", "), observacaoOriginal].filter(Boolean).join("\n");
 
@@ -434,10 +436,12 @@
             }
             // A inspeção já existe. Não repetir a inserção se uma fotografia falhar.
             form?.reset();
+            const resultado = cobertura === "observada" ? "Inspeção registrada com sucesso!" :
+                "Inspeção salva como incompleta. Peça ajuda para verificar o que faltou.";
             mostrarMensagemInspecao(
                 falhasFoto.length
-                    ? "Inspeção salva. Não foi possível confirmar "+falhasFoto.length+" fotografia(s): "+falhasFoto.join(", ")+". Confira o histórico antes de registrar novamente."
-                    : "Inspeção registrada com sucesso!"+(arquivosFoto.length?" "+arquivosFoto.length+" fotografia(s) anexada(s).":""),
+                    ? resultado+" Não foi possível confirmar "+falhasFoto.length+" fotografia(s): "+falhasFoto.join(", ")+". Confira o histórico antes de registrar novamente."
+                    : resultado+(arquivosFoto.length?" "+arquivosFoto.length+" fotografia(s) anexada(s).":""),
                 falhasFoto.length ? "erro" : "sucesso"
             );
 
@@ -523,3 +527,4 @@
         }
     };
 })();
+

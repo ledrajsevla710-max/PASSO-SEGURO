@@ -879,15 +879,15 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 
                         <div data-ps-etapa="Região">
                         <select id="pe-observado" hidden aria-hidden="true" tabindex="-1"><option value="">Nenhum pé</option><option value="direito">Pé direito</option><option value="esquerdo">Pé esquerdo</option><option value="ambos">Ambos os pés</option></select>
-                        <fieldset id="regiao-pe" class="ps-regioes-check"><legend>Regiões observadas</legend>
-                            <p id="ps-regioes-ajuda">Toque na imagem para marcar as regiões que conseguiu observar. As linhas tracejadas separam as regiões. As cores indicam apenas seleção. Não marque regiões ausentes.</p>
+                        <fieldset id="regiao-pe" class="ps-regioes-check"><legend>Regiões da inspeção</legend>
+                            <p id="ps-regioes-ajuda">Toque na imagem para marcar as regiões que tentou observar, inclusive as que não conseguiu ver. Para resultados diferentes, faça registros separados. As linhas tracejadas separam as regiões. As cores indicam apenas seleção. Não marque regiões ausentes.</p>
                             <div id="ps-mapa-inspecao" class="ps-mapa-host"></div>
                             <details class="ps-regioes-lista"><summary>Selecionar por lista</summary>
                             <div data-regioes-lado="direito"><h4>Pé direito</h4><div class="ps-regioes-opcoes"><label><input type="checkbox" name="regiao_pe" value="dedos_direito" data-lado="direito"> Dedos</label><label><input type="checkbox" name="regiao_pe" value="planta_direita" data-lado="direito"> Planta do pé</label><label><input type="checkbox" name="regiao_pe" value="calcanhar_direito" data-lado="direito"> Calcanhar</label><label><input type="checkbox" name="regiao_pe" value="entre_dedos_direito" data-lado="direito"> Entre os dedos</label><label><input type="checkbox" name="regiao_pe" value="dorso_direito" data-lado="direito"> Dorso do pé</label></div></div>
                             <div data-regioes-lado="esquerdo"><h4>Pé esquerdo</h4><div class="ps-regioes-opcoes"><label><input type="checkbox" name="regiao_pe" value="dedos_esquerdo" data-lado="esquerdo"> Dedos</label><label><input type="checkbox" name="regiao_pe" value="planta_esquerda" data-lado="esquerdo"> Planta do pé</label><label><input type="checkbox" name="regiao_pe" value="calcanhar_esquerdo" data-lado="esquerdo"> Calcanhar</label><label><input type="checkbox" name="regiao_pe" value="entre_dedos_esquerdo" data-lado="esquerdo"> Entre os dedos</label><label><input type="checkbox" name="regiao_pe" value="dorso_esquerdo" data-lado="esquerdo"> Dorso do pé</label></div></div>
                             </details><p id="ps-mapa-status" role="status" aria-live="polite"></p>
                         </fieldset>
-                        </div><div data-ps-etapa="Observação"><div class="form-group"><label for="ps-cobertura">Você conseguiu observar a região selecionada?</label><select id="ps-cobertura" class="form-control" required><option value="">Selecione uma resposta</option><option value="observada">Sim, observei a região</option><option value="parcial">Observei apenas uma parte</option><option value="nao_observada">Não consegui observar</option></select><p>Se não conseguiu observar, a condição da região permanece desconhecida. Peça ajuda a uma pessoa de confiança ou à equipe de saúde.</p></div><h3>2. O que você observou?</h3>
+                        </div><div data-ps-etapa="Observação"><div class="form-group"><label for="ps-cobertura">Você viu por inteiro tudo o que marcou?</label><select id="ps-cobertura" class="form-control" required><option value="">Selecione uma resposta</option><option value="observada">Sim, vi todas as regiões marcadas por inteiro</option><option value="parcial">Observei apenas uma parte</option><option value="nao_observada">Não consegui observar</option></select><p>Se não conseguiu observar, a condição da região permanece desconhecida. Peça ajuda a uma pessoa de confiança ou à equipe de saúde.</p></div><h3>2. O que você observou?</h3>
                         <p>Marque todas as situações percebidas.</p>
 
                         <div class="checkbox-list">
@@ -926,7 +926,13 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <p id="ps-foto-ajuda">Uma foto por região. As imagens serão enviadas ao registrar a inspeção e poderão ser vistas pelos profissionais vinculados com acesso ao histórico.</p>
 <p id="ps-foto-status" role="status" aria-live="polite"></p><button type="button" id="ps-foto-cancelar" class="btn-secundario" hidden>Cancelar preparação</button>
 <div id="ps-foto-lista" class="ps-foto-lista" aria-label="Fotografias adicionadas"></div></fieldset>
-</div><div data-ps-etapa="Revisão"><h3>Revise seu registro</h3><p id="ps-revisao"></p><p>Se anexou fotos, confira as imagens e as regiões. Elas poderão ser vistas pela sua equipe autorizada.</p><button type="submit" class="btn-primary">Registrar inspeção</button></div>
+</div><div data-ps-etapa="Revisão"><h3>Revise seu registro</h3><p id="ps-revisao"></p>
+<label id="ps-confirma-label" hidden><input type="checkbox" id="ps-confirma-visao" style="width:24px;height:24px;vertical-align:middle"> Confirmo que eu ou quem me ajudou viu por inteiro cada região marcada.</label>
+<div id="ps-pedir-ajuda" hidden style="padding:16px;background:#fff4d6;color:#623500;border-radius:12px">
+<strong>Inspeção incompleta</strong>
+<p>Peça ajuda para verificar o que faltou. Ao salvar, o alerta ficará no painel dos profissionais com acesso ao seu histórico. Eles podem não ver o aviso de imediato.</p>
+<button type="button" class="btn-secundario" id="ps-compartilhar-ajuda">Pedir ajuda ao cuidador</button>
+<p id="ps-ajuda-texto" role="status">Escolha a pessoa e confirme o envio. Nenhuma foto será incluída no pedido.</p></div><p>Se anexou fotos, confira as imagens e as regiões. Elas poderão ser vistas pela sua equipe autorizada.</p><button type="submit" class="btn-primary">Registrar inspeção</button></div>
                         <div id="mensagem-inspecao" class="message" role="status" aria-live="polite"></div>
 
                     </form>
@@ -1058,8 +1064,8 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 <script src="js/cuidador.js?rev=60"></script>
 <script src="js/push-cuidado.js?rev=56"></script>
 <script src="js/foto-captura.js?rev=62"></script>
-<script src="js/inspecao.js?rev=62"></script>
-<script src="js/historico.js?rev=53"></script>
+<script src="js/inspecao.js?rev=85"></script>
+<script src="js/historico.js?rev=85"></script>
 <script src="js/narracao-auxiliar.js?rev=75"></script><script src="js/orientacoes.js?rev=75"></script>
 <script src="js/foto.js?rev=53"></script>
 <script src="js/foto-interface.js?rev=53"></script>
@@ -1128,7 +1134,7 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-<script src="js/inspecao-etapas.js?rev=62"></script><script src="js/inspecao-regioes-dados.js"></script>
+<script src="js/inspecao-etapas.js?rev=85"></script><script src="js/inspecao-regioes-dados.js"></script>
 <script src="js/inspecao-regioes-servico.js"></script>
 <script>
 // Ativação explícita para testes locais, sem liberar a todos os pacientes.
@@ -1138,3 +1144,4 @@ window.PASSO_SEGURO_REGIONAL_ATIVO = location.hostname === "localhost" || locati
 <script src="js/acompanhamento.js?rev=30"></script>
 </body>
 </html>
+
