@@ -29,7 +29,15 @@
   <script src="js/instalacao.js?rev=67" defer></script>
 <link rel="stylesheet" href="css/amputacao.css?rev=69">
 <link rel="stylesheet" href="css/profissional-compacto.css?rev=66">
-<link rel="stylesheet" href="css/sessao.css?rev=57"><link rel="stylesheet" href="css/configuracoes-conta.css?rev=84"></head>
+<link rel="stylesheet" href="css/sessao.css?rev=57"><link rel="stylesheet" href="css/configuracoes-conta.css?rev=84"><style>
+.ps-decisao,#ps-pedido{font:inherit;line-height:1.5;padding:16px;border-radius:14px;color:#104d47;background:#effaf6;border:1px solid #a3d4c8;margin-bottom:14px;overflow-wrap:anywhere}
+#ps-pedido{margin:auto;width:min(420px,85vw);box-sizing:border-box}
+#ps-pedido::backdrop{background:#082e2a99}
+#ps-pedido input{display:block;box-sizing:border-box;width:100%;padding:12px}
+#ps-pedido button,.ps-decisao button,.ps-decisao a{display:inline-block;padding:12px;margin:6px 4px 0 0;border-radius:10px;background:#14675f;color:white;border:0;font:inherit;cursor:pointer}
+.ps-decisao a{background:white;color:#862836}
+@media print{.ps-decisao,#ps-pedido{display:none!important}}
+</style></head>
 
 <body class="pagina-profissional">
 
@@ -50,7 +58,7 @@
             <div id="ps-prof-acoes-acesso" class="ps-prof-acoes-acesso" hidden>
                 <a id="ps-prof-entrar" class="botao-profissional" href="login.html" hidden>Entrar</a>
                 <button id="ps-prof-tentar" type="button" class="botao-profissional" hidden>Tentar novamente</button>
-                <button id="ps-prof-sair-acesso" type="button" class="ps-vinculo-secundario" hidden>Sair da conta</button><details id="ps-prof-gate-conta" class="ps-config-grupo " hidden><summary>Segurança da conta</summary><div class="ps-config-conteudo"><nav class="ps-config-links" aria-label="Configurações de segurança"><a href="senha.html?modo=alterar">Alterar senha</a></nav><details class="ps-config-exclusao"><summary>Excluir minha conta</summary><p>Encerra seu acesso ao aplicativo. Você deverá confirmar a senha antes de continuar.</p><a class="ps-config-danger" href="excluir-conta.html">Solicitar exclusão da conta</a></details></div></details>
+                <button id="ps-prof-sair-acesso" type="button" class="ps-vinculo-secundario" hidden>Sair da conta</button><details id="ps-prof-gate-conta" class="ps-config-grupo " hidden><summary>Segurança da conta</summary><div class="ps-config-conteudo"><nav class="ps-config-links" aria-label="Configurações de segurança"><a href="senha.html?modo=alterar">Alterar senha</a></nav><details class="ps-config-exclusao"><summary>Excluir minha conta</summary><p>A solicitação suspende o acesso profissional até a confirmação ou o cancelamento.</p><button type="button" class="ps-abrir-pedido ps-config-danger" disabled>Solicitar exclusão da conta</button></details></div></details>
             </div>
 
         </div>
@@ -689,7 +697,7 @@
                         </form>
 
                     </div>
-                    <details class="ps-config-grupo card-profissional"><summary>Notificações</summary><div class="ps-config-conteudo"><section id="ps-push-controles" data-role="profissional" aria-labelledby="ps-push-vinculo-title"><h3 id="ps-push-vinculo-title">Solicitações de vínculo</h3><p>Receba um aviso no celular quando houver uma nova solicitação de acompanhamento.</p></section></div></details><details class="ps-config-grupo card-profissional ps-update-settings" data-ps-update="84" aria-labelledby="ps-update-title"><summary id="ps-update-title">Atualizações do aplicativo · versão <span data-ps-current-version>84</span></summary><div class="ps-config-conteudo"><p id="ps-update-status" role="status" aria-live="polite"></p><button type="button" class="botao-profissional" id="ps-update-check">Verificar atualização</button><button type="button" class="botao-profissional" id="ps-update-apply-settings" hidden>Atualizar aplicativo</button><details class="ps-config-interno"><summary>Avisos de atualização</summary><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="ps-vinculo-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="ps-vinculo-secundario" id="ps-update-test" disabled>Testar notificação</button></div></details></div></details><details id="ps-prof-conta-config" class="ps-config-grupo card-profissional"><summary>Segurança da conta</summary><div class="ps-config-conteudo"><nav class="ps-config-links" aria-label="Configurações de segurança"><a href="senha.html?modo=alterar">Alterar senha</a></nav><details class="ps-config-exclusao"><summary>Excluir minha conta</summary><p>Encerra seu acesso ao aplicativo. Você deverá confirmar a senha antes de continuar.</p><a class="ps-config-danger" href="excluir-conta.html">Solicitar exclusão da conta</a></details></div></details>
+                    <details class="ps-config-grupo card-profissional"><summary>Notificações</summary><div class="ps-config-conteudo"><section id="ps-push-controles" data-role="profissional" aria-labelledby="ps-push-vinculo-title"><h3 id="ps-push-vinculo-title">Solicitações de vínculo</h3><p>Receba um aviso no celular quando houver uma nova solicitação de acompanhamento.</p></section></div></details><details class="ps-config-grupo card-profissional ps-update-settings" data-ps-update="84" aria-labelledby="ps-update-title"><summary id="ps-update-title">Atualizações do aplicativo · versão <span data-ps-current-version>84</span></summary><div class="ps-config-conteudo"><p id="ps-update-status" role="status" aria-live="polite"></p><button type="button" class="botao-profissional" id="ps-update-check">Verificar atualização</button><button type="button" class="botao-profissional" id="ps-update-apply-settings" hidden>Atualizar aplicativo</button><details class="ps-config-interno"><summary>Avisos de atualização</summary><p id="ps-update-permission"></p><div class="ps-update-actions"><button type="button" class="ps-vinculo-secundario" id="ps-update-toggle" aria-pressed="false">Ativar avisos no celular</button><button type="button" class="ps-vinculo-secundario" id="ps-update-test" disabled>Testar notificação</button></div></details></div></details><details id="ps-prof-conta-config" class="ps-config-grupo card-profissional"><summary>Segurança da conta</summary><div class="ps-config-conteudo"><nav class="ps-config-links" aria-label="Configurações de segurança"><a href="senha.html?modo=alterar">Alterar senha</a></nav><details class="ps-config-exclusao"><summary>Excluir minha conta</summary><p>A solicitação suspende o acesso profissional até a confirmação ou o cancelamento.</p><button type="button" class="ps-abrir-pedido ps-config-danger" disabled>Solicitar exclusão da conta</button></details></div></details>
 
                 </section>
 
@@ -741,7 +749,13 @@
 <script src="js/sandrinha-profissional.js?rev=71"></script>
 <script src="js/amputacao.js?rev=71"></script>
 <script src="js/perfil-profissional-edicao.js?rev=64"></script>
-<script src="js/profissional.js?rev=85"></script>
+<dialog id="ps-pedido" aria-labelledby="titulo-pedido"><form>
+  <h2 id="titulo-pedido">Exclusão da conta profissional</h2><p></p>
+  <label>Senha atual<input type="password" autocomplete="current-password" required></label>
+  <div role="status"></div><button type="button">Voltar</button><button type="submit">Confirmar</button>
+</form></dialog>
+<script src="js/avisos-profissionais.js?rev=86"></script>
+<script src="js/profissional.js?rev=86"></script>
 <script src="js/solicitacoes-profissional.js?rev=79"></script>
     <script src="js/push-cuidado.js?rev=79"></script>
 

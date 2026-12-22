@@ -26,6 +26,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
  autenticado=true;
  const {data:p,error}=await db.from("profissionais").select("id,nome_completo,registro_profissional,conselho,especialidade,status,cidade,uf").eq("id",user.id).maybeSingle();if(error)throw error;
  if(!p){concluirVerificacao("Cadastro profissional não localizado.",{logout:true});return;}
+ window.psAvisosProfissionais?.(db,user,p);
  if(p.status!=="ativo"){concluirVerificacao(({pendente:"Seu cadastro aguarda validação institucional.",rejeitado:"Cadastro não aprovado. Procure a administração.",suspenso:"Acesso suspenso. Procure a administração."})[p.status]||"Acesso não autorizado.",{logout:true});return;}
  set("nome-profissional",p.nome_completo);set("tipo-profissional",p.especialidade||p.conselho||"Profissional");
  for(const [id,value] of Object.entries({"prof-nome":p.nome_completo,"prof-email":user.email,"prof-registro":[p.conselho,p.registro_profissional].filter(Boolean).join(" "),"prof-instituicao":"Ainda não informado"})){const el=document.getElementById(id);if(el)el.value=value||"";}

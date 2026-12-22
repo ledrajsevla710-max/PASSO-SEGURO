@@ -10,7 +10,7 @@
     body{background:#eef6f3;color:#173d36;font-family:system-ui,sans-serif}
     .header-app{background:#14675f!important;color:#fff}
     .header-app h1,.header-app .subtitulo{color:#fff!important}
-    .admin-main{max-width:900px;margin:1.5rem auto;padding:0 16px 24px}
+    .admin-main{max-width:1220px;margin:1.5rem auto;padding:0 16px 24px}
     .admin-main .card{background:#fff;border:1px solid #cde2da;border-radius:18px;padding:20px;margin-bottom:16px}
     .admin-main h2,.admin-main h3{color:#104d47}
     .admin-main .btn-primario{background:#14675f!important;border-color:#14675f!important;color:#fff!important}
@@ -22,6 +22,22 @@
     #status{margin:0 0 16px}
     #entrada-admin{max-width:480px;margin:0 auto 16px}
     #sair-admin{margin-bottom:16px}
+  #painel{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px}
+    #painel aside{background:#104d47;color:white;border-radius:18px;padding:16px;height:fit-content;position:sticky;top:12px}
+    #painel aside a{display:block;color:white;padding:12px 6px;text-decoration:none;border-bottom:1px solid #ffffff36}
+    #painel aside a:hover{text-decoration:underline}
+    #indicadores{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:16px 0}
+    #indicadores button{border:1px solid #bcd9d2;border-radius:12px;background:white;color:#154e47;padding:12px;text-align:left;font:inherit;font-size:.9rem;cursor:pointer}
+    #indicadores button[aria-pressed=true]{background:#14675f;color:white}
+    #indicadores strong{display:block;font-size:1.6rem}
+    #painel input,#painel textarea{width:100%;box-sizing:border-box;padding:12px;font:inherit;border:1px solid #9cbeb6;border-radius:10px;margin:6px 0 12px}
+    #painel button{min-height:44px;width:auto}
+    #painel summary{cursor:pointer;font-weight:bold;color:#15564f;padding:10px 0}
+    #painel article p{margin:6px 0 12px}
+    #painel article small{color:#42615e}
+    #painel article strong{color:#106358}
+    #painel article [role=status]{color:#96342c}
+    @media(max-width:780px){#painel{display:block}#painel aside{display:flex;flex-wrap:wrap;position:static;margin-bottom:12px;padding:8px}#painel aside a{font-size:.9rem;border:0}#painel .card{padding:14px}#indicadores{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
 <link rel="stylesheet" href="css/sessao.css?rev=57"><link rel="stylesheet" href="css/configuracoes-conta.css?rev=84"></head>
 <body>
@@ -42,19 +58,23 @@
       </form><p style="margin:14px 0"><a href="senha.html?modo=recuperar">Esqueci minha senha</a></p>
     </section>
     <section id="painel" hidden>
-      <div class="card">
+      <aside><a href="#gestao">Profissionais</a><a href="#decisoes">Histórico</a><a href="#exclusoes-admin">Exclusões</a><a href="#ps-admin-conta-config">Segurança</a></aside>
+      <div><div class="card" id="gestao">
         <h2>Validação profissional</h2>
         <p>Confira identidade e registro no conselho antes de aprovar. Não aprove sua própria conta.</p>
         <button id="atualizar" class="btn btn-secundario" type="button">Atualizar lista</button>
+        <div id="indicadores" aria-label="Filtrar por situação"></div>
+        <label for="busca">Nome ou registro no conselho</label><input type="search" id="busca" autocomplete="off" placeholder="Buscar por nome ou COREN">
+        <p id="resultado" role="status"></p>
         <div id="lista"></div>
       </div>
-      <div class="card"><h2>Auditoria</h2><div id="auditoria"></div></div><details id="exclusoes-admin" class="card"><summary style="font-weight:700;cursor:pointer">Solicitações de exclusão de conta</summary><p>Solicitações confirmadas pelos próprios titulares. A revisão dos dados restantes deve preservar os registros necessários; não há exclusão automática de prontuários.</p><button type="button" id="exclusoes-atualizar" class="btn btn-secundario">Consultar solicitações</button><p id="exclusoes-status" role="status" aria-live="polite"></p><ul id="exclusoes-lista" style="padding-left:20px;overflow-wrap:anywhere"></ul></details><details id="ps-admin-conta-config" class="ps-config-grupo card"><summary>Segurança da conta</summary><div class="ps-config-conteudo"><nav class="ps-config-links" aria-label="Configurações de segurança"><a href="senha.html?modo=alterar">Alterar senha</a></nav><details class="ps-config-exclusao"><summary>Excluir minha conta</summary><p>Encerra seu acesso ao aplicativo. Você deverá confirmar a senha antes de continuar.</p><a class="ps-config-danger" href="excluir-conta.html">Solicitar exclusão da conta</a></details></div></details>
+      <div class="card"><h2 id="decisoes">Histórico de decisões</h2><p>Últimas 200 decisões administrativas</p><div id="auditoria"></div></div><details id="exclusoes-admin" class="card"><summary style="font-weight:700;cursor:pointer">Solicitações de exclusão de conta</summary><p>Solicitações confirmadas pelos próprios titulares. A revisão dos dados restantes deve preservar os registros necessários; não há exclusão automática de prontuários.</p><button type="button" id="exclusoes-atualizar" class="btn btn-secundario">Consultar solicitações</button><p id="exclusoes-status" role="status" aria-live="polite"></p><ul id="exclusoes-lista" style="padding-left:20px;overflow-wrap:anywhere"></ul></details><details id="ps-admin-conta-config" class="ps-config-grupo card"><summary>Segurança da conta</summary><div class="ps-config-conteudo"><nav class="ps-config-links" aria-label="Configurações de segurança"><a href="senha.html?modo=alterar">Alterar senha</a></nav><details class="ps-config-exclusao"><summary>Excluir minha conta</summary><p>Encerra seu acesso ao aplicativo. Você deverá confirmar a senha antes de continuar.</p><a class="ps-config-danger" href="excluir-conta.html">Solicitar exclusão da conta</a></details></div></details></div>
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js?rev=83"></script>
 <script src="js/sessao.js?rev=83"></script>
-  <script src="js/admin.js?rev=84"></script>
+  <script src="js/admin.js?rev=86"></script>
 <script src="js/admin-exclusoes.js?v=1"></script></body>
 </html>
 
