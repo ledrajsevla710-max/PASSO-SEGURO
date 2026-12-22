@@ -2,7 +2,7 @@
 (function(){
 "use strict";
 const locais=new Set(["planta_direita","planta_esquerda","calcanhar_direito","calcanhar_esquerdo","dedos_direito","dedos_esquerdo","dorso_direito","dorso_esquerdo","entre_dedos_direito","entre_dedos_esquerdo"]);
-const tipos=new Set(["vermelhidao","inchaco","calor","bolha","calo","ferimento","secrecao","dor","outro"]);
+const tipos=new Set(["vermelhidao","inchaco","calor","bolha","rachadura","calo","ferimento","secrecao","dor","outro"]);
 function preparar(regioes){
  if(!Array.isArray(regioes)||!regioes.length||regioes.length>10)throw Error("Selecione de uma a dez regiões.");
  const vistos=new Set();

@@ -1012,6 +1012,7 @@ function traduzirTipoAlteracao(tipo) {
         "inchaço": "Inchaço / Pé quente",
         calor: "Calor local",
         bolha: "Bolha",
+        rachadura: "Rachaduras na pele",
         calo: "Calosidade / Pele seca",
         ferimento: "Ferimento / Curativo ativo",
         secrecao: "Secreção",

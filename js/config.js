@@ -81,6 +81,7 @@ catch { armazenamentoSessao={getItem:k=>memoriaSessao.get(k)||null,setItem:(k,v)
         { id: "inchaco", label: "Inchaço" },
         { id: "calor", label: "Calor local" },
         { id: "bolha", label: "Bolha" },
+        { id: "rachadura", label: "Rachaduras na pele" },
         { id: "calo", label: "Calo ou endurecimento" },
         { id: "ferimento", label: "Ferimento / abertura na pele" },
         { id: "secrecao", label: "Secreção" },

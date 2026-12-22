@@ -908,6 +908,9 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
                                 <input type="checkbox" name="alteracao" value="Calosidade/Pele seca"> Calosidade ou pele seca
                             </label>
                             <label>
+                                <input type="checkbox" name="alteracao" value="Rachaduras na pele"> Rachaduras na pele
+                            </label>
+                            <label>
                                 <input type="checkbox" name="alteracao" value="Ferida/Curativo ativo"> Ferida ou curativo ativo
                             </label>
                         </div>
@@ -1064,15 +1067,15 @@ body.ps-high-contrast .ps-audio-aux button:focus-visible,body.ps-high-contrast .
 
 <!-- DEPENDÊNCIAS SUPABASE E SCRIPTS -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/config.js?rev=83"></script>
+<script src="js/config.js?rev=87"></script>
 <script src="js/sessao.js?rev=83"></script>
 <script src="js/perfil.js?rev=41"></script>
 <script src="js/amputacao.js?rev=71"></script>
 <script src="js/cuidador.js?rev=60"></script>
 <script src="js/push-cuidado.js?rev=56"></script>
 <script src="js/foto-captura.js?rev=62"></script>
-<script src="js/inspecao.js?rev=85"></script>
-<script src="js/historico.js?rev=85"></script>
+<script src="js/inspecao.js?rev=87"></script>
+<script src="js/historico.js?rev=87"></script>
 <script src="js/narracao-auxiliar.js?rev=75"></script><script src="js/orientacoes.js?rev=75"></script>
 <script src="js/foto.js?rev=53"></script>
 <script src="js/foto-interface.js?rev=53"></script>
@@ -1141,13 +1144,13 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-<script src="js/inspecao-etapas.js?rev=85"></script><script src="js/inspecao-regioes-dados.js"></script>
+<script src="js/inspecao-etapas.js?rev=85"></script><script src="js/inspecao-regioes-dados.js?rev=87"></script>
 <script src="js/inspecao-regioes-servico.js"></script>
 <script>
 // Ativação explícita para testes locais, sem liberar a todos os pacientes.
 window.PASSO_SEGURO_REGIONAL_ATIVO = location.hostname === "localhost" || location.hostname === "127.0.0.1";
 </script>
-<script src="js/inspecao-regioes.js?rev=8"></script>
+<script src="js/inspecao-regioes.js?rev=87"></script>
 <script src="js/acompanhamento.js?rev=30"></script>
 </body>
 </html>
