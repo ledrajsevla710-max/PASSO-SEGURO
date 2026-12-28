@@ -5,3 +5,4 @@ node_modules/
 *.keystore
 *.apk
 *.aab
+*.p12

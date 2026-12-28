@@ -21,3 +21,11 @@ O APK é assinado com a chave de teste do ambiente de compilação. Compilaçõe
 - No painel do paciente, configure o lembrete diário, autorize as notificações e teste com o app em segundo plano. O lembrete é local e independente das inspeções. Desative-o no painel ou saia pelo comando Sair. Verifique o comportamento com permissão negada.
 - Os avisos remotos de profissionais e cuidadores permanecem na web. Esta versão não inclui biometria nem atualizador automático. Verifique os fluxos de download e compartilhamento no aparelho antes da distribuição.
 - Teste com Android 7 ou posterior e WebView atualizado. O aplicativo restringe capturas de tela e desativa backup. Não inclua senhas, chaves privadas ou dados de pacientes no repositório.
+
+## Google Play
+
+Para preparar o Android App Bundle, execute `npm run aab` em mobile com as ferramentas descritas acima. Confira o identificador br.app.passoseguro.autocuidado e incremente versionCode a cada envio. O identificador com sufixo .teste pertence somente ao APK de teste.
+
+O comando `bash assinar-upload.sh` pede a chave no computador do responsável. Por padrão usa o arquivo ~/.passo-seguro/upload.p12 e o alias upload. Para uma chave já cadastrada, passe os argumentos AAB, caminho da chave e alias, nessa ordem. Nunca adicione chaves ou senhas ao Git ou ao pacote de distribuição. Configure a assinatura de apps do Google Play pelo Play Console.
+
+A versão de loja não solicita alarmes exatos. O lembrete pode sofrer atrasos. Para validar o pacote use bundletool validate e confira o manifesto final antes de cada envio.

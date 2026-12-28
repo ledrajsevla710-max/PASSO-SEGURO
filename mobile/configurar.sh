@@ -8,6 +8,11 @@ app=android/app/src/main
 res=$app/res
 icon=www/assets/icones/passo-seguro-v2-512.png
 sed -i 's/android:allowBackup="true"/android:allowBackup="false" android:usesCleartextTraffic="false"/' "$app/AndroidManifest.xml"
+# O alarme diário tolera atrasos. A biblioteca usa a alternativa sem horário exato.
+manifest="$app/AndroidManifest.xml"
+if ! grep -q 'android.permission.SCHEDULE_EXACT_ALARM' "$manifest"; then
+  sed -i '/<\/manifest>/i\    <uses-permission xmlns:tools="http://schemas.android.com/tools" android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />' "$manifest"
+fi
 if ! grep -q 'applicationIdSuffix' android/app/build.gradle; then
   sed -i '/^    buildTypes {/a\        debug {\n            debuggable false\n            applicationIdSuffix ".teste"\n            versionNameSuffix "-teste"\n        }' android/app/build.gradle
 fi
