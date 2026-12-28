@@ -1,0 +1,48 @@
+name: Passo Seguro Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, android/passo-seguro-teste]
+    paths:
+      - 'mobile/**'
+      - '*.html'
+      - 'assets/**'
+      - 'css/**'
+      - 'js/**'
+      - '.github/workflows/android-teste.yml'
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: npm ci --no-audit --no-fund && npm run apk
+        working-directory: mobile
+      - run: node --test ../../tests/foto-captura.test.cjs ../../tests/conta-senha.test.cjs
+        working-directory: mobile/www
+      - name: Verificar assinatura do APK de teste
+        run: |
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk PassoSeguro-Android-Teste.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose PassoSeguro-Android-Teste.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PassoSeguro-Android-Teste
+          path: PassoSeguro-Android-Teste.apk
+          retention-days: 14
+          if-no-files-found: error

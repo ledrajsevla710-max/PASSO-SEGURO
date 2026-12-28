@@ -59,7 +59,7 @@ test('interface nativa, multisseleção e envio por região associada',()=>{
  assert.match(html,/id="ps-foto-camera"[^>]*type="file"[^>]*capture="environment"/);
  assert.doesNotMatch(html.match(/<input id="foto-inspecao"[^>]*>/)[0],/capture=/);
  assert.equal((html.match(/name="regiao_pe"/g)||[]).length,10);assert.match(html,/Adicionar outra região/);
- assert.ok(html.indexOf('js/foto-captura.js')<html.indexOf('js/inspecao.js?rev=62'));
+ assert.ok(html.indexOf('js/foto-captura.js')<html.indexOf('js/inspecao.js'));
  assert.match(steps,/PassoSeguroCapturaFoto\?\.fotos\(\)/);
  assert.match(reg,/const arquivosFoto = fotosSelecionadas;/);assert.match(reg,/enviar\(arquivo, inspecaoId, local_pe/);
  assert.match(reg,/fotosSelecionadas\.some\(f=>!locaisExpandidos\.includes\(f.local_pe\)/);
@@ -68,7 +68,7 @@ test('interface nativa, multisseleção e envio por região associada',()=>{
 
 test('um registro de inspeção envia duas fotografias de regiões distintas ao mesmo identificador',async()=>{
  const regions=[{value:'planta_direita',checked:true},{value:'dorso_esquerdo',checked:true}],sent=[],inserted=[],button={disabled:false};
- const status={style:{}},fields={'pe-observado':{value:'ambos'},'ps-cobertura':{value:'observada'},'mensagem-inspecao':status};
+ const status={style:{}},fields={'pe-observado':{value:'ambos'},'ps-confirma-visao':{checked:true},'ps-cobertura':{value:'observada'},'mensagem-inspecao':status};
  let resets=0;
  const form={querySelector:()=>button,reset:()=>resets++};
  const doc={addEventListener(){},getElementById:id=>fields[id],querySelector:s=>s==='input[name="regiao_pe"]'?regions[0]:null,querySelectorAll:s=>s.includes('regiao_pe')?regions:[]};

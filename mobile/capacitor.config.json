@@ -1,0 +1,14 @@
+{
+  "appId": "br.app.passoseguro.autocuidado",
+  "appName": "Passo Seguro",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native"
+    }
+  }
+}
